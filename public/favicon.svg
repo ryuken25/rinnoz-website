@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
+  <title>RinnOZ</title>
+  <style>
+    .rz-bg { fill: #1B1830 }
+    .rz-moon { fill: #A79AF2 }
+    @media (prefers-color-scheme: light) {
+      .rz-bg { fill: #F4F1FA }
+      .rz-moon { fill: #6D5BD0 }
+    }
+  </style>
+  <rect class="rz-bg" width="32" height="32" rx="7"/>
+  <path class="rz-moon" d="M11.824 5.824A11 11 0 1 0 26.176 20.176A11 11 0 0 1 11.824 5.824Z"/>
+</svg>

@@ -1,16 +1,74 @@
-type IconName = 'instagram' | 'x' | 'discord' | 'order' | 'carrd' | 'vgen' | 'fiverr' | 'youtube' | 'tiktok' | 'twitch';
-const cls = 'h-5 w-5 shrink-0';
-export function BrandIcon({ name, className = '' }: { name: IconName | string; className?: string }) {
-  const c = `${cls} ${className}`;
-  const n = name.toLowerCase();
-  if (n.includes('instagram')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><defs><linearGradient id="ig" x1="2" x2="22" y1="22" y2="2"><stop stopColor="#feda75"/><stop offset=".35" stopColor="#fa7e1e"/><stop offset=".65" stopColor="#d62976"/><stop offset="1" stopColor="#4f5bd5"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5" fill="url(#ig)"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="white" strokeWidth="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="white"/></svg>;
-  if (n === 'x' || n.includes('twitter')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><path fill="currentColor" d="M14.4 10.6 22.6 1h-2l-7.1 8.3L7.8 1H1.2l8.6 12.5L1.2 23h2l7.5-8.7 6 8.7h6.6l-9-12.4Zm-2.7 3.1-.9-1.2L3.9 2.5h3l5.6 8 .9 1.2 7.2 9.8h-3l-5.9-7.8Z"/></svg>;
-  if (n.includes('discord')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><path fill="#5865F2" d="M19.5 5.1A17 17 0 0 0 15.3 4l-.2.4c1.5.4 2.2 1 2.2 1a13 13 0 0 0-6.6 0s.7-.6 2.3-1l-.2-.4a17 17 0 0 0-4.3 1.1C5.8 9.2 5.2 13.2 5.5 17.1A16.8 16.8 0 0 0 10.6 20l.6-.9c-1.1-.4-1.8-1.1-1.8-1.1l.4.2a10.6 10.6 0 0 0 8.4-.2s-.7.7-1.8 1.1l.6.9a16.8 16.8 0 0 0 5.1-2.9c.4-4.5-.7-8.5-2.6-12ZM9.9 14.8c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5Zm5.2 0c-.8 0-1.4-.7-1.4-1.5s.6-1.5 1.4-1.5 1.4.7 1.4 1.5-.6 1.5-1.4 1.5Z"/></svg>;
-  if (n.includes('youtube')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><path fill="#FF0033" d="M22 12s0-3.3-.4-4.8c-.2-.9-.9-1.6-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 8.7 2 12 2 12s0 3.3.4 4.8c.2.9.9 1.6 1.8 1.8 1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.5.4-4.8.4-4.8Z"/><path fill="white" d="m10 15.2 5.2-3.2L10 8.8v6.4Z"/></svg>;
-  if (n.includes('tiktok')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><path fill="#25F4EE" d="M15.3 3c.3 2.4 1.7 3.9 4 4.1v3.1a7 7 0 0 1-4-1.3v6.2a5.9 5.9 0 1 1-5.1-5.8v3.3a2.7 2.7 0 1 0 1.9 2.6V3h3.2Z"/><path fill="#FE2C55" d="M16.2 3c.3 2 1.7 3.3 3.8 3.5v2.8a7 7 0 0 1-3.8-1.2v6.6A5.9 5.9 0 0 1 8 20.1a5.9 5.9 0 0 0 7.3-5.7V8.2a7 7 0 0 0 4 1.3V7.1c-2.3-.2-3.7-1.7-4-4.1h.9Z"/><path fill="currentColor" d="M13.2 3v12.2a2.7 2.7 0 1 1-1.9-2.6V9.3a5.9 5.9 0 1 0 5.1 5.8V8.9a7 7 0 0 0 4 1.3V7.1c-2.3-.2-3.7-1.7-4-4.1h-3.2Z"/></svg>;
-  if (n.includes('twitch')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><path fill="#9146FF" d="M4 3h17v11.5L16.5 19H13l-3 3v-3H4V3Zm2 2v12h5v2l2-2h4l2-2V5H6Z"/><path fill="white" d="M10 8h2v5h-2V8Zm5 0h2v5h-2V8Z"/></svg>;
-  if (n.includes('fiverr')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1DBF73"/><path fill="white" d="M8.2 17.5v-6.3H6.8V8.8h1.4v-.5c0-2.3 1.4-3.6 3.7-3.6h1.4v2.4h-1.2c-.8 0-1.1.3-1.1 1.1v.6h2.3v2.4H11v6.3H8.2Zm6.1 0v-8.7h2.8v8.7h-2.8Zm0-9.8V5.3h2.8v2.4h-2.8Z"/></svg>;
-  if (n.includes('vgen')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6" fill="#7C5CFF"/><path fill="white" d="m6.2 7.2 3.7 9.6h4.2l3.7-9.6h-3.1L12 14.7 9.3 7.2H6.2Z"/></svg>;
-  if (n.includes('carrd')) return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="#FF5A7A"/><path fill="white" d="M13 17.5c-3.2 0-5.5-2.2-5.5-5.4S9.8 6.6 13 6.6c1.8 0 3.1.6 4.1 1.7l-1.8 1.8c-.6-.6-1.3-.9-2.2-.9-1.6 0-2.7 1.2-2.7 2.9s1.1 2.9 2.7 2.9c.9 0 1.6-.3 2.2-1l1.8 1.8c-1 1.1-2.3 1.7-4.1 1.7Z"/></svg>;
-  return <svg viewBox="0 0 24 24" className={c} aria-hidden="true"><path fill="currentColor" d="m12 2 2.4 6.7 7.1.2-5.6 4.4 2 6.8-5.9-4-5.9 4 2-6.8-5.6-4.4 7.1-.2L12 2Z"/></svg>;
+/**
+ * Brand icons — official simple-icons paths (CC0), self-hosted.
+ *
+ * Source of truth for the raw assets is `public/logos/*.svg` (extracted verbatim from
+ * the `simple-icons` npm package, v16.27.1). The `d` strings below are the same paths,
+ * inlined so the glyph can inherit `currentColor` from the surrounding element.
+ * If you add a brand, add the file under `public/logos/` AND an entry here.
+ *
+ * Deliberately NOT here: VGen, Carrd, QRIS, DANA, GoPay. They have no simple-icons
+ * entry, so `BrandIcon` returns `null` for them and the caller renders a text wordmark
+ * instead. Do not draw substitutes.
+ */
+
+export type BrandIconName = 'instagram' | 'x' | 'discord' | 'paypal' | 'fiverr';
+
+const PATHS: Record<BrandIconName, string> = {
+  instagram:
+    'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
+  x: 'M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z',
+  discord:
+    'M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z',
+  paypal:
+    'M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z',
+  fiverr:
+    'M23.004 15.588a.995.995 0 1 0 .002-1.99.995.995 0 0 0-.002 1.99zm-.996-3.705h-.85c-.546 0-.84.41-.84 1.092v2.466h-1.61v-3.558h-.684c-.547 0-.84.41-.84 1.092v2.466h-1.61v-4.874h1.61v.74c.264-.574.626-.74 1.163-.74h1.972v.74c.264-.574.625-.74 1.162-.74h.527v1.316zm-6.786 1.501h-3.359c.088.546.43.858 1.006.858.43 0 .732-.175.83-.487l1.425.4c-.351.848-1.22 1.364-2.255 1.364-1.748 0-2.549-1.355-2.549-2.515 0-1.14.703-2.505 2.45-2.505 1.856 0 2.471 1.384 2.471 2.408 0 .224-.01.37-.02.477zm-1.562-.945c-.04-.42-.342-.81-.889-.81-.508 0-.81.225-.908.81h1.797zM7.508 15.44h1.416l1.767-4.874h-1.62l-.86 2.837-.878-2.837H5.72l1.787 4.874zm-6.6 0H2.51v-3.558h1.524v3.558h1.591v-4.874H2.51v-.302c0-.332.235-.536.606-.536h.918V8.412H2.85c-1.162 0-1.943.712-1.943 1.755v.4H0v1.316h.908v3.558z',
+};
+
+/** Extra spellings that appear in content/labels, mapped to a canonical key. */
+const ALIASES: Record<string, BrandIconName> = {
+  twitter: 'x',
+  xtwitter: 'x',
+  twitterx: 'x',
+  ig: 'instagram',
+  paypalusd: 'paypal',
+};
+
+/** Lowercase and strip separators so 'X / Twitter' and 'x-twitter' both resolve. */
+function resolve(name: string): BrandIconName | null {
+  const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (key in PATHS) return key as BrandIconName;
+  return ALIASES[key] ?? null;
+}
+
+type BrandIconProps = {
+  name: BrandIconName | string;
+  /** Rendered width and height in px. Do not size this with h-/w- utilities. */
+  size?: number;
+  /** Colour and effects only (e.g. `text-[var(--faint2)]`, `drop-shadow-*`). */
+  className?: string;
+};
+
+/**
+ * Renders `null` for any brand without an official icon, so the caller can fall back
+ * to a text wordmark. The `<svg>` is `aria-hidden` by design — the wrapping link or
+ * button carries the accessible name.
+ */
+export function BrandIcon({ name, size = 16, className }: BrandIconProps) {
+  const key = resolve(name);
+  if (!key) return null;
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={PATHS[key]} />
+    </svg>
+  );
 }

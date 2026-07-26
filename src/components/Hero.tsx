@@ -1,109 +1,101 @@
-"use client";
+'use client';
+
 import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { discordUrl, instagramUrl } from '@/content/socials';
-import { socialArtworks } from '@/content/socialArtworks';
 import { useI18n } from '@/i18n/useI18n';
-import { StatusPill } from './StatusPill';
+import { avatarImage, heroImage } from '@/content/gallery';
 
+/**
+ * `data-anim="hero"` is picked up by `useReveal` for the staggered fade-up on
+ * mount; `data-anim="float"`/`"moon"`/`"twinkle"` drive the idle loops. All of
+ * them degrade to plain visible content when GSAP is absent or the visitor
+ * prefers reduced motion.
+ */
 export function Hero() {
-  const { t, locale } = useI18n();
-  const minis = socialArtworks.slice(0, 3);
-  const pills = [
-    t('hero.pills.chibi'),
-    t('hero.pills.anime'),
-    t('hero.pills.character'),
-    t('hero.pills.emotes'),
-    t('hero.pills.vtuber'),
-  ];
-
-  const titleClass =
-    locale === 'id'
-      ? 'text-[clamp(2.35rem,6.2vw,6.2rem)] md:text-[clamp(2.85rem,5.6vw,6.1rem)]'
-      : 'text-[clamp(2.55rem,6.8vw,6.8rem)] md:text-[clamp(3.1rem,6.4vw,6.8rem)]';
+  const { t } = useI18n();
 
   return (
     <header
-      id="home"
-      className="hero-section relative flex min-h-[calc(100svh-var(--nav-height,88px))] items-center px-4 pb-[clamp(2.5rem,6vh,4.5rem)] pt-[calc(var(--nav-height,88px)+clamp(1.25rem,3vh,2.5rem))]"
+      id="top"
+      className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pb-16 pt-28 sm:px-8 lg:grid-cols-[1fr_400px] lg:gap-[72px] lg:px-10 lg:pb-20 lg:pt-32"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <StatusPill />
-          <p className="eyebrow mt-5">{t('hero.eyebrow')}</p>
-          <h1 className={`mt-2 font-display font-bold leading-[0.92] tracking-[-0.055em] ${titleClass}`}>
-            {t('hero.titleBefore')} <span className="text-lavender">RinnOZ</span>
-          </h1>
-          <p className="mt-4 max-w-2xl text-[clamp(.98rem,1.15vw,1.15rem)] leading-7 text-cream/72 md:leading-8">{t('hero.body')}</p>
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            <a className="btn btn-primary px-5 py-3 text-sm md:px-6 md:py-3.5" href="#order">
-              {t('hero.ctaOrder')}
-            </a>
-            <a className="btn btn-ghost px-5 py-3 text-sm md:px-6 md:py-3.5" href="#pricing">
-              {t('hero.ctaPricing')}
-            </a>
-            <a className="btn btn-ghost px-5 py-3 text-sm md:px-6 md:py-3.5" href="#artworks">
-              {t('hero.ctaArtworks')}
-            </a>
-            <a className="btn btn-ghost px-5 py-3 text-sm md:px-6 md:py-3.5" href={instagramUrl} target="_blank" rel="noreferrer">
-              {t('hero.ctaIg')}
-            </a>
-            <a className="btn btn-ghost px-5 py-3 text-sm md:px-6 md:py-3.5" href={discordUrl} target="_blank" rel="noreferrer">
-              {t('hero.ctaDiscord')}
-            </a>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-2 text-sm font-bold text-cream/72">
-            {pills.map((x) => (
-              <span key={x} className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
-                ✦ {x}
-              </span>
-            ))}
-          </div>
-        </motion.div>
+      <div data-anim="hero">
+        <h1 className="mb-3.5 text-[clamp(1.85rem,5.2vw,2.625rem)] font-extrabold leading-[1.12] tracking-[-0.02em] text-ink">
+          {t('hero.h1')}
+        </h1>
+        <p className="mb-6 max-w-[460px] text-[15px] leading-relaxed text-muted sm:text-[16.5px]">
+          {t('hero.lede')}
+        </p>
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
+          <a
+            href="#order"
+            className="rounded-full bg-btn px-6 py-3 text-center text-[15px] font-semibold text-white transition hover:-translate-y-0.5"
+          >
+            {t('hero.btnOrder')}
+          </a>
+          <a
+            href="#pricing"
+            className="rounded-full border-[1.5px] border-border bg-card px-6 py-3 text-center text-[15px] font-semibold text-ink transition hover:border-accent"
+          >
+            {t('hero.btnPrice')}
+          </a>
+        </div>
+      </div>
 
-        <motion.div
-          className="relative mx-auto w-full max-w-[min(560px,92vw)] lg:max-w-[min(560px,44vw)]"
-          animate={{ y: [0, -8, 0] }}
-          transition={{ repeat: Infinity, duration: 7, ease: 'easeInOut' }}
+      <div className="rz-haw relative mx-auto w-full max-w-[400px]">
+        <div
+          aria-hidden="true"
+          className="rz-glowl pointer-events-none absolute -inset-16 blur-[22px]"
+          style={{ background: 'var(--glow)' }}
+        />
+        <div aria-hidden="true" className="rz-circle" style={{ inset: '-30px -46px' }} />
+        <span aria-hidden="true" className="rz-moonbig -top-10 -right-4 text-[46px]">
+          ☾
+        </span>
+
+        {[
+          { cls: 'top-3.5 right-5 text-[13px] text-accent', ch: '✦' },
+          { cls: 'top-[52px] right-[52px] text-[9px] text-arcane', ch: '✧' },
+          { cls: 'bottom-10 left-11 text-[10px] text-arcane', ch: '✧' },
+          { cls: 'top-24 left-5 text-[10px] text-accent', ch: '✦' },
+          { cls: 'bottom-24 right-6 text-[11px] text-accent', ch: '✦' },
+        ].map((s, i) => (
+          <span key={i} data-anim="twinkle" aria-hidden="true" className={`absolute z-[2] ${s.cls}`}>
+            {s.ch}
+          </span>
+        ))}
+
+        <div
+          data-anim="float"
+          className="relative rounded-[18px] border border-border bg-card p-2.5 shadow-[0_18px_44px_rgba(8,6,18,.42)] transition duration-500 hover:-translate-y-1 hover:-rotate-1"
         >
-          <div className="moon-orb absolute right-0 top-0 hidden opacity-70" />
-          {minis[0] && (
-            <div className="absolute left-0 top-10 max-w-[180px] rotate-[-8deg] rounded-3xl border border-white/15 bg-white/8 p-1.5 shadow-glow backdrop-blur-xl md:max-w-[220px] lg:max-w-[240px]">
-              <Image
-                src={minis[0].imageUrl}
-                alt={minis[0].title}
-                width={minis[0].width}
-                height={minis[0].height}
-                className="h-24 w-24 rounded-2xl object-cover md:h-28 md:w-28"
-              />
-            </div>
-          )}
-          <div className="card paper-card relative p-3 shadow-glow sm:p-4">
+          <Image
+            src={heroImage}
+            alt={t('hero.imageAlt')}
+            width={760}
+            height={950}
+            priority
+            sizes="(max-width: 1023px) 92vw, 400px"
+            className="block aspect-[4/5] w-full rounded-xl bg-chipbg object-cover"
+          />
+          <div className="flex items-center gap-2.5 px-1.5 pb-1 pt-3">
             <Image
-              src="/rinnozuki/avatar/rinnozuki-avatar.jpg"
-              alt="RinnOZ avatar/profile art"
-              width={411}
-              height={411}
-              priority
-              className="max-h-[min(58svh,560px)] w-full rounded-[1.25rem] object-cover"
+              src={avatarImage}
+              alt=""
+              width={56}
+              height={56}
+              sizes="28px"
+              className="h-7 w-7 rounded-full border border-border bg-chipbg object-cover"
             />
-            <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-white/15 bg-ink/65 p-3 backdrop-blur-xl sm:bottom-5 sm:left-5 sm:right-5 sm:p-4">
-              <p className="eyebrow">{t('hero.cardEyebrow')}</p>
-              <p className="font-display text-2xl sm:text-3xl">{t('hero.cardTitle')}</p>
-            </div>
+            <span className="text-[12.5px] font-semibold text-muted">{t('hero.avatarTag')}</span>
           </div>
-          {minis[1] && (
-            <div className="absolute -bottom-6 right-2 max-w-[180px] rotate-6 rounded-3xl border border-white/15 bg-white/8 p-1.5 shadow-blush backdrop-blur-xl md:max-w-[220px] lg:max-w-[260px]">
-              <Image
-                src={minis[1].imageUrl}
-                alt={minis[1].title}
-                width={minis[1].width}
-                height={minis[1].height}
-                className="h-28 w-28 rounded-2xl object-cover md:h-32 md:w-32"
-              />
-            </div>
-          )}
-        </motion.div>
+          <span
+            data-anim="moon"
+            aria-hidden="true"
+            className="absolute left-5 top-5 flex h-[34px] w-[34px] items-center justify-center rounded-full border border-white/15 bg-black/40 text-base text-[#EDE9FF] backdrop-blur-[6px]"
+          >
+            ☾
+          </span>
+        </div>
       </div>
     </header>
   );

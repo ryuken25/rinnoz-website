@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
-import { DEFAULT_LOCALE, isLocale, LOCALE_STORAGE_KEY, type Locale } from './config';
+import { DEFAULT_LOCALE, FALLBACK_LOCALE, HTML_LANG, isLocale, LOCALE_STORAGE_KEY, type Locale } from './config';
 import { dictionaries } from './dictionaries';
 
 type I18nContextValue = {
@@ -24,6 +24,17 @@ function getByPath(obj: unknown, path: string): unknown {
 function interpolate(template: string, params?: Record<string, string | number>) {
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(params[key] ?? `{${key}}`));
+}
+
+/**
+ * Lookup order: active locale → FALLBACK_LOCALE ('en') → the key itself.
+ * `jp` intentionally only carries nav + hero; everything else resolves to English.
+ */
+function lookup(locale: Locale, key: string): unknown {
+  const active = getByPath(dictionaries[locale], key);
+  if (active !== undefined) return active;
+  if (locale !== FALLBACK_LOCALE) return getByPath(dictionaries[FALLBACK_LOCALE], key);
+  return undefined;
 }
 
 function resolveInitialLocale(): Locale {
@@ -55,6 +66,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
       const url = new URL(window.location.href);
       url.searchParams.set('lang', next);
+      // Keep the hash so switching language never drops the reader out of a section.
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
       // ignore
@@ -63,26 +75,21 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    document.documentElement.lang = locale === 'id' ? 'id' : 'en';
+    document.documentElement.lang = HTML_LANG[locale];
   }, [locale, ready]);
 
   const t = useCallback(
     (key: string, params?: Record<string, string | number>) => {
-      const active = getByPath(dictionaries[locale], key);
-      const fallback = getByPath(dictionaries.en, key);
-      const value = typeof active === 'string' ? active : typeof fallback === 'string' ? fallback : key;
-      return interpolate(value, params);
+      const value = lookup(locale, key);
+      return interpolate(typeof value === 'string' ? value : key, params);
     },
     [locale],
   );
 
   const ta = useCallback(
-    <T = string>(key: string): T[] => {
-      const active = getByPath(dictionaries[locale], key);
-      const fallback = getByPath(dictionaries.en, key);
-      if (Array.isArray(active)) return active as T[];
-      if (Array.isArray(fallback)) return fallback as T[];
-      return [];
+    <T = string,>(key: string): T[] => {
+      const value = lookup(locale, key);
+      return Array.isArray(value) ? (value as T[]) : [];
     },
     [locale],
   );
