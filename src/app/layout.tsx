@@ -11,7 +11,28 @@ const sans = Schibsted_Grotesk({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rinnoz.vercel.app';
+const FALLBACK_SITE_URL = 'https://rinnoz.vercel.app';
+
+/**
+ * `metadataBase` needs a parseable absolute URL, and a bad value here fails the
+ * whole build during page-data collection with an opaque `Invalid URL`.
+ *
+ * That is not hypothetical: `NEXT_PUBLIC_SITE_URL` is flagged Sensitive in the
+ * Vercel project, so `vercel pull` writes the literal string `[SENSITIVE]` into
+ * the local env and a prebuilt `vercel build` then dies on it. Fall back rather
+ * than take the site down over a malformed origin.
+ */
+function resolveSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return FALLBACK_SITE_URL;
+  try {
+    return new URL(raw).toString();
+  } catch {
+    return FALLBACK_SITE_URL;
+  }
+}
+
+const siteUrl = resolveSiteUrl();
 
 /**
  * Runs before first paint so a stored `light` preference never flashes night
