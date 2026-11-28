@@ -16,7 +16,7 @@ import { AdminBar } from './cms/AdminBar';
  * The `data-site-navbar` attribute below is load-bearing: `useNavHeight` measures
  * it to publish `--nav-height`, which every anchor offset on the site depends on.
  */
-const LINK_IDS = ['gallery', 'pricing', 'process', 'faq', 'order', 'terms'] as const;
+const LINK_IDS = ['gallery', 'terms', 'pricing', 'process', 'faq', 'order'] as const;
 
 export function Navbar() {
   const { t, locale, setLocale } = useI18n();

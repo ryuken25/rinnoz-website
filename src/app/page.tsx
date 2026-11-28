@@ -30,8 +30,8 @@ export const revalidate = 3600;
  * them by `useHashScrollOffset`, which also owns the legacy `#pricelist`,
  * `#form` and `#termsofservice` aliases.
  *
- * `GalleryPricing` renders both #gallery and #pricing, so admin blocks placed
- * "after gallery" go in at the top of the pricing area via its slot prop.
+ * `GalleryPricing` renders both #gallery and #pricing; the terms and the admin
+ * blocks around them go in between through its slot prop.
  */
 export default async function Page() {
   const { content } = await getContent();
@@ -43,7 +43,16 @@ export default async function Page() {
           <CustomBlocks placement="top" />
           <Hero />
           <CustomBlocks placement="afterHero" />
-          <GalleryPricing betweenSlot={<CustomBlocks placement="afterGallery" />} />
+          {/* Terms sit between the gallery and the price list, so visitors read them before ordering. */}
+          <GalleryPricing
+            betweenSlot={
+              <>
+                <CustomBlocks placement="afterGallery" />
+                <TermsSection />
+                <CustomBlocks placement="afterTerms" />
+              </>
+            }
+          />
           <CustomBlocks placement="afterPricing" />
           <ProcessTimeline />
           <CustomBlocks placement="afterProcess" />
@@ -51,7 +60,6 @@ export default async function Page() {
           <CustomBlocks placement="afterFaq" />
           <OrderSection />
           <CustomBlocks placement="afterOrder" />
-          <TermsSection />
           <CustomBlocks placement="beforeSocials" />
           <SocialCards />
           <CustomBlocks placement="bottom" />

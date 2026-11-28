@@ -281,6 +281,9 @@ export function PricingSection({ onOrder }: Props) {
             <p className="-mt-1 text-right text-[11.5px] text-faint2">
               {t('pricing.estimator.complex')} · {price(t('pricing.estimator.complexNote'))}
             </p>
+            {background === 'Complex' ? (
+              <p className="rounded-[10px] bg-chipbg px-3 py-2 text-[12px] leading-snug text-muted">{price(t('pricing.estimator.complexHint'))}</p>
+            ) : null}
 
             <div className="flex items-baseline justify-between gap-2.5 border-t border-divider pt-2.5">
               <span className="text-[12.5px] text-muted">{t('pricing.estimator.base')}</span>

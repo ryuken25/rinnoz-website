@@ -1,17 +1,18 @@
 'use client';
 
 import { useI18n } from '@/i18n/useI18n';
-import { socials } from '@/content/socials';
+import { useContent } from './cms/ContentProvider';
 import { openOrder } from '@/lib/orderBus';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { BrandIcon } from './BrandIcon';
 
-const NAV_IDS = ['gallery', 'pricing', 'process', 'faq', 'terms', 'socials'] as const;
-const ICON_LINKS = socials.filter((s) => s.icon);
+/** Same order as the page (terms now sit before the price list). */
+const NAV_IDS = ['gallery', 'terms', 'pricing', 'process', 'faq', 'socials'] as const;
 
 export function Footer() {
   const { t } = useI18n();
   const year = new Date().getFullYear();
+  const { socials } = useContent();
 
   const jump = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -65,9 +66,9 @@ export function Footer() {
           <div>
             <p className="ornament">{t('footer.findTitle')}</p>
             <div className="mt-5 flex flex-wrap gap-2.5">
-              {ICON_LINKS.map((s) => (
+              {socials.filter((s) => s.icon).map((s) => (
                 <a
-                  key={s.href}
+                  key={s.id}
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
@@ -75,7 +76,7 @@ export function Footer() {
                   title={s.label}
                   className="grid h-11 w-11 place-items-center rounded-full border border-border bg-card text-faint transition hover:-translate-y-0.5 hover:border-accent hover:text-accent2"
                 >
-                  <BrandIcon name={s.icon!} size={17} />
+                  <BrandIcon name={s.icon!} size={s.icon === 'fiverr' ? 26 : 17} />
                 </a>
               ))}
             </div>

@@ -471,7 +471,7 @@ export function OrderModal() {
                 >
                   {t('order.modal.backgroundComplex')}
                   <span className="text-[11.5px] font-semibold text-faint2">
-                    {price(t('order.modal.backgroundComplexNote'))}
+                    {price(t('pricing.estimator.complexNote'))}
                   </span>
                 </button>
               </div>
@@ -503,6 +503,9 @@ export function OrderModal() {
               <span className="text-[12.5px] text-muted">{t('order.modal.estimate')}</span>
               <span className="text-[15px] font-extrabold text-accent2">{est.label}</span>
             </div>
+            {form.background === 'Complex' ? (
+              <p className="-mt-2 px-1 text-[12px] leading-snug text-muted">{price(t('pricing.estimator.complexHint'))}</p>
+            ) : null}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField

@@ -10,6 +10,10 @@ import {
   type BlockPlacement,
   type CmsAnnouncement,
   type CmsBlock,
+  type CmsCopy,
+  type CmsSocial,
+  type CopyKey,
+  SOCIAL_ICONS,
   type CmsImage,
   type ContentSection,
   type SiteContent,
@@ -18,6 +22,8 @@ import { Slideshow } from '@/components/cms/Slideshow';
 import { ASPECTS, ImageField, Thumb, useImagePicker, type AspectOption } from './ImageTools';
 import { CanvasEditor, defaultCanvas } from './CanvasEditor';
 import { CanvasView } from '@/components/cms/CanvasView';
+import { BrandIcon } from '@/components/BrandIcon';
+import { dictionaries } from '@/i18n/dictionaries';
 
 /* ------------------------------------------------------------------------ */
 /*  Types and small helpers                                                  */
@@ -34,6 +40,8 @@ const TABS = [
   { id: 'galeri', label: 'Galeri', sections: ['gallery'] },
   { id: 'hero', label: 'Hero & profil', sections: ['hero', 'profile'] },
   { id: 'section', label: 'Section custom', sections: ['blocks'] },
+  { id: 'teks', label: 'Teks situs', sections: ['copy'] },
+  { id: 'kontak', label: 'Kontak', sections: ['socials'] },
   { id: 'umum', label: 'Pengumuman', sections: ['announcement'] },
   { id: 'order', label: 'Order', sections: [] },
 ] as const satisfies readonly { id: string; label: string; sections: readonly ContentSection[] }[];
@@ -43,22 +51,23 @@ const PLACEMENT_LABEL: Record<BlockPlacement, string> = {
   top: 'Paling atas (sebelum hero)',
   afterHero: 'Setelah hero',
   afterGallery: 'Setelah galeri',
+  afterTerms: 'Setelah ketentuan (sebelum price list)',
   afterPricing: 'Setelah price list',
   afterProcess: 'Setelah alur kerja',
   afterFaq: 'Setelah FAQ',
   afterOrder: 'Setelah form order',
-  beforeSocials: 'Setelah ketentuan',
+  beforeSocials: 'Sebelum kontak',
   bottom: 'Paling bawah (setelah kontak)',
 };
 /** The fixed sections, each followed by the slot that comes after it. */
 const PAGE_MAP: { section: string; after: BlockPlacement }[] = [
   { section: 'Hero', after: 'afterHero' },
   { section: 'Galeri', after: 'afterGallery' },
+  { section: 'Ketentuan (ToS)', after: 'afterTerms' },
   { section: 'Price list', after: 'afterPricing' },
   { section: 'Alur kerja', after: 'afterProcess' },
   { section: 'FAQ', after: 'afterFaq' },
   { section: 'Form order', after: 'afterOrder' },
-  { section: 'Ketentuan', after: 'beforeSocials' },
   { section: 'Kontak', after: 'bottom' },
 ];
 
@@ -68,7 +77,8 @@ const PAGE_MAP: { section: string; after: BlockPlacement }[] = [
  */
 function PageMap({ blocks, onAdd, onPick }: { blocks: CmsBlock[]; onAdd: (p: BlockPlacement) => void; onPick: (id: string) => void }) {
   const slot = (placement: BlockPlacement) => {
-    const here = blocks.filter((b) => b.placement === placement);
+    // "Sebelum kontak" renders right after the order form, so it shares that slot here.
+    const here = blocks.filter((b) => b.placement === placement || (placement === 'afterOrder' && b.placement === 'beforeSocials'));
     return (
       <li key={placement} className="flex flex-wrap items-center gap-1.5 rounded-[10px] border border-dashed border-border px-3 py-2">
         {here.map((b) => (
@@ -316,6 +326,8 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
             {tab === 'galeri' ? <GalleryTab draft={draft} set={set} /> : null}
             {tab === 'hero' ? <HeroTab draft={draft} set={set} /> : null}
             {tab === 'section' ? <BlocksTab draft={draft} set={set} /> : null}
+            {tab === 'teks' ? <CopyTab draft={draft} set={set} /> : null}
+            {tab === 'kontak' ? <SocialsTab draft={draft} set={set} /> : null}
             {tab === 'umum' ? <AnnouncementTab draft={draft} set={set} /> : null}
           </>
         )}
@@ -668,6 +680,195 @@ function HeroTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
       <Card title="Foto profil" sub="Dipakai di kartu kontak dan label kecil di bawah gambar hero.">
         <ImageField image={draft.profile.image} aspects={[ASPECTS.square]} thumbClass="h-36 w-36 !rounded-full" onChange={(image) => image && set('profile', { image })} />
       </Card>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Site copy                                                                */
+/* ------------------------------------------------------------------------ */
+
+type CopyLang = 'id' | 'en';
+type Step = { title: string; body: string };
+const COPY_FIELDS: { key: CopyKey; group: string; label: string; kind: 'text' | 'list' | 'steps'; hint?: string }[] = [
+  { key: 'hero.lede', group: 'Hero (paling atas)', label: 'Teks pembuka', kind: 'text' },
+  { key: 'hero.facts', group: 'Hero (paling atas)', label: 'Baris info di bawah tombol', kind: 'list', hint: '{from} otomatis jadi harga termurah dari price list. Contoh: durasi pengerjaan, metode pembayaran.' },
+  { key: 'pricing.notes', group: 'Price list', label: 'Catatan di bawah price list', kind: 'list', hint: '{bg} = harga patokan background kompleks (USD / IDR) dari tab Price list.' },
+  { key: 'pricing.estimator.complexNote', group: 'Price list', label: 'Tulisan kecil di bawah pilihan background', kind: 'text', hint: '{bgUsd} = patokan background dalam USD.' },
+  { key: 'pricing.estimator.complexHint', group: 'Price list', label: 'Catatan saat pengunjung pilih background Kompleks', kind: 'text' },
+  { key: 'process.steps', group: 'Alur kerja', label: 'Langkah-langkah', kind: 'steps' },
+  { key: 'process.note', group: 'Alur kerja', label: 'Catatan di bawah alur', kind: 'text' },
+];
+
+function dictDefault(lang: CopyLang, key: string): unknown {
+  return key.split('.').reduce<unknown>((acc, part) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined), dictionaries[lang]);
+}
+
+function CopyTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  const [lang, setLang] = useState<CopyLang>('id');
+  const copy = draft.copy;
+  const value = <T,>(key: CopyKey): T => ((copy[key] as Record<CopyLang, unknown> | undefined)?.[lang] ?? dictDefault(lang, key)) as T;
+  const custom = (key: CopyKey) => (copy[key] as Record<CopyLang, unknown> | undefined)?.[lang] !== undefined;
+  const put = (key: CopyKey, v: unknown) =>
+    set('copy', (prev) => ({ ...prev, [key]: { ...(prev[key] as object | undefined), [lang]: v } }) as CmsCopy);
+  const reset = (key: CopyKey) =>
+    set('copy', (prev) => {
+      const entry = { ...(prev[key] as Record<string, unknown> | undefined) };
+      delete entry[lang];
+      const next = { ...prev, [key]: entry } as Record<string, unknown>;
+      if (!Object.keys(entry).length) delete next[key];
+      return next as CmsCopy;
+    });
+  const groups = [...new Set(COPY_FIELDS.map((f) => f.group))];
+
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <span className="text-[13px] font-semibold text-muted">Bahasa:</span>
+        {(['id', 'en'] as const).map((l) => (
+          <button key={l} type="button" onClick={() => setLang(l)} className={`rounded-full px-4 py-1.5 text-[13px] font-semibold ${lang === l ? 'bg-soft text-accent2' : 'text-muted hover:text-ink'}`}>
+            {l === 'id' ? 'Indonesia' : 'English (juga dipakai versi JP)'}
+          </button>
+        ))}
+        <p className="basis-full text-[13px] text-faint">Teks di situs per bahasa. Kolom yang belum kamu ubah pakai teks bawaan. Jangan lupa Simpan.</p>
+      </div>
+      <div className="flex flex-col gap-6">
+        {groups.map((g) => (
+          <Card key={g} title={g}>
+            <div className="flex flex-col gap-5">
+              {COPY_FIELDS.filter((f) => f.group === g).map((f) => (
+                <div key={f.key}>
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className={labelCls}>{f.label}</span>
+                    {custom(f.key) ? (
+                      <button type="button" onClick={() => reset(f.key)} className="ml-auto text-[12px] font-semibold text-faint hover:text-rose-400">
+                        Balikin ke bawaan
+                      </button>
+                    ) : (
+                      <span className="ml-auto text-[11.5px] text-faint">bawaan</span>
+                    )}
+                  </div>
+                  {f.hint ? <p className="mb-2 text-[12px] text-faint">{f.hint}</p> : null}
+                  {f.kind === 'text' ? (
+                    <textarea className={`${inputCls} min-h-[70px] resize-y`} maxLength={600} value={value<string>(f.key) ?? ''} onChange={(e) => put(f.key, e.target.value)} />
+                  ) : f.kind === 'list' ? (
+                    <ListEditor items={value<string[]>(f.key) ?? []} onChange={(items) => put(f.key, items)} />
+                  ) : (
+                    <StepsEditor steps={value<Step[]>(f.key) ?? []} onChange={(steps) => put(f.key, steps)} />
+                  )}
+                </div>
+              ))}
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ListEditor({ items, onChange }: { items: string[]; onChange: (items: string[]) => void }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {items.map((item, i) => (
+        <div key={i} className="flex items-start gap-1.5">
+          <textarea className={`${inputCls} min-h-[44px] flex-1 resize-y`} maxLength={400} rows={1} value={item} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} />
+          <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => onChange(move(items, i, i - 1))}>↑</button>
+          <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, i + 1))}>↓</button>
+          <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => onChange(items.filter((_, j) => j !== i))}>✕</button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...items, ''])} disabled={items.length >= 10} className="self-start text-[13px] font-semibold text-accent2 hover:text-ink">
+        + Tambah baris
+      </button>
+    </div>
+  );
+}
+
+function StepsEditor({ steps, onChange }: { steps: Step[]; onChange: (steps: Step[]) => void }) {
+  const edit = (i: number, patch: Partial<Step>) => onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  return (
+    <div className="flex flex-col gap-3">
+      {steps.map((step, i) => (
+        <div key={i} className="rounded-[12px] border border-border p-3">
+          <div className="mb-2 flex items-center gap-1.5">
+            <span className="text-[12px] font-bold text-accent">Langkah {i + 1}</span>
+            <span className="ml-auto flex gap-1.5">
+              <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => onChange(move(steps, i, i - 1))}>↑</button>
+              <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === steps.length - 1} onClick={() => onChange(move(steps, i, i + 1))}>↓</button>
+              <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => onChange(steps.filter((_, j) => j !== i))}>✕</button>
+            </span>
+          </div>
+          <input className={`${inputCls} mb-2`} maxLength={60} placeholder="Judul" value={step.title} onChange={(e) => edit(i, { title: e.target.value })} />
+          <textarea className={`${inputCls} min-h-[60px] resize-y`} maxLength={300} placeholder="Isi" value={step.body} onChange={(e) => edit(i, { body: e.target.value })} />
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...steps, { title: '', body: '' }])} disabled={steps.length >= 10} className="self-start text-[13px] font-semibold text-accent2 hover:text-ink">
+        + Tambah langkah
+      </button>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Contact links                                                            */
+/* ------------------------------------------------------------------------ */
+
+const ICON_LABEL: Record<(typeof SOCIAL_ICONS)[number], string> = {
+  instagram: 'Instagram', x: 'X / Twitter', discord: 'Discord', vgen: 'VGen', fiverr: 'Fiverr', sociabuzz: 'SociaBuzz',
+  youtube: 'YouTube', tiktok: 'TikTok', twitch: 'Twitch', carrd: 'Carrd', paypal: 'PayPal',
+};
+
+function SocialsTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  const list = draft.socials;
+  const update = (i: number, patch: Partial<CmsSocial>) => set('socials', (prev) => prev.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const add = () => set('socials', (prev) => [...prev, { id: newId('link'), label: 'Platform baru', handle: '', href: 'https://' }]);
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={add} className="btn-spell text-[14px]" disabled={list.length >= 24}>+ Tambah link</button>
+        <p className="basis-full text-[13px] text-faint">Kartu di bagian Kontak dan ikon di footer. Hapus, tambah, ganti link, atau atur urutannya, lalu Simpan.</p>
+      </div>
+      {!list.length ? <Note>Belum ada link kontak.</Note> : null}
+      <ul className="grid list-none gap-3 p-0 md:grid-cols-2">
+        {list.map((x, i) => (
+          <li key={x.id} className="grimoire p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="grid h-9 w-9 place-items-center rounded-full border border-border bg-chipbg text-accent">
+                {x.icon ? <BrandIcon name={x.icon} size={x.icon === 'fiverr' ? 24 : 17} /> : <span className="font-display text-[16px] font-semibold">{x.label.charAt(0)}</span>}
+              </span>
+              <span className="font-display text-[18px] font-semibold text-ink">{x.label || 'Tanpa nama'}</span>
+              <span className="ml-auto flex gap-1.5">
+                <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => set('socials', (l) => move(l, i, i - 1))}>↑</button>
+                <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === list.length - 1} onClick={() => set('socials', (l) => move(l, i, i + 1))}>↓</button>
+                <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => set('socials', (l) => l.filter((_, j) => j !== i))}>✕</button>
+              </span>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className={labelCls}>
+                Nama platform
+                <input className={`${inputCls} mt-1`} maxLength={40} value={x.label} onChange={(e) => update(i, { label: e.target.value })} />
+              </label>
+              <label className={labelCls}>
+                Username / keterangan
+                <input className={`${inputCls} mt-1`} maxLength={80} value={x.handle} onChange={(e) => update(i, { handle: e.target.value })} />
+              </label>
+              <label className={`${labelCls} sm:col-span-2`}>
+                Link
+                <input className={`${inputCls} mt-1`} maxLength={300} placeholder="https://…" value={x.href} onChange={(e) => update(i, { href: e.target.value })} />
+              </label>
+              <label className={`${labelCls} sm:col-span-2`}>
+                Logo
+                <select className={`${inputCls} mt-1`} value={x.icon ?? ''} onChange={(e) => update(i, { icon: (e.target.value || undefined) as CmsSocial['icon'] })}>
+                  <option value="">Tanpa logo (huruf depan)</option>
+                  {SOCIAL_ICONS.map((ic) => (
+                    <option key={ic} value={ic}>{ICON_LABEL[ic]}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

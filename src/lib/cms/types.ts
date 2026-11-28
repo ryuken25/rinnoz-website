@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { avatarImage, gallery as staticGallery, heroImage, heroImageSmall, profileImage } from '@/content/gallery';
 import { COMPLEX_BACKGROUND, pricing as staticPricing, type CropKey, type RateTable, type StyleKey } from '@/content/pricing';
+import { socials as staticSocials } from '@/content/socials';
 
 /**
  * Everything the admin can change, as one JSON document per section.
@@ -67,6 +68,7 @@ export const BLOCK_PLACEMENTS = [
   'top',
   'afterHero',
   'afterGallery',
+  'afterTerms',
   'afterPricing',
   'afterProcess',
   'afterFaq',
@@ -147,6 +149,39 @@ export const blockSchema = z.object({
 });
 export type CmsBlock = z.infer<typeof blockSchema>;
 
+/** Contact links (the "Kontak" cards and the footer icons). */
+export const SOCIAL_ICONS = ['instagram', 'x', 'discord', 'vgen', 'fiverr', 'sociabuzz', 'youtube', 'tiktok', 'twitch', 'carrd', 'paypal'] as const;
+export const socialSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  label: text(40).min(1, 'Nama platform wajib diisi'),
+  handle: text(80),
+  href: z.string().trim().max(300).regex(/^(https:\/\/|mailto:)/, 'Link harus diawali https:// atau mailto:'),
+  icon: z.enum(SOCIAL_ICONS).optional(),
+});
+export type CmsSocial = z.infer<typeof socialSchema>;
+
+/**
+ * Site copy the admin can rewrite ("Teks situs"). Each entry overrides one
+ * dictionary key, per language; `jp` falls back to the English override.
+ * Empty or missing = the bundled text from `dictionaries.ts`.
+ */
+const line = text(400);
+const perLang = <T extends z.ZodTypeAny>(t: T) => z.object({ id: t.optional(), en: t.optional() });
+export const copySchema = z
+  .object({
+    'hero.lede': perLang(text(600)),
+    'hero.facts': perLang(z.array(text(80)).max(5)),
+    'pricing.notes': perLang(z.array(line).max(10)),
+    'pricing.estimator.complexNote': perLang(text(80)),
+    'pricing.estimator.complexHint': perLang(text(200)),
+    'process.steps': perLang(z.array(z.object({ title: text(60), body: text(300) })).max(10)),
+    'process.note': perLang(text(300)),
+  })
+  .partial();
+export type CmsCopy = z.infer<typeof copySchema>;
+export type CopyKey = keyof CmsCopy;
+export const COPY_KEYS = Object.keys(copySchema.shape) as CopyKey[];
+
 /** Pop-up shown when the site opens, switched on and written from /admin. */
 export const announcementSchema = z.object({
   enabled: z.boolean(),
@@ -167,6 +202,8 @@ export const contentSchema = z.object({
   pricing: pricingSchema,
   blocks: z.array(blockSchema).max(30),
   announcement: announcementSchema,
+  socials: z.array(socialSchema).max(24),
+  copy: copySchema,
 });
 export type SiteContent = z.infer<typeof contentSchema>;
 export type ContentSection = keyof SiteContent;
@@ -197,6 +234,14 @@ export function defaultContent(): SiteContent {
     },
     blocks: [],
     announcement: { enabled: false, title: '', body: '', frequency: 'always' },
+    socials: staticSocials.map((x) => ({
+      id: x.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      label: x.label,
+      handle: x.handle,
+      href: x.href,
+      icon: x.icon,
+    })),
+    copy: {},
   };
 }
 

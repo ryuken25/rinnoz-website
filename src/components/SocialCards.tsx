@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { socials } from '@/content/socials';
 import { useContent } from './cms/ContentProvider';
 import { instagramUrl } from '@/content/socials';
 import { useI18n } from '@/i18n/useI18n';
@@ -16,7 +15,7 @@ import { BrandIcon } from './BrandIcon';
  */
 export function SocialCards() {
   const { t } = useI18n();
-  const { profile } = useContent();
+  const { profile, socials } = useContent();
 
   return (
     <section id="socials" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
@@ -62,7 +61,7 @@ export function SocialCards() {
         {/* link wall */}
         <ul data-anim="stagger" className="grid list-none grid-cols-1 gap-2.5 p-0 min-[420px]:grid-cols-2 xl:grid-cols-2">
           {socials.map((social) => (
-            <li key={social.label}>
+            <li key={social.id}>
               <a
                 href={social.href}
                 target="_blank"
