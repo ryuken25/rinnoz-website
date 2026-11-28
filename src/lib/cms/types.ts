@@ -42,7 +42,7 @@ export const galleryItemSchema = z.object({
 export type CmsGalleryItem = z.infer<typeof galleryItemSchema>;
 
 const CROPS = ['Headshot', 'Half Body', 'Full Body', 'Bust Up'] as const;
-const money = z.number().int().min(0).max(100000);
+const money = z.number({ error: 'Harga harus angka' }).int('Harga harus bilangan bulat').min(0, 'Harga tidak boleh minus').max(100000, 'Harga terlalu besar');
 
 export const tierSchema = z.object({
   type: z.enum(CROPS),
@@ -65,11 +65,62 @@ export type CmsPricing = z.infer<typeof pricingSchema>;
 export const BLOCK_PLACEMENTS = ['afterHero', 'afterGallery', 'afterPricing', 'afterProcess', 'beforeSocials'] as const;
 export type BlockPlacement = (typeof BLOCK_PLACEMENTS)[number];
 
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Warna harus format #rrggbb');
+const pct = (min: number, max: number) => z.number().finite().min(min).max(max);
+
+/**
+ * One layer on a free-form canvas. Geometry is in percent of the artboard
+ * (x/y = top-left corner, w/h = size), so the canvas scales with the screen
+ * like a picture; text size is a percent of the artboard width and renders
+ * in `cqw`. Array order is paint order: the last layer is on top.
+ */
+export const layerSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  type: z.enum(['image', 'text', 'shape']),
+  name: text(40).optional(),
+  x: pct(-100, 200),
+  y: pct(-100, 200),
+  w: pct(0.5, 300),
+  h: pct(0.5, 300),
+  rot: pct(-180, 180),
+  opacity: pct(0, 1),
+  hidden: z.boolean().optional(),
+  locked: z.boolean().optional(),
+  blend: z.enum(['normal', 'multiply', 'screen', 'overlay', 'soft-light']).optional(),
+  shadow: z.boolean().optional(),
+  // image
+  image: imageSchema.optional(),
+  fit: z.enum(['cover', 'contain']).optional(),
+  // text
+  text: text(600).optional(),
+  font: z.enum(['serif', 'sans']).optional(),
+  size: pct(0.5, 30).optional(),
+  weight: z.union([z.literal(400), z.literal(600), z.literal(700)]).optional(),
+  italic: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  color: hex.optional(),
+  // shape (and image corner rounding)
+  shape: z.enum(['rect', 'ellipse']).optional(),
+  fill: hex.optional(),
+  radius: pct(0, 50).optional(),
+});
+export type CmsLayer = z.infer<typeof layerSchema>;
+
+export const canvasSchema = z.object({
+  /** width / height of the artboard. */
+  aspect: pct(0.4, 4),
+  /** Artboard background; transparent when unset. On phones the whole artboard scales down proportionally. */
+  bg: hex.optional(),
+  layers: z.array(layerSchema).max(40),
+});
+export type CmsCanvas = z.infer<typeof canvasSchema>;
+
 export const blockSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{1,64}$/),
   visible: z.boolean(),
   placement: z.enum(BLOCK_PLACEMENTS),
-  layout: z.enum(['image-left', 'image-right', 'center', 'banner']),
+  layout: z.enum(['image-left', 'image-right', 'center', 'banner', 'canvas']),
+  canvas: canvasSchema.optional(),
   eyebrow: text(60).optional(),
   title: text(120).optional(),
   body: text(2000).optional(),

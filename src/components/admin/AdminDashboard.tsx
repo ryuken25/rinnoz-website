@@ -15,6 +15,8 @@ import {
 } from '@/lib/cms/types';
 import { Slideshow } from '@/components/cms/Slideshow';
 import { ASPECTS, ImageField, Thumb, useImagePicker, type AspectOption } from './ImageTools';
+import { CanvasEditor, defaultCanvas } from './CanvasEditor';
+import { CanvasView } from '@/components/cms/CanvasView';
 
 /* ------------------------------------------------------------------------ */
 /*  Types and small helpers                                                  */
@@ -47,6 +49,7 @@ const LAYOUTS: { value: CmsBlock['layout']; label: string; aspect: AspectOption 
   { value: 'image-right', label: 'Teks kiri, gambar kanan', aspect: ASPECTS.landscape },
   { value: 'center', label: 'Teks tengah, gambar di bawah', aspect: ASPECTS.wide },
   { value: 'banner', label: 'Banner besar, teks di atas gambar', aspect: ASPECTS.banner },
+  { value: 'canvas', label: 'Kanvas bebas (layer ala Photoshop)', aspect: ASPECTS.wide },
 ];
 
 const GALLERY_ASPECTS = [ASPECTS.original, ASPECTS.square, ASPECTS.portrait, ASPECTS.tall, ASPECTS.landscape, ASPECTS.wide];
@@ -348,7 +351,7 @@ function NumberInput({ value, onChange, prefix, suffix, changed, was }: { value:
           max={100000}
           value={Number.isFinite(value) ? value : 0}
           onChange={(e) => onChange(Math.max(0, Math.min(100000, Math.round(Number(e.target.value) || 0))))}
-          className="w-full min-w-0 bg-transparent px-1.5 py-2 text-[14px] font-semibold text-ink outline-none"
+          className="w-full min-w-0 !rounded-none !border-0 !bg-transparent !px-1.5 !py-2 text-[14px] font-semibold text-ink outline-none"
         />
         {suffix ? <span className="text-[13px] text-faint">{suffix}</span> : null}
       </div>
@@ -618,20 +621,39 @@ function HeroTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
 function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
   const blocks = draft.blocks;
   const update = (i: number, patch: Partial<CmsBlock>) => set('blocks', (prev) => prev.map((b, j) => (j === i ? { ...b, ...patch } : b)));
-  const add = () =>
+  const [editing, setEditing] = useState<string | null>(null);
+  const add = (canvas: boolean) => {
+    const id = newId('box');
     set('blocks', (prev) => [
       ...prev,
-      { id: newId('box'), visible: true, placement: 'afterGallery', layout: 'image-left', title: 'Judul baru', body: '' },
+      canvas
+        ? { id, visible: true, placement: 'afterGallery', layout: 'canvas', title: 'Kanvas baru', canvas: defaultCanvas() }
+        : { id, visible: true, placement: 'afterGallery', layout: 'image-left', title: 'Judul baru', body: '' },
     ]);
+    if (canvas) setEditing(id);
+  };
+  const editingIndex = blocks.findIndex((b) => b.id === editing);
+  const editingBlock = editingIndex >= 0 ? blocks[editingIndex] : null;
 
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={add} className="btn-spell text-[14px]" disabled={blocks.length >= 30}>
-          + Tambah section
+        <button type="button" onClick={() => add(false)} className="btn-spell text-[14px]" disabled={blocks.length >= 30}>
+          + Section teks/gambar
         </button>
-        <p className="text-[13px] text-faint">Kotak bebas di antara bagian situs: teks, gambar atau GIF, plus tombol. Bisa disembunyikan tanpa dihapus.</p>
+        <button type="button" onClick={() => add(true)} className="btn-quiet text-[14px]" disabled={blocks.length >= 30}>
+          + Kanvas bebas
+        </button>
+        <p className="basis-full text-[13px] text-faint">Kotak di antara bagian situs. Section teks/gambar cepat diisi; kanvas bebas bisa disusun layer per layer (teks, gambar, GIF, bentuk). Semua bisa disembunyikan tanpa dihapus.</p>
       </div>
+      {editingBlock?.canvas ? (
+        <CanvasEditor
+          title={editingBlock.title ?? 'Kanvas'}
+          value={editingBlock.canvas}
+          onChange={(canvas) => update(editingIndex, { canvas })}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
       {!blocks.length ? <Note>Belum ada section custom.</Note> : null}
       <ul className="flex list-none flex-col gap-4 p-0">
         {blocks.map((block, i) => {
@@ -648,6 +670,47 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
                 </span>
               </div>
 
+              {block.layout === 'canvas' ? (
+                <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
+                  <div>
+                    {block.canvas ? (
+                      <button type="button" onClick={() => setEditing(block.id)} className="block w-full overflow-hidden rounded-[12px] border border-border text-left transition hover:border-accent" aria-label="Buka editor kanvas">
+                        <CanvasView canvas={block.canvas} />
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    <button type="button" onClick={() => { if (!block.canvas) update(i, { canvas: defaultCanvas() }); setEditing(block.id); }} className="btn-spell text-[14px]">
+                      Buka editor kanvas
+                    </button>
+                    <p className="text-[12px] text-faint">{block.canvas?.layers.length ?? 0} layer. Kanvas kosong tidak ditampilkan di situs.</p>
+                    <label className={labelCls}>
+                      Nama (untuk pembaca layar)
+                      <input className={`${inputCls} mt-1`} maxLength={120} value={block.title ?? ''} onChange={(e) => update(i, { title: e.target.value || undefined })} />
+                    </label>
+                    <label className={labelCls}>
+                      Posisi
+                      <select className={`${inputCls} mt-1`} value={block.placement} onChange={(e) => update(i, { placement: e.target.value as BlockPlacement })}>
+                        {BLOCK_PLACEMENTS.map((p) => (
+                          <option key={p} value={p}>{PLACEMENT_LABEL[p]}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={labelCls}>
+                      Tata letak
+                      <select className={`${inputCls} mt-1`} value={block.layout} onChange={(e) => update(i, { layout: e.target.value as CmsBlock['layout'] })}>
+                        {LAYOUTS.map((l) => (
+                          <option key={l.value} value={l.value}>{l.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-muted">
+                      <input type="checkbox" checked={block.visible} onChange={(e) => update(i, { visible: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+                      Tampilkan di situs
+                    </label>
+                  </div>
+                </div>
+              ) : (
               <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className={labelCls}>
@@ -660,7 +723,10 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
                   </label>
                   <label className={labelCls}>
                     Tata letak
-                    <select className={`${inputCls} mt-1`} value={block.layout} onChange={(e) => update(i, { layout: e.target.value as CmsBlock['layout'] })}>
+                    <select className={`${inputCls} mt-1`} value={block.layout} onChange={(e) => {
+                      const next = e.target.value as CmsBlock['layout'];
+                      update(i, next === 'canvas' && !block.canvas ? { layout: next, canvas: defaultCanvas() } : { layout: next });
+                    }}>
                       {LAYOUTS.map((l) => (
                         <option key={l.value} value={l.value}>{l.label}</option>
                       ))}
@@ -701,6 +767,7 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
                   ) : null}
                 </div>
               </div>
+              )}
             </li>
           );
         })}

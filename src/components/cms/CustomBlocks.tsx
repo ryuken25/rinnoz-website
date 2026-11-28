@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import type { BlockPlacement, CmsBlock } from '@/lib/cms/types';
+import { CanvasView } from './CanvasView';
 import { useContent } from './ContentProvider';
 
 /**
@@ -83,6 +84,15 @@ function Picture({ block, sizes, className }: { block: CmsBlock; sizes: string; 
 }
 
 function Block({ block }: { block: CmsBlock }) {
+  if (block.layout === 'canvas') {
+    if (!block.canvas?.layers.length) return null;
+    return (
+      <section data-anim="up" aria-label={block.title || undefined}>
+        <CanvasView canvas={block.canvas} className="rounded-[22px]" />
+      </section>
+    );
+  }
+
   if (block.layout === 'banner') {
     return (
       <section data-anim="up" className="relative isolate min-h-[320px] overflow-hidden rounded-[22px] border border-border sm:min-h-[400px]">
