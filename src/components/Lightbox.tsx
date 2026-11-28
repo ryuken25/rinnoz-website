@@ -24,6 +24,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
   const { t, ta } = useI18n();
   const copy = ta<GalleryCopy>('gallery.items');
   const panelRef = useRef<HTMLDivElement>(null);
+  const touchX = useRef<number | null>(null);
   const open = index !== null;
   const total = gallery.length;
 
@@ -117,7 +118,18 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative my-auto flex w-full max-w-[720px] flex-col items-center gap-3.5 outline-none"
+        className="relative my-auto flex w-full max-w-[960px] flex-col items-center gap-3.5 outline-none"
+        onTouchStart={(event) => {
+          touchX.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(event) => {
+          const start = touchX.current;
+          touchX.current = null;
+          const end = event.changedTouches[0]?.clientX;
+          if (start === null || end === undefined) return;
+          const dx = end - start;
+          if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+        }}
       >
         <div className="flex w-full items-center justify-between gap-3">
           <span className="text-xs text-white/60">
@@ -132,8 +144,14 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
           </button>
         </div>
 
-        <div className="relative h-[min(380px,52vh)] w-full md:h-[min(620px,66vh)]">
+        <div
+          className="relative h-[min(420px,56vh)] w-full rounded-[14px] bg-contain bg-center bg-no-repeat md:h-[min(680px,70vh)]"
+          // The small WebP is already cached from the grid, so it shows instantly
+          // while the large one loads on top of it.
+          style={{ backgroundImage: `url(${item.thumb})` }}
+        >
           <Image
+            key={item.src}
             src={item.src}
             alt={title}
             fill
@@ -153,8 +171,16 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             <span aria-hidden="true">←</span>
           </button>
           <div className="min-w-0 text-center">
-            <p className="text-[14.5px] font-bold text-white">{title}</p>
+            <p className="font-display text-[22px] font-semibold leading-tight text-white">{title}</p>
             {meta && <p className="mt-0.5 text-xs text-white/60">{meta}</p>}
+            <a
+              href={item.original}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1 inline-block text-[11.5px] text-white/50 underline-offset-2 hover:text-white hover:underline"
+            >
+              {t('gallery.lightbox.full')} ↗
+            </a>
           </div>
           <button
             type="button"
@@ -169,7 +195,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
         <button
           type="button"
           onClick={() => onOrder(index)}
-          className="rounded-pill bg-btn px-6 py-3 text-[14.5px] font-bold text-white shadow-shad-sm transition hover:-translate-y-0.5"
+          className="btn-spell text-[14.5px]"
         >
           {t('gallery.lightbox.orderThis')}
         </button>

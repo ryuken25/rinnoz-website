@@ -7,24 +7,52 @@
  * site must render correctly from any host, including local dev.
  */
 export type GalleryItem = {
-  /** Path under `public/`, served as-is (`images.unoptimized` is on). */
+  /** Large WebP (≤1800px wide) for the lightbox. Path under `public/`. */
   src: string;
+  /** Small WebP (≤720px wide) for grid tiles and previews. */
+  thumb: string;
+  /** Untouched original upload, linked from the lightbox for full resolution. */
+  original: string;
   /** Stable key for React lists and lightbox deep links. */
   id: string;
 };
 
+/**
+ * `images.unoptimized` is on (see CLAUDE.md), so nothing resizes at request
+ * time. The WebP variants under `/rinnozuki/opt/` are generated once from the
+ * originals instead — the originals are 0.3–2 MB each, the thumbs 20–100 KB.
+ */
+const opt = (id: string, original: string): GalleryItem => {
+  const base = original.split('/').pop()!.replace(/\.jpg$/, '');
+  return {
+    id,
+    original,
+    src: `/rinnozuki/opt/${base}-lg.webp`,
+    thumb: `/rinnozuki/opt/${base}-sm.webp`,
+  };
+};
+
+/**
+ * Indices 0–5 are referenced by `content/pricing.ts` for the tier previews —
+ * append new pieces at the end rather than reordering.
+ */
 export const gallery: readonly GalleryItem[] = [
-  { id: 'dry-flower', src: '/rinnozuki/social/x/x-2064794850671968291-1.jpg' },
-  { id: 'night-song', src: '/rinnozuki/social/x/x-2024098733991039299-1.jpg' },
-  { id: 'iris-out', src: '/rinnozuki/social/x/x-2017652733084635532-1.jpg' },
-  { id: 'winter-present', src: '/rinnozuki/social/x/x-2003998581175603589-1.jpg' },
-  { id: 'halloween-shadow', src: '/rinnozuki/social/x/x-1984891587219112059-1.jpg' },
-  { id: 'soft-catgirl', src: '/rinnozuki/social/x/x-1949451538193416264-1.jpg' },
-  { id: 'commission-sheet', src: '/rinnozuki/portfolio/artwork-01.jpg' },
-  { id: 'chibi-anime-sheet', src: '/rinnozuki/portfolio/artwork-02.jpg' },
-  { id: 'sticker-emote', src: '/rinnozuki/portfolio/artwork-05.jpg' },
+  opt('dry-flower', '/rinnozuki/social/x/x-2064794850671968291-1.jpg'),
+  opt('night-song', '/rinnozuki/social/x/x-2024098733991039299-1.jpg'),
+  opt('iris-out', '/rinnozuki/social/x/x-2017652733084635532-1.jpg'),
+  opt('winter-present', '/rinnozuki/social/x/x-2003998581175603589-1.jpg'),
+  opt('halloween-shadow', '/rinnozuki/social/x/x-1984891587219112059-1.jpg'),
+  opt('soft-catgirl', '/rinnozuki/social/x/x-1949451538193416264-1.jpg'),
+  opt('commission-sheet', '/rinnozuki/portfolio/artwork-01.jpg'),
+  opt('chibi-anime-sheet', '/rinnozuki/portfolio/artwork-02.jpg'),
+  opt('sticker-emote', '/rinnozuki/portfolio/artwork-05.jpg'),
+  opt('mixed-sheet', '/rinnozuki/portfolio/artwork-03.jpg'),
+  opt('portrait-sheet', '/rinnozuki/portfolio/artwork-04.jpg'),
 ] as const;
 
-export const heroImage = '/rinnozuki/social/x/x-1962047085425139989-1.jpg';
-export const avatarImage = '/rinnozuki/avatar/rinnozuki-avatar.jpg';
+export const heroImage = '/rinnozuki/opt/x-1962047085425139989-1-lg.webp';
+export const heroImageSmall = '/rinnozuki/opt/x-1962047085425139989-1-sm.webp';
+export const avatarImage = '/rinnozuki/opt/rinnozuki-avatar-sm.webp';
+/** Avatar from the rinnozuki.carrd.co profile page. */
+export const profileImage = '/rinnozuki/avatar/rinnozuki-profile.webp';
 export const priceSheetImage = '/rinnozuki/pricing/rinnozuki-price-list.jpg';

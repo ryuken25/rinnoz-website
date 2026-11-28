@@ -29,9 +29,8 @@ const CONTACT_METHODS: readonly { value: PreferredContact; icon?: BrandIconName 
 ];
 
 const PAYMENTS: readonly { value: PaymentMethod; icon?: BrandIconName }[] = [
-  { value: 'QRIS' },
+  { value: 'Mandiri' },
   { value: 'DANA' },
-  { value: 'GoPay' },
   { value: 'PayPal', icon: 'paypal' },
 ];
 
@@ -66,7 +65,7 @@ const INITIAL: FormState = {
   type: 'Headshot',
   characterCount: 1,
   background: 'Simple',
-  paymentMethod: 'QRIS',
+  paymentMethod: 'Mandiri',
   characterDescription: '',
   references: '',
   tos: false,

@@ -7,37 +7,38 @@
    Tailwind only aliases these (see tailwind.config.ts); the palette lives here.
    ──────────────────────────────────────────────────────────────────────────── */
 :root{
-  /* surfaces & text */
-  --bg:radial-gradient(1100px 560px at 82% -6%,rgba(155,120,255,.30),transparent 62%),radial-gradient(900px 520px at -10% 22%,rgba(88,190,170,.10),transparent 60%),linear-gradient(180deg,#1B1830 0%,#151327 52%,#121020 100%);
-  --bg-solid:#151327;
-  --card:#1F1C2E;
-  --ink:#F1EFFA;
-  --muted:#B9B4CE;
-  --faint:#918BA8;
-  --faint2:#7C7694;
-  --border:#302B45;
-  --divider:#2A2540;
-  --accent:#A79AF2;
-  --accent2:#C3B8FF;
-  --btn:#7A68DE;
-  --soft:#2A2442;
-  --chipbg:#262138;
-  --notebg:#221E36;
-  --footbg:#1A1729;
-  --navbg:rgba(27,24,48,.86);
-  --inputbg:#241F3A;
-  --arcane:#7FD8C3;
-  --shad:0 14px 34px rgba(8,6,18,.5);
-  --shad-sm:0 4px 10px rgba(8,6,18,.4);
-  --glow:radial-gradient(circle at 55% 35%,rgba(150,110,240,.5) 0%,rgba(120,90,230,.18) 40%,transparent 62%);
+  /* surfaces & text — "witch's study at night": ink-plum dark, candle gold, potion teal */
+  --bg:radial-gradient(1200px 640px at 80% -10%,rgba(124,77,214,.28),transparent 62%),radial-gradient(900px 560px at -12% 30%,rgba(143,227,200,.07),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(227,183,106,.07),transparent 70%),linear-gradient(180deg,#120D1D 0%,#0E0B16 55%,#0B0812 100%);
+  --bg-solid:#0E0B16;
+  --card:#161120;
+  --card2:#1C1529;
+  --ink:#F4EDE1;
+  --muted:#C4B8CF;
+  --faint:#9A8DA8;
+  --faint2:#837693;
+  --border:#2F2542;
+  --divider:#231B33;
+  --accent:#E3B76A;
+  --accent2:#F3D9A4;
+  --violet:#B79BFF;
+  --btn:#6F45CF;
+  --btn2:#8B5CF6;
+  --soft:#2A1F3D;
+  --chipbg:#1C1628;
+  --notebg:#1A1326;
+  --footbg:#09070F;
+  --navbg:rgba(14,11,22,.78);
+  --inputbg:#1C1628;
+  --arcane:#8FE3C8;
+  --shad:0 18px 40px rgba(4,2,10,.55);
+  --shad-sm:0 4px 12px rgba(4,2,10,.45);
+  --glow:radial-gradient(circle at 55% 35%,rgba(139,92,246,.45) 0%,rgba(111,69,207,.16) 40%,transparent 62%);
+  --gold-line:linear-gradient(90deg,transparent,rgba(227,183,106,.7),transparent);
 
   /* radii */
-  --r-card:15px;--r-input:10px;--r-pill:999px;
+  --r-card:18px;--r-input:12px;--r-pill:999px;
 
-  /* --font-sans comes from next/font on <html>; the redesign is single-family,
-     so `font-display` (still used by legacy components) points at the same one
-     instead of falling back to a serif. */
-  --font-display:var(--font-sans);
+  --font-display:var(--font-serif),var(--font-sans),Georgia,serif;
 
   /* scroll-offset system — load-bearing, keep in sync with useNavHeight.ts and
      scrollToSection.ts. --nav-height/--navbar-height are overwritten inline by
@@ -47,29 +48,34 @@
   color-scheme:dark;scroll-behavior:smooth;
 }
 
+/* Light: an old grimoire page — warm parchment, sepia ink, amethyst ink for actions. */
 [data-theme="light"]{
-  --bg:radial-gradient(1100px 560px at 82% -6%,rgba(151,130,235,.15),transparent 62%),radial-gradient(900px 520px at -10% 22%,rgba(120,160,235,.10),transparent 60%),linear-gradient(180deg,#FDFCFF 0%,#FAF8FD 50%,#F4F1FA 100%);
-  --bg-solid:#FAF8FD;
-  --card:#FFFFFF;
-  --ink:#23212F;
-  --muted:#6F6C7E;
-  --faint:#8B87A0;
-  --faint2:#A19DB3;
-  --border:#E8E6F0;
-  --divider:#F0EEF6;
-  --accent:#6D5BD0;
-  --accent2:#5747B0;
-  --btn:#6D5BD0;
-  --soft:#F0EDFB;
-  --chipbg:#F3F1F8;
-  --notebg:#F8F7FC;
-  --footbg:#F5F3FB;
-  --navbg:rgba(251,250,253,.94);
-  --inputbg:#FFFFFF;
-  --arcane:#2E9B84;
-  --shad:0 14px 34px rgba(60,50,120,.10);
-  --shad-sm:0 4px 10px rgba(60,50,120,.10);
-  --glow:radial-gradient(circle at 55% 35%,rgba(224,216,248,.75) 0%,rgba(230,224,250,.3) 40%,transparent 62%);
+  --bg:radial-gradient(1100px 560px at 82% -6%,rgba(139,92,246,.10),transparent 62%),radial-gradient(900px 520px at -10% 22%,rgba(227,183,106,.16),transparent 60%),linear-gradient(180deg,#FBF6EC 0%,#F6EFE3 50%,#F0E7D8 100%);
+  --bg-solid:#F6EFE3;
+  --card:#FFFBF4;
+  --card2:#FBF4E8;
+  --ink:#2A2033;
+  --muted:#62566E;
+  --faint:#7F7389;
+  --faint2:#968A9E;
+  --border:#E6DAC6;
+  --divider:#EDE3D2;
+  --accent:#9A6A1C;
+  --accent2:#6B45B8;
+  --violet:#6B45B8;
+  --btn:#5E3AB0;
+  --btn2:#7A52CC;
+  --soft:#F1E6FA;
+  --chipbg:#F3EBDD;
+  --notebg:#FAF3E6;
+  --footbg:#EFE5D4;
+  --navbg:rgba(251,246,236,.9);
+  --inputbg:#FFFDF8;
+  --arcane:#2E8C74;
+  --shad:0 14px 34px rgba(80,55,30,.10);
+  --shad-sm:0 4px 10px rgba(80,55,30,.10);
+  --glow:radial-gradient(circle at 55% 35%,rgba(214,190,250,.7) 0%,rgba(240,226,200,.35) 40%,transparent 62%);
+  --gold-line:linear-gradient(90deg,transparent,rgba(154,106,28,.55),transparent);
 
   color-scheme:light;
 }
@@ -78,16 +84,19 @@
 
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:calc(var(--nav-height, var(--navbar-height, 76px)) + var(--anchor-gap, var(--anchor-extra-gap, 36px)))}
-html,body{width:100%;max-width:100%;overflow-x:clip}
-body{margin:0;min-height:100svh;background:var(--bg-solid);background-image:var(--bg);background-attachment:fixed;background-repeat:no-repeat;color:var(--ink);font-family:var(--font-sans)}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+@supports (overflow-x:clip){html,body{overflow-x:clip}}
+body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg-solid);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* The page gradient lives on a fixed layer instead of `background-attachment:fixed`, which iOS Safari ignores and which forces a full repaint on scroll elsewhere. */
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg-solid);background-image:var(--bg)}
 img,svg,video,canvas{max-width:100%;height:auto}
 section[id],[id]{scroll-margin-top:calc(var(--nav-height, var(--navbar-height, 76px)) + var(--anchor-gap, var(--anchor-extra-gap, 36px)))}
 #artworks{scroll-margin-top:calc(var(--nav-height, var(--navbar-height, 76px)) + 36px)}
 #artworks-story-stage{scroll-margin-top:calc(var(--nav-height, var(--navbar-height, 76px)) + 4px)}
 #artworks-browse{scroll-margin-top:calc(var(--nav-height, var(--navbar-height, 76px)) + 28px)}
 
-/* theme cross-fade */
-body,body div,body span,body a,body p,body h1,body h2,body h3,body h4,body em,body strong,body li,body section,body header,body footer,body article,body label,body summary,body input,body textarea,body select{transition:background-color .35s ease,border-color .35s ease,color .35s ease}
+/* theme cross-fade — only while toggling (ThemeProvider sets [data-theme-switching]); a permanent transition on every node made scroll and hover janky on low-end phones. */
+html[data-theme-switching] *{transition:background-color .35s ease,border-color .35s ease,color .35s ease!important}
 
 /* ────────────────────────────────────────────────────────────────────────────
    DECORATIVE LAYERS — ported from the design canvas. Rendered by Decor.tsx.
@@ -146,7 +155,7 @@ body,body div,body span,body a,body p,body h1,body h2,body h3,body h4,body em,bo
    SCROLL-DRIVEN STORY STAGE + section layout (unchanged from before the
    redesign — the offset math above depends on these values)
    ──────────────────────────────────────────────────────────────────────────── */
-.hero-section{min-height:calc(100svh - var(--nav-height, 76px))}
+.hero-section{min-height:calc(100vh - var(--nav-height, 76px));min-height:calc(100svh - var(--nav-height, 76px))}
 .story-sticky{top:calc(var(--nav-height, 76px) + var(--story-top-gap, 6px));min-height:var(--story-available-height)}
 .story-stage-grid{transform:translateY(var(--story-visual-shift, -5vh))}
 .story-panel-frame{height:min(70svh,640px);max-height:calc(100svh - var(--nav-height, 76px) - 58px)}
@@ -167,7 +176,7 @@ body,body div,body span,body a,body p,body h1,body h2,body h3,body h4,body em,bo
 .story-background-artwork{filter:blur(10px);opacity:.28}
 .summary-value{overflow-wrap:anywhere;word-break:break-word}
 .order-status-banner{user-select:none}
-.order-modal-content{max-height:calc(100dvh - 2rem)}
+.order-modal-content{max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem)}
 .order-column{min-height:0;overflow:hidden}
 @media (max-height:780px) and (min-width:1024px){
   :root{--story-top-gap:4px;--story-bottom-gap:24px;--story-visual-shift:-4vh}
@@ -217,3 +226,47 @@ label{display:block;font-weight:600;color:var(--muted);font-size:.92rem}
 .step-dot.active{background:var(--btn);color:#fff}
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@layer components{
+/* ────────────────────────────────────────────────────────────────────────────
+   WITCH THEME — headings, ornaments, cards, buttons
+   ──────────────────────────────────────────────────────────────────────────── */
+.font-display{font-family:var(--font-display)}
+.h-display{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em;line-height:1.02}
+.ornament{display:inline-flex;align-items:center;gap:.6rem;color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.ornament::before,.ornament::after{content:"";display:block;width:1.75rem;height:1px;background:var(--gold-line)}
+.rule-gold{height:1px;background:var(--gold-line);transform-origin:left center}
+.grimoire{position:relative;border-radius:var(--r-card);background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);box-shadow:var(--shad)}
+.grimoire::after{content:"";position:absolute;inset:6px;border-radius:calc(var(--r-card) - 6px);border:1px solid rgba(227,183,106,.12);pointer-events:none}
+[data-theme="light"] .grimoire::after{border-color:rgba(154,106,28,.16)}
+.btn-spell{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:48px;padding:.85rem 1.5rem;border-radius:var(--r-pill);font-weight:700;color:#fff;background:linear-gradient(135deg,var(--btn),var(--btn2));box-shadow:0 10px 28px rgba(111,69,207,.38),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .25s ease,box-shadow .25s ease}
+.btn-spell::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(243,217,164,.9),rgba(183,155,255,.2) 40%,rgba(243,217,164,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.btn-spell:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(111,69,207,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.85rem 1.4rem;border-radius:var(--r-pill);font-weight:600;color:var(--ink);border:1px solid var(--border);background:rgba(255,255,255,.02);transition:border-color .25s ease,color .25s ease,background .25s ease}
+.btn-quiet:hover{border-color:var(--accent);color:var(--accent2)}
+[data-theme="light"] .btn-quiet{background:var(--card)}
+.status-pill{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem .85rem;border-radius:999px;border:1px solid rgba(143,227,200,.35);background:rgba(143,227,200,.08);color:var(--arcane);font-size:.78rem;font-weight:700;letter-spacing:.06em}
+.status-pill i{width:.5rem;height:.5rem;border-radius:999px;background:var(--arcane);box-shadow:0 0 0 0 rgba(143,227,200,.6);animation:rz-pulse 2.2s ease-out infinite}
+@keyframes rz-pulse{0%{box-shadow:0 0 0 0 rgba(143,227,200,.55)}80%,100%{box-shadow:0 0 0 10px rgba(143,227,200,0)}}
+.witch-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.witch-canvas.is-on{opacity:1}
+.hero-frame{position:relative;border-radius:200px 200px 22px 22px;padding:10px;background:linear-gradient(180deg,rgba(243,217,164,.5),rgba(183,155,255,.25) 50%,rgba(243,217,164,.15));box-shadow:0 30px 70px rgba(4,2,10,.6)}
+.hero-frame>.hero-frame-inner{border-radius:190px 190px 14px 14px;overflow:hidden;background:var(--card)}
+[data-theme="light"] .hero-frame{box-shadow:0 24px 50px rgba(80,55,30,.18)}
+.tile{position:relative;display:block;overflow:hidden;border-radius:16px;border:1px solid var(--border);background:var(--chipbg);transform:translateZ(0)}
+.tile img{transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .5s ease}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(9,7,15,.85));opacity:.0;transition:opacity .4s ease;pointer-events:none}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.06)}
+.tile:hover::after,.tile:focus-visible::after{opacity:1}
+.tile-cap{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease;text-align:left;color:#F4EDE1}
+.tile:hover .tile-cap,.tile:focus-visible .tile-cap{opacity:1;transform:none}
+@media (hover:none){.tile::after{opacity:.9}.tile-cap{opacity:1;transform:none}}
+.step-rail{position:absolute;left:21px;top:8px;bottom:8px;width:1px;background:var(--border)}
+.step-rail>i{position:absolute;inset:0;background:linear-gradient(180deg,var(--accent),var(--violet));transform-origin:top;transform:scaleY(0)}
+@media(min-width:1024px){.step-rail{left:0;right:0;top:21px;bottom:auto;width:auto;height:1px}.step-rail>i{transform-origin:left;transform:scaleX(0)}}
+.rune-num{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:999px;border:1px solid var(--accent);background:var(--bg-solid);color:var(--accent2);font-family:var(--font-display);font-size:1.15rem;font-weight:700;box-shadow:0 0 0 4px var(--bg-solid),0 0 22px rgba(227,183,106,.25)}
+.scroll-cue{width:22px;height:34px;border-radius:12px;border:1.5px solid var(--faint2);position:relative}
+.scroll-cue::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--accent);animation:rz-cue 1.8s ease-in-out infinite}
+@keyframes rz-cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+@media (max-width:640px){.hero-frame{border-radius:160px 160px 18px 18px}.hero-frame>.hero-frame-inner{border-radius:152px 152px 12px 12px}}
+}

@@ -24,14 +24,14 @@ export type Tier = {
 
 export const pricing: Record<StyleKey, readonly Tier[]> = {
   Chibi: [
-    { type: 'Headshot', usd: 5, idrK: 25, usdLabel: '$5', idrLabel: 'IDR 25k', img: gallery[3].src },
-    { type: 'Half Body', usd: 8, idrK: 45, usdLabel: '$8', idrLabel: 'IDR 45k', img: gallery[3].src },
-    { type: 'Full Body', usd: 12, idrK: 60, usdLabel: '$12', idrLabel: 'IDR 60k', img: gallery[2].src },
+    { type: 'Headshot', usd: 5, idrK: 25, usdLabel: '$5', idrLabel: 'IDR 25k', img: gallery[3].thumb },
+    { type: 'Half Body', usd: 8, idrK: 45, usdLabel: '$8', idrLabel: 'IDR 45k', img: gallery[3].thumb },
+    { type: 'Full Body', usd: 12, idrK: 60, usdLabel: '$12', idrLabel: 'IDR 60k', img: gallery[2].thumb },
   ],
   Anime: [
-    { type: 'Bust Up', usd: 15, idrK: 75, usdLabel: '$15', idrLabel: 'IDR 75k', img: gallery[5].src },
-    { type: 'Half Body', usd: 25, idrK: 110, usdLabel: '$25', idrLabel: 'IDR 110k', img: gallery[0].src },
-    { type: 'Full Body', usd: 40, idrK: 160, usdLabel: '$40', idrLabel: 'IDR 160k', img: gallery[1].src },
+    { type: 'Bust Up', usd: 15, idrK: 75, usdLabel: '$15', idrLabel: 'IDR 75k', img: gallery[5].thumb },
+    { type: 'Half Body', usd: 25, idrK: 110, usdLabel: '$25', idrLabel: 'IDR 110k', img: gallery[0].thumb },
+    { type: 'Full Body', usd: 40, idrK: 160, usdLabel: '$40', idrLabel: 'IDR 160k', img: gallery[1].thumb },
   ],
 } as const;
 

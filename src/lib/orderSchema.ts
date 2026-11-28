@@ -47,7 +47,7 @@ const KEY_ALIASES: Record<string, string> = {
 
 const VALUE_ALIASES: Record<string, Record<string, string>> = {
   preferredContact: { twitter: 'X', ig: 'Instagram', mail: 'Email' },
-  paymentMethod: { 'go-pay': 'GoPay', 'go pay': 'GoPay', dana: 'DANA', qris: 'QRIS' },
+  paymentMethod: { mandiri: 'Mandiri', 'bank mandiri': 'Mandiri', dana: 'DANA', paypal: 'PayPal' },
   type: { bustup: 'Bust Up', halfbody: 'Half Body', fullbody: 'Full Body' },
   background: { 'none/simple': 'Simple', 'none / simple': 'Simple', none: 'Simple' },
 };

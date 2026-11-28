@@ -57,7 +57,7 @@ export async function POST(req: Request) {
         orderId: result.order.id,
         type: 'order_created_creator',
         to: ADMIN_EMAIL,
-        subject: `New order — ${result.order.public_id}`,
+        subject: `New order: ${result.order.public_id}`,
         text,
       });
     }

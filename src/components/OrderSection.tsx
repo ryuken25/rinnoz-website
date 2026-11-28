@@ -11,7 +11,8 @@ import { SectionShell } from './SectionShell';
  * duplicating form state inline.
  */
 export function OrderSection() {
-  const { t } = useI18n();
+  const { t, ta } = useI18n();
+  const fields = ta<string>('order.fields');
 
   return (
     <SectionShell
@@ -19,22 +20,30 @@ export function OrderSection() {
       eyebrow={t('order.eyebrow')}
       title={t('order.title')}
       intro={t('order.intro', { email: orderEmail })}
+      align="center"
     >
       <div
         data-anim="up"
-        className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-border bg-card p-7 shadow-[var(--shad)] sm:flex-row sm:items-center sm:p-8"
+        className="grimoire mx-auto max-w-[860px] px-6 py-8 sm:px-10 sm:py-10"
       >
-        <div>
-          <p className="text-base font-bold text-ink">{t('order.cardTitle')}</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">{t('order.cardBody')}</p>
+        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p className="font-display text-[26px] font-semibold leading-tight text-ink">{t('order.cardTitle')}</p>
+            <ul className="mt-4 grid list-none gap-2 p-0 text-[14px] text-muted sm:grid-cols-2">
+              {fields.map((f) => (
+                <li key={f} className="flex gap-2">
+                  <span aria-hidden="true" className="text-accent">✧</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button type="button" onClick={() => openOrder()} className="btn-spell shrink-0 text-[15px]">
+            <span aria-hidden="true">✦</span>
+            {t('order.openForm')}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => openOrder()}
-          className="shrink-0 rounded-full bg-btn px-7 py-3.5 text-[15px] font-bold text-white transition hover:-translate-y-0.5"
-        >
-          {t('order.openForm')}
-        </button>
+        <p className="mt-7 border-t border-divider pt-5 text-[13px] leading-relaxed text-faint">{t('order.cardBody')}</p>
       </div>
     </SectionShell>
   );

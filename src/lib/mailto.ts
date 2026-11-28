@@ -28,7 +28,7 @@ const ORDER_EMAIL_TO = 'takayuki.rinnozuki@gmail.com';
 
 const MAIL_COPY = {
   id: {
-    subject: 'Pesanan Komisi — RinnOZ — {style} {type} — {name}',
+    subject: 'Pesanan Komisi | RinnOZ | {style} {type} | {name}',
     hello: 'Halo RinnOZ,',
     intro: 'Saya ingin memesan komisi. Berikut detailnya:',
     client: 'KLIEN',
@@ -59,7 +59,7 @@ const MAIL_COPY = {
     notProvided: 'Tidak diisi',
   },
   en: {
-    subject: 'Commission Order — RinnOZ — {style} {type} — {name}',
+    subject: 'Commission Order | RinnOZ | {style} {type} | {name}',
     hello: 'Hello RinnOZ,',
     intro: 'I would like to order a commission. Here are the details:',
     client: 'CLIENT',

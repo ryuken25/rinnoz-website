@@ -3,15 +3,31 @@
 import Image from 'next/image';
 import { gallery } from '@/content/gallery';
 import { useI18n } from '@/i18n/useI18n';
+import { SectionHeading } from './SectionHeading';
 
 /** Paired to `gallery` **by index** — see the note in `content/gallery.ts`. */
 type GalleryCopy = { title: string; meta: string };
 
+/**
+ * Bento layout, one class per index. On md+ the cells add up to exactly 4×4 so
+ * there are no holes; on phones everything is a square except the first piece.
+ */
+const SPANS = [
+  'col-span-2 md:row-span-2',
+  '',
+  '',
+  'md:row-span-2',
+  '',
+  '',
+  '',
+  '',
+  '',
+  'md:col-span-2',
+  '',
+];
+
 type Props = {
-  /**
-   * Opens the lightbox on the artwork at `index`. The parent owns the open
-   * index so the overlay can live at the top of the tree, above the navbar.
-   */
+  /** Opens the lightbox on the artwork at `index`; the parent owns the overlay. */
   onOpenLightbox: (index: number) => void;
 };
 
@@ -20,48 +36,40 @@ export function Gallery({ onOpenLightbox }: Props) {
   const copy = ta<GalleryCopy>('gallery.items');
 
   return (
-    <section
-      id="gallery"
-      className="mx-auto max-w-[1120px] border-t border-divider px-5 py-9 sm:px-8 md:py-16 lg:px-20"
-    >
-      <div data-anim="up">
-        <p className="text-[11.5px] font-bold uppercase tracking-[.12em] text-accent md:text-xs">
-          {t('gallery.eyebrow')}
-        </p>
-        <h2 className="mt-2 text-[22px] font-bold tracking-[-0.01em] text-ink md:text-[28px]">
-          {t('gallery.title')}
-        </h2>
-        <p className="mt-1 text-[13.5px] text-muted md:text-[15px]">{t('gallery.intro')}</p>
-      </div>
+    <section id="gallery" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <SectionHeading eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} intro={t('gallery.intro')} />
 
       <div
         data-anim="stagger"
-        className="mt-[18px] grid grid-cols-2 gap-2.5 md:mt-[26px] md:grid-cols-3 md:gap-3.5"
+        className="mt-10 grid grid-flow-dense auto-rows-[44vw] grid-cols-2 gap-2.5 sm:auto-rows-[210px] md:grid-cols-4 md:gap-3.5 lg:mt-14 lg:auto-rows-[230px]"
       >
         {gallery.map((item, i) => {
-          // `ta` falls back to the `en` tree, so this only bites if a key is
-          // dropped from both — degrade to the section title rather than a slug.
           const title = copy[i]?.title ?? t('gallery.title');
+          const meta = copy[i]?.meta ?? '';
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onOpenLightbox(i)}
-              // The reveal tween owns this element's transform (it is a direct
-              // child of [data-anim="stagger"]), so hover motion lives on the
-              // inner frame instead — inline GSAP styles would win otherwise.
-              className="group block w-full cursor-zoom-in rounded-xl"
-            >
-              <span className="relative block aspect-square overflow-hidden rounded-xl border border-border transition duration-300 group-hover:-translate-y-1 group-hover:scale-[1.015] group-hover:border-accent group-hover:shadow-[0_16px_36px_rgba(120,90,230,.28)]">
+            // GSAP owns this wrapper's transform (direct child of the stagger);
+            // hover motion lives on the inner `.tile`.
+            <div key={item.id} className={SPANS[i] ?? ''}>
+              <button
+                type="button"
+                onClick={() => onOpenLightbox(i)}
+                className="tile h-full w-full cursor-zoom-in"
+                aria-label={`${title}. ${meta}`}
+              >
                 <Image
-                  src={item.src}
-                  alt={title}
+                  src={item.thumb}
+                  alt=""
                   fill
-                  sizes="(min-width: 768px) 320px, 45vw"
+                  loading={i < 3 ? 'eager' : 'lazy'}
+                  sizes="(min-width: 768px) 25vw, 50vw"
                   className="object-cover"
                 />
-              </span>
-            </button>
+                <span className="tile-cap">
+                  <span className="block font-display text-[19px] font-semibold leading-tight">{title}</span>
+                  <span className="mt-0.5 block text-[11.5px] text-white/70">{meta}</span>
+                </span>
+              </button>
+            </div>
           );
         })}
       </div>

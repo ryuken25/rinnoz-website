@@ -42,6 +42,8 @@ Hash aliases live in **one place**: `HASH_ALIASES` in `src/hooks/useHashScrollOf
 
 Night is the default; light is opt-in. `src/theme/ThemeProvider.tsx` owns the state, persists to `localStorage['rinnoz-theme']`, and writes `data-theme` on `documentElement`. An inline script in `layout.tsx` applies the stored theme **before first paint** — without it, every reload flashes night before switching to light.
 
+The visual theme is "witch's study": ink-plum night, candle-gold accent, amethyst buttons; light mode is parchment. Headings use Cormorant Garamond (`--font-serif`, `.h-display`/`font-display`), body stays Schibsted Grotesk. Shared heading stack is `SectionHeading.tsx`; theme primitives (`.grimoire`, `.btn-spell`, `.btn-quiet`, `.ornament`, `.tile`) live in an `@layer components` block at the end of `globals.css` so Tailwind utilities can still override them.
+
 Colour tokens live in `globals.css`: `:root` for night, `[data-theme="light"]` for light. `tailwind.config.ts` only aliases them (`card: 'var(--card)'`, …). **Change colours in `globals.css`, not in the Tailwind config.**
 
 **Tailwind alpha modifiers do not work on these tokens.** `bg-soft/50`, `text-ink/70`, `border-accent/40` fail *silently*: the token value is a bare `var(--soft)` rather than the `<alpha-value>` form, so Tailwind cannot parse the colour, drops the alpha, and emits it fully opaque. Use a different token, or layer opacity another way. Alpha over real Tailwind palette colours (`text-white/60`) is fine. Making it work permanently would mean restating the tokens as `rgb(var(--soft-rgb) / <alpha-value>)`.
@@ -74,6 +76,10 @@ Both hooks mount exactly once, in `SiteShell`.
 
 `data-anim="up"` tweens the element itself, so its children are unaffected.
 
+`useScrollFx()` (also mounted once in `SiteShell`) adds GSAP ScrollTrigger effects through `data-parallax` (desktop only), `data-rule` (gold heading underline) and `data-rail` (process timeline fill). It owns transforms on different nodes than `useReveal`, so the two never fight.
+
+`WitchScene.tsx` is the hero's Three.js layer (fireflies + spell circle). `three` is dynamically imported after `requestIdleCallback`, skipped for reduced motion / Save-Data / no WebGL, paused when the hero is offscreen or the tab hidden, and disposed on unmount. The CSS starfield in `Decor` is the fallback, so the site looks complete without it.
+
 Decorative layers (`Decor.tsx` + the `.rz-*` classes) are all `pointer-events:none` and `aria-hidden`; light mode dims or disables several of them.
 
 ### i18n
@@ -83,6 +89,8 @@ Client-side only, no locale routing. `I18nProvider` resolves locale on mount in 
 Three locales: `id`, `en`, `jp`. **`jp` deliberately covers only `common`, `nav` and `hero`** — everything else falls back to `en` through `t()`'s fallback chain, because pricing and terms copy carries real commitments and unreviewed translations of it would be worse than showing English. The same rule is encoded server-side in `copyLocale()` (`src/lib/orderValidation.ts`), which maps any non-`id` locale to `en` order copy.
 
 `ta<T>(key)` returns **arrays of objects**, not just strings (`gallery.items`, `faq.items`, `terms.blocks`) — the dictionary is a structured content store, not a flat string table.
+
+Copy is written after the artist's own Carrd pages (rinnozuki.carrd.co / rinnoz.carrd.co): Terms of Service, payment methods (Mandiri, DANA, PayPal), revision and refund rules all come from there. Keep the casual first-person voice; avoid generic marketing phrasing.
 
 Structured, non-translatable data (prices, URLs, image paths) lives in `src/content/*`; **all prose** lives in `dictionaries.ts`. The two are paired **by index** — reorder one and you must reorder the other.
 
@@ -97,7 +105,7 @@ Because `useI18n()` throws outside the provider and nearly every component calls
 
 ### Images
 
-`next.config.mjs` sets `images: { unoptimized: true }`, so `next/image` emits **no `srcset`** and passes `src` straight through. The `sizes` props throughout the codebase are therefore inert today — correct, and ready for the day the optimizer is enabled, but currently worth zero bytes. Mobile pulls full-size JPEGs (some ~2 MB). Fixing that means enabling the optimizer *and* installing `sharp`, which `vercel.json`'s `installCommand: "npm install --ignore-scripts"` currently blocks. Those two files have to change together or not at all.
+`next.config.mjs` sets `images: { unoptimized: true }`, so `next/image` emits **no `srcset`** and passes `src` straight through. To keep phones from pulling 2 MB JPEGs, `src/content/gallery.ts` points at pre-generated WebP variants in `public/rinnozuki/opt/` (`-sm` ≤720px for tiles, `-lg` ≤1800px for the lightbox); the original JPEGs stay for the lightbox's "full size" link. Generate new variants offline (e.g. with `sharp` outside the repo) rather than adding `sharp` as a dependency. The `sizes` props throughout the codebase are therefore inert today — correct, and ready for the day the optimizer is enabled, but currently worth zero bytes. Mobile pulls full-size JPEGs (some ~2 MB). Fixing that means enabling the optimizer *and* installing `sharp`, which `vercel.json`'s `installCommand: "npm install --ignore-scripts"` currently blocks. Those two files have to change together or not at all.
 
 ## Order pipeline
 

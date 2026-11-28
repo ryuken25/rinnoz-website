@@ -3,99 +3,125 @@
 import Image from 'next/image';
 import { useI18n } from '@/i18n/useI18n';
 import { avatarImage, heroImage } from '@/content/gallery';
+import { openOrder } from '@/lib/orderBus';
+import { scrollToSection } from '@/lib/scrollToSection';
+import { WitchScene } from './WitchScene';
 
 /**
  * `data-anim="hero"` is picked up by `useReveal` for the staggered fade-up on
- * mount; `data-anim="float"`/`"moon"`/`"twinkle"` drive the idle loops. All of
- * them degrade to plain visible content when GSAP is absent or the visitor
- * prefers reduced motion.
+ * mount; `data-anim="float"`/`"moon"`/`"twinkle"` drive the idle loops, and
+ * `data-parallax` is scrubbed by `useScrollFx`. Everything degrades to plain
+ * visible content without JS, GSAP, WebGL, or with reduced motion.
  */
 export function Hero() {
-  const { t } = useI18n();
+  const { t, ta } = useI18n();
+  const facts = ta<string>('hero.facts');
 
   return (
-    <header
-      id="top"
-      className="mx-auto grid max-w-[1120px] items-center gap-12 px-5 pb-16 pt-28 sm:px-8 lg:grid-cols-[1fr_400px] lg:gap-[72px] lg:px-10 lg:pb-20 lg:pt-32"
-    >
-      <div data-anim="hero">
-        <h1 className="mb-3.5 text-[clamp(1.85rem,5.2vw,2.625rem)] font-extrabold leading-[1.12] tracking-[-0.02em] text-ink">
-          {t('hero.h1')}
-        </h1>
-        <p className="mb-6 max-w-[460px] text-[15px] leading-relaxed text-muted sm:text-[16.5px]">
-          {t('hero.lede')}
-        </p>
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
-          <a
-            href="#order"
-            className="rounded-full bg-btn px-6 py-3 text-center text-[15px] font-semibold text-white transition hover:-translate-y-0.5"
-          >
-            {t('hero.btnOrder')}
-          </a>
-          <a
-            href="#pricing"
-            className="rounded-full border-[1.5px] border-border bg-card px-6 py-3 text-center text-[15px] font-semibold text-ink transition hover:border-accent"
-          >
-            {t('hero.btnPrice')}
-          </a>
+    <header id="top" className="hero-section relative isolate overflow-hidden">
+      <WitchScene />
+
+      {/* a witch on a broom crossing the sky now and then */}
+      <div aria-hidden="true" className="rz-flight top-[18%] z-0 hidden md:block" style={{ animation: 'rz-flyd 22s linear 3s infinite' }}>
+        <div className="rz-rider">
+          <span className="rz-trail text-[8px]">✧</span>
+          <span className="rz-trail text-[12px]">✦</span>
+          <svg width="84" height="30" viewBox="0 0 96 40" fill="none" aria-hidden="true">
+            <path d="M38 21 C28 12 14 8 5 11 C9 17 9 25 6 31 C15 33 29 29 38 21 Z" fill="currentColor" opacity=".9" />
+            <line x1="38" y1="14" x2="36" y2="28" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity=".65" />
+            <line x1="38" y1="21" x2="90" y2="17" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+          </svg>
         </div>
       </div>
 
-      <div className="rz-haw relative mx-auto w-full max-w-[400px]">
-        <div
-          aria-hidden="true"
-          className="rz-glowl pointer-events-none absolute -inset-16 blur-[22px]"
-          style={{ background: 'var(--glow)' }}
-        />
-        <div aria-hidden="true" className="rz-circle" style={{ inset: '-30px -46px' }} />
-        <span aria-hidden="true" className="rz-moonbig -top-10 -right-4 text-[46px]">
-          ☾
-        </span>
-
-        {[
-          { cls: 'top-3.5 right-5 text-[13px] text-accent', ch: '✦' },
-          { cls: 'top-[52px] right-[52px] text-[9px] text-arcane', ch: '✧' },
-          { cls: 'bottom-10 left-11 text-[10px] text-arcane', ch: '✧' },
-          { cls: 'top-24 left-5 text-[10px] text-accent', ch: '✦' },
-          { cls: 'bottom-24 right-6 text-[11px] text-accent', ch: '✦' },
-        ].map((s, i) => (
-          <span key={i} data-anim="twinkle" aria-hidden="true" className={`absolute z-[2] ${s.cls}`}>
-            {s.ch}
-          </span>
-        ))}
-
-        <div
-          data-anim="float"
-          className="relative rounded-[18px] border border-border bg-card p-2.5 shadow-[0_18px_44px_rgba(8,6,18,.42)] transition duration-500 hover:-translate-y-1 hover:-rotate-1"
-        >
-          <Image
-            src={heroImage}
-            alt={t('hero.imageAlt')}
-            width={760}
-            height={950}
-            priority
-            sizes="(max-width: 1023px) 92vw, 400px"
-            className="block aspect-[4/5] w-full rounded-xl bg-chipbg object-cover"
-          />
-          <div className="flex items-center gap-2.5 px-1.5 pb-1 pt-3">
-            <Image
-              src={avatarImage}
-              alt=""
-              width={56}
-              height={56}
-              sizes="28px"
-              className="h-7 w-7 rounded-full border border-border bg-chipbg object-cover"
-            />
-            <span className="text-[12.5px] font-semibold text-muted">{t('hero.avatarTag')}</span>
+      <div className="relative z-[1] mx-auto grid max-w-[1180px] items-center gap-12 px-5 pb-20 pt-28 sm:px-8 sm:pt-32 lg:min-h-[calc(100svh-var(--nav-height,76px))] lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:px-10 lg:pb-24 lg:pt-28">
+        <div data-anim="hero" data-parallax="-60" className="text-center lg:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <span className="status-pill">
+              <i aria-hidden="true" />
+              {t('hero.status')}
+            </span>
           </div>
-          <span
-            data-anim="moon"
-            aria-hidden="true"
-            className="absolute left-5 top-5 flex h-[34px] w-[34px] items-center justify-center rounded-full border border-white/15 bg-black/40 text-base text-[#EDE9FF] backdrop-blur-[6px]"
-          >
+
+          <p className="mt-6 font-display text-[19px] italic text-accent2 sm:text-[21px]">{t('hero.kicker')}</p>
+
+          <h1 className="h-display mt-3 text-[clamp(2.9rem,9vw,5.6rem)] text-ink">
+            {t('hero.h1a')}
+            <span className="block italic text-accent">{t('hero.h1b')}</span>
+          </h1>
+
+          <p className="mx-auto mt-6 max-w-[34rem] text-[15.5px] leading-[1.7] text-muted sm:text-[17px] lg:mx-0">
+            {t('hero.lede')}
+          </p>
+
+          <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
+            <button type="button" onClick={() => openOrder()} className="btn-spell text-[15px]">
+              <span aria-hidden="true">✦</span>
+              {t('hero.btnOrder')}
+            </button>
+            <a
+              href="#pricing"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('pricing', 'smooth');
+              }}
+              className="btn-quiet text-[15px]"
+            >
+              {t('hero.btnPrice')}
+            </a>
+          </div>
+
+          <ul className="mt-9 flex list-none flex-wrap justify-center gap-x-6 gap-y-2 p-0 text-[13px] text-faint lg:justify-start">
+            {facts.map((fact) => (
+              <li key={fact} className="flex items-center gap-2">
+                <span aria-hidden="true" className="text-accent">
+                  ✧
+                </span>
+                {fact}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div data-parallax="40" className="rz-haw relative mx-auto w-full max-w-[400px] lg:max-w-[440px]">
+          <div aria-hidden="true" className="rz-glowl pointer-events-none absolute -inset-20 blur-[30px]" style={{ background: 'var(--glow)' }} />
+          <span aria-hidden="true" data-anim="moon" className="rz-moonbig -right-2 -top-8 text-[54px] sm:-right-6">
             ☾
           </span>
+          {[
+            { cls: 'top-10 -left-3 text-[13px] text-accent', ch: '✦' },
+            { cls: 'top-1/3 -right-4 text-[10px] text-arcane', ch: '✧' },
+            { cls: 'bottom-16 -left-5 text-[11px] text-accent2', ch: '✦' },
+            { cls: 'bottom-6 right-8 text-[9px] text-arcane', ch: '✧' },
+          ].map((s, i) => (
+            <span key={i} data-anim="twinkle" aria-hidden="true" className={`absolute z-[2] ${s.cls}`}>
+              {s.ch}
+            </span>
+          ))}
+
+          <div data-anim="float" className="hero-frame">
+            <div className="hero-frame-inner">
+              <Image
+                src={heroImage}
+                alt={t('hero.imageAlt')}
+                width={900}
+                height={1125}
+                priority
+                sizes="(max-width: 1023px) 90vw, 440px"
+                className="block aspect-[4/5] w-full object-cover object-[60%_50%]"
+              />
+            </div>
+          </div>
+
+          <div className="relative z-[2] mx-auto -mt-7 flex w-max max-w-full items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-4 shadow-shad">
+            <Image src={avatarImage} alt="" width={64} height={64} sizes="32px" className="h-8 w-8 rounded-full object-cover" />
+            <span className="text-[12.5px] font-semibold text-muted">{t('hero.avatarTag')}</span>
+          </div>
         </div>
+      </div>
+
+      <div aria-hidden="true" className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 lg:block">
+        <div className="scroll-cue" />
       </div>
     </header>
   );

@@ -44,7 +44,8 @@ export type OrderEstimateUnitIsStable = RequireIdrThousands<OrderEstimate>;
 export const PREFERRED_CONTACTS = ['Email', 'Instagram', 'Discord', 'X'] as const;
 export type PreferredContact = (typeof PREFERRED_CONTACTS)[number];
 
-export const PAYMENT_METHODS = ['QRIS', 'DANA', 'GoPay', 'PayPal'] as const;
+/** Mandiri and DANA for Indonesia, PayPal for international — per the commission Carrd. */
+export const PAYMENT_METHODS = ['Mandiri', 'DANA', 'PayPal'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const ORDER_STYLES = ['Chibi', 'Anime'] as const satisfies readonly OrderStyle[];

@@ -1,5 +1,5 @@
-import type { Metadata } from 'next';
-import { Schibsted_Grotesk } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Cormorant_Garamond, Schibsted_Grotesk } from 'next/font/google';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ThemeProvider, THEME_STORAGE_KEY, DEFAULT_THEME } from '@/theme/ThemeProvider';
 import './globals.css';
@@ -10,6 +10,25 @@ const sans = Schibsted_Grotesk({
   variable: '--font-sans',
   display: 'swap',
 });
+
+/** Display serif for headings — the witchy, bookish half of the pairing. */
+const serif = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0E0B16' },
+    { media: '(prefers-color-scheme: light)', color: '#F6EFE3' },
+  ],
+};
 
 const FALLBACK_SITE_URL = 'https://rinnoz.vercel.app';
 
@@ -46,25 +65,25 @@ const noFlashThemeScript = `(function(){try{var s=localStorage.getItem(${JSON.st
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'RinnOZ Art Commission | Anime & Chibi Illustration',
+  title: "RinnOZ's Art Commission ☾ Anime & Chibi",
   description:
-    'Commission website for RinnOZ / Rinnozuki, Indonesian digital illustrator for anime, chibi, emotes, character art, and soft moody illustrations.',
+    'Commission page of RinnOZ (Rinn), an Indonesian illustrator drawing anime and chibi characters. Commission status: OPEN.',
   keywords: ['RinnOZ', 'Rinnozuki', 'anime commission', 'chibi commission', 'digital illustration', 'Indonesia artist', 'character art'],
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
     shortcut: ['/favicon.svg'],
   },
   openGraph: {
-    title: 'RinnOZ Art Commission',
-    description: 'Anime & chibi commissions by RinnOZ / Rinnozuki',
+    title: "RinnOZ's Art Commission",
+    description: 'Anime & chibi commissions by RinnOZ. Commission status: OPEN.',
     url: '/',
-    images: ['/rinnozuki/avatar/rinnozuki-avatar.jpg'],
+    images: ['/rinnozuki/opt/x-1962047085425139989-1-sm.webp'],
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-theme={DEFAULT_THEME} className={sans.variable} suppressHydrationWarning>
+    <html lang="id" data-theme={DEFAULT_THEME} className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />
         <ThemeProvider>

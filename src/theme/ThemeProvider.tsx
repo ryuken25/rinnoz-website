@@ -51,7 +51,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
+    const root = document.documentElement;
+    if (root.getAttribute(THEME_ATTRIBUTE) === theme) return;
+    // Cross-fade colours only while switching — see `[data-theme-switching]` in globals.css.
+    root.setAttribute('data-theme-switching', '');
+    root.setAttribute(THEME_ATTRIBUTE, theme);
+    const id = window.setTimeout(() => root.removeAttribute('data-theme-switching'), 450);
+    return () => {
+      window.clearTimeout(id);
+      root.removeAttribute('data-theme-switching');
+    };
   }, [theme, ready]);
 
   const setTheme = useCallback((next: Theme) => {

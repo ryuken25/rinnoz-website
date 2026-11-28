@@ -2,51 +2,51 @@
 
 import { processSteps } from '@/content/process';
 import { useI18n } from '@/i18n/useI18n';
+import { SectionHeading } from './SectionHeading';
+
+type StepCopy = { title: string; body: string };
 
 /**
- * The seven commission steps. Ordering and the printed ordinals come from
- * `content/process`; the labels come from `process.steps` in the dictionary and
- * pair to that list **by index**.
- *
- * The hover lift sits on the inner card, not on the `<li>`: `useReveal` leaves an
- * inline `transform` on every direct child of `[data-anim="stagger"]`, and an
- * inline transform beats a Tailwind hover class.
+ * The commission steps on a rail: vertical on phones, horizontal from `lg`.
+ * `data-rail` is scrubbed by `useScrollFx` so the gold line fills as you scroll
+ * through the section. Copy pairs to `content/process` **by index**.
  */
 export function ProcessTimeline() {
   const { t, ta } = useI18n();
-  const labels = ta<string>('process.steps');
+  const steps = ta<StepCopy>('process.steps');
 
   return (
-    <section id="process" className="border-t border-divider">
-      <div className="mx-auto w-full max-w-[1120px] px-5 py-9 sm:px-8 sm:py-12 lg:px-20 lg:py-16">
-        <div data-anim="up">
-          <p className="text-[11.5px] font-bold uppercase tracking-[.12em] text-accent lg:text-xs">
-            {t('process.eyebrow')}
-          </p>
-          <h2 className="mt-2 text-[22px] font-bold tracking-[-0.01em] text-ink lg:text-[28px]">
-            {t('process.title')}
-          </h2>
-          <p className="mt-1 text-[13.5px] text-muted lg:text-[15px]">{t('process.intro')}</p>
-        </div>
+    <section id="process" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <SectionHeading eyebrow={t('process.eyebrow')} title={t('process.title')} intro={t('process.intro')} align="center" />
 
-        <ol
-          data-anim="stagger"
-          className="mt-[18px] grid list-none grid-cols-2 gap-2.5 p-0 sm:grid-cols-3 lg:mt-[26px] lg:grid-cols-4 xl:grid-cols-7 xl:gap-3"
-        >
+      <div className="relative mt-12 lg:mt-16">
+        <div aria-hidden="true" className="step-rail">
+          <i data-rail />
+        </div>
+        <ol data-anim="stagger" className="relative grid list-none gap-7 p-0 lg:grid-cols-6 lg:gap-5">
           {processSteps.map((step, i) => (
             <li key={step.key}>
-              <div className="h-full rounded-card border border-border bg-card p-4 transition duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_10px_26px_rgba(120,90,230,.22)]">
-                <span className="font-mono text-xs font-bold text-accent">{step.n}</span>
-                <span className="mt-2 block break-words text-[13.5px] font-semibold leading-snug text-ink">
-                  {labels[i]}
+              <div className="flex gap-4 lg:flex-col lg:gap-5">
+                <span className="rune-num" aria-hidden="true">
+                  {step.n}
                 </span>
+                <div className="min-w-0 pt-1.5 lg:pt-0">
+                  <h3 className="font-display text-[21px] font-semibold leading-tight text-ink">
+                    <span className="sr-only">{i + 1}. </span>
+                    {steps[i]?.title}
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{steps[i]?.body}</p>
+                </div>
               </div>
             </li>
           ))}
         </ol>
-
-        <p className="mt-3.5 text-[12.5px] text-muted lg:text-[13.5px]">{t('process.note')}</p>
       </div>
+
+      <p data-anim="up" className="mx-auto mt-12 max-w-2xl rounded-[16px] border border-dashed border-border bg-notebg px-5 py-4 text-center text-[14px] leading-relaxed text-muted">
+        <span aria-hidden="true" className="mr-1 text-accent">☾</span>
+        {t('process.note')}
+      </p>
     </section>
   );
 }

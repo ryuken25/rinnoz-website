@@ -1,4 +1,3 @@
-import { Decor } from '@/components/Decor';
 import { FaqSection } from '@/components/FaqSection';
 import { FloatingCta } from '@/components/FloatingCta';
 import { Footer } from '@/components/Footer';
@@ -24,7 +23,6 @@ import { TermsSection } from '@/components/TermsSection';
 export default function Page() {
   return (
     <SiteShell>
-      <Decor fixed />
       <Navbar />
       <main>
         <Hero />

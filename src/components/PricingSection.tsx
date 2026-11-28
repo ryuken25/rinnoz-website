@@ -15,6 +15,7 @@ import {
   type StyleKey,
 } from '@/content/pricing';
 import { useI18n } from '@/i18n/useI18n';
+import { SectionHeading } from './SectionHeading';
 
 /** Paired to `pricing[style]` **by index** — see the note in `content/pricing.ts`. */
 type TierCopy = { name: string; desc: string };
@@ -116,25 +117,14 @@ export function PricingSection({ onOrder }: Props) {
   const charsLabel = t('pricing.estimator.chars');
 
   return (
-    <section
-      id="pricing"
-      className="mx-auto max-w-[1120px] border-t border-divider px-5 py-9 sm:px-8 md:py-16 lg:px-20"
-    >
-      <div data-anim="up">
-        <p className="text-[11.5px] font-bold uppercase tracking-[.12em] text-accent md:text-xs">
-          {t('pricing.eyebrow')}
-        </p>
-        <h2 className="mt-2 text-[22px] font-bold tracking-[-0.01em] text-ink md:text-[28px]">
-          {t('pricing.title')}
-        </h2>
-        <p className="mt-1 text-[13.5px] text-muted md:text-[15px]">{t('pricing.intro')}</p>
-      </div>
+    <section id="pricing" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+      <SectionHeading eyebrow={t('pricing.eyebrow')} title={t('pricing.title')} intro={t('pricing.intro')} />
 
       <div
         data-anim="up"
-        className="mt-[18px] grid gap-4 md:mt-[26px] lg:grid-cols-[1fr_380px] lg:items-start lg:gap-6"
+        className="mt-10 grid gap-4 lg:mt-14 lg:grid-cols-[1fr_400px] lg:items-start lg:gap-6"
       >
-        <div className="rounded-2xl border border-border bg-card p-5 md:px-[26px] md:py-[22px]">
+        <div className="grimoire p-5 md:px-7 md:py-6">
           <div role="tablist" aria-label={t('pricing.title')} className="flex flex-wrap items-center gap-2">
             {STYLE_KEYS.map((key, i) => {
               const active = key === style;
@@ -178,20 +168,20 @@ export function PricingSection({ onOrder }: Props) {
                   onClick={() => setTierIndex(i)}
                   // `bg-soft` alone reads as barely-there against `bg-chipbg`
                   // hover, so the selected row also gets an inset accent bar.
-                  className={`-mx-3 flex items-baseline justify-between gap-4 rounded-[10px] border-t border-divider px-3 py-3.5 text-left transition-colors ${
+                  className={`-mx-3 flex items-center justify-between gap-4 rounded-[12px] border-t border-divider px-3 py-4 text-left transition-colors ${
                     selected
                       ? 'bg-soft shadow-[inset_2px_0_0_0_var(--accent)]'
                       : 'hover:bg-chipbg'
                   }`}
                 >
                   <span>
-                    <span className="block text-[14px] font-semibold text-ink md:text-[15px]">
+                    <span className="block font-display text-[20px] font-semibold leading-tight text-ink md:text-[23px]">
                       {rowCopy?.name ?? row.type}
                     </span>
                     <span className="text-xs text-faint md:text-[13px]">{rowCopy?.desc ?? ''}</span>
                   </span>
                   <span className="flex-none text-right">
-                    <span className="block text-[15.5px] font-bold text-ink md:text-[17px]">
+                    <span className="block font-display text-[22px] font-bold leading-none text-accent2 md:text-[26px]">
                       {row.usdLabel}
                     </span>
                     <span className="text-[11.5px] text-faint md:text-[12.5px]">{row.idrLabel}</span>
@@ -202,7 +192,7 @@ export function PricingSection({ onOrder }: Props) {
           </div>
         </div>
 
-        <div ref={previewRef} className="rounded-2xl border border-border bg-card p-2.5 shadow-shad">
+        <div ref={previewRef} className="grimoire p-2.5">
           <div className="relative aspect-square w-full overflow-hidden rounded-[10px] bg-chipbg">
             <Image
               src={tier.img}
@@ -298,7 +288,7 @@ export function PricingSection({ onOrder }: Props) {
           <button
             type="button"
             onClick={() => onOrder(style, tier.type, characters, background)}
-            className="mx-1 mb-1 mt-2 block w-[calc(100%-0.5rem)] rounded-pill bg-btn px-4 py-2.5 text-center text-sm font-bold text-white transition hover:-translate-y-0.5"
+            className="btn-spell mx-1 mb-1 mt-3 w-[calc(100%-0.5rem)] text-sm"
           >
             {t('pricing.estimator.orderThis')}
           </button>
@@ -307,7 +297,7 @@ export function PricingSection({ onOrder }: Props) {
 
       <div
         data-anim="up"
-        className="mt-4 flex flex-col gap-1.5 rounded-xl border border-border bg-notebg px-4 py-3.5 md:px-5 md:py-4"
+        className="mt-4 flex flex-col gap-2 rounded-[16px] border border-dashed border-border bg-notebg px-4 py-4 md:px-6 md:py-5"
       >
         {notes.map((note) => (
           <p key={note} className="text-[12.5px] text-muted md:text-[13.5px]">

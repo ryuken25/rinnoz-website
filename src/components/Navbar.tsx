@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import { LOCALES, LOCALE_LABELS } from '@/i18n/config';
 import { scrollToSection } from '@/lib/scrollToSection';
+import { openOrder } from '@/lib/orderBus';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
@@ -19,6 +20,15 @@ export function Navbar() {
   const { t, locale, setLocale } = useI18n();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('top');
+  const [scrolled, setScrolled] = useState(false);
+
+  // Transparent over the hero, solid once the page moves.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -67,7 +77,7 @@ export function Navbar() {
   return (
     <nav
       data-site-navbar
-      className="fixed inset-x-0 top-0 z-40 border-b border-border bg-navbg backdrop-blur-lg"
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${scrolled || open ? 'border-border bg-navbg backdrop-blur-lg' : 'border-transparent bg-transparent'}`}
     >
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
         <a
@@ -76,12 +86,15 @@ export function Navbar() {
             e.preventDefault();
             go('top');
           }}
-          className="flex shrink-0 items-center gap-2 text-[17px] font-extrabold tracking-tight text-ink"
+          className="flex shrink-0 items-center gap-1.5 font-display text-[23px] font-semibold tracking-tight text-ink"
         >
           <span aria-hidden="true" className="text-[18px] text-accent">
             ☾
           </span>
           RinnOZ
+          <span aria-hidden="true" className="hidden text-[18px] text-accent sm:inline">
+            ☽
+          </span>
         </a>
 
         <div className="hidden items-center gap-1 lg:flex">
@@ -107,7 +120,7 @@ export function Navbar() {
           <div
             role="group"
             aria-label={t('nav.language')}
-            className="flex items-center rounded-full bg-chipbg p-[3px]"
+            className="hidden items-center rounded-full bg-chipbg p-[3px] sm:flex"
           >
             {LOCALES.map((code) => (
               <button
@@ -128,7 +141,12 @@ export function Navbar() {
 
           <a
             href="#order"
-            className="rounded-full bg-btn px-4 py-2 text-[13px] font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(122,104,222,.45)] sm:px-[18px] sm:text-[13.5px]"
+            onClick={(e) => {
+              e.preventDefault();
+              setOpen(false);
+              openOrder();
+            }}
+            className="btn-spell min-h-[40px] px-4 py-2 text-[13px] sm:px-[18px] sm:text-[13.5px]"
           >
             <span className="hidden sm:inline">{t('nav.cta')}</span>
             <span className="sm:hidden">{t('nav.ctaShort')}</span>
@@ -164,6 +182,22 @@ export function Navbar() {
               >
                 {t(`nav.${id}`)}
               </a>
+            ))}
+          </div>
+          {/* On phones the language switch lives here instead of the bar. */}
+          <div role="group" aria-label={t('nav.language')} className="mt-2 flex gap-2 border-t border-border pt-3 sm:hidden">
+            {LOCALES.map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLocale(code)}
+                aria-pressed={locale === code}
+                className={`min-h-[40px] flex-1 rounded-full text-[13px] font-bold transition ${
+                  locale === code ? 'bg-soft text-accent2' : 'bg-chipbg text-faint'
+                }`}
+              >
+                {LOCALE_LABELS[code]}
+              </button>
             ))}
           </div>
         </div>
