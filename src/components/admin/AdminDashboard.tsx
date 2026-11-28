@@ -199,7 +199,7 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
           </a>
           <div className="flex items-center gap-1.5 text-[11.5px]">
             <Pill ok={Boolean(meta?.dbConfigured)} on="Neon tersambung" off="Neon belum diset" />
-            <Pill ok={Boolean(meta?.mediaConfigured)} on="R2 tersambung" off="R2 belum diset" />
+            <Pill ok={Boolean(meta?.mediaConfigured)} on="Penyimpanan gambar siap" off="Penyimpanan gambar belum diset" />
           </div>
           <div className="ml-auto flex items-center gap-2">
             {dirtySections.length ? <span className="text-[12px] font-semibold text-accent2">{dirtySections.length} bagian belum disimpan</span> : null}
@@ -237,7 +237,7 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
           </Note>
         ) : null}
         {meta && !meta.mediaConfigured ? (
-          <Note>Penyimpanan gambar R2 belum diset. Di komputer lokal gambar disimpan ke folder <code>.data/media</code>; di Vercel upload akan gagal sampai R2 diisi.</Note>
+          <Note>Penyimpanan gambar belum diset. Di komputer lokal gambar disimpan ke folder <code>.data/media</code>; di Vercel upload bakal gagal sampai Vercel Blob (atau R2) disambungkan.</Note>
         ) : null}
         {loadError ? <Note>{loadError}</Note> : null}
 

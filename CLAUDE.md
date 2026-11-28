@@ -152,7 +152,7 @@ Operational trap: the `SUPABASE_URL` secret stored in Vercel contains a trailing
 
 All server-side except `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`. No Supabase key ever reaches the browser.
 
-Admin/CMS: `ADMIN_USERNAME` `ADMIN_PASSWORD_HASH` `ADMIN_SESSION_SECRET` `DATABASE_URL` (Neon) `R2_S3_ENDPOINT` `R2_ACCESS_KEY_ID` `R2_SECRET_ACCESS_KEY` `R2_BUCKET`. See `.env.example`.
+Admin/CMS: `ADMIN_USERNAME` `ADMIN_PASSWORD_HASH` `ADMIN_SESSION_SECRET` `DATABASE_URL` (Neon) `BLOB_READ_WRITE_TOKEN` (Vercel Blob, preferred) `R2_S3_ENDPOINT` `R2_ACCESS_KEY_ID` `R2_SECRET_ACCESS_KEY` `R2_BUCKET`. See `.env.example`.
 
 `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_SECURE` `SMTP_FROM` `ORDER_EMAIL_TO` `ORDER_EMAIL_FROM` `RESEND_API_KEY` `ADMIN_EMAIL` `CREATOR_NOTIFICATION_EMAIL` `SUPABASE_URL` `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_SECRET_KEY` `SUPABASE_ANON_KEY` `SUPABASE_PUBLISHABLE_KEY`
 
@@ -160,7 +160,7 @@ Production values live in Vercel Project Settings → Environment Variables.
 
 ## Deploy
 
-Vercel, project `rinnoz`, region `sin1` (Singapore) — all serverless functions run there, so a non-APAC database means cross-region latency on every request.
+Vercel, project `rinnoz`. Functions run in `iad1` (Washington DC, per the Vercel project settings in Nov 2026), so the CMS Neon database is in `aws-us-east-1` next to it.
 
 `vercel.json` pins `installCommand: "npm install --ignore-scripts"`, so **postinstall scripts never run in production**. Do not add dependencies that rely on postinstall (`sharp`, `prisma generate`, Playwright browser downloads) — they will silently no-op.
 
@@ -178,7 +178,7 @@ vercel deploy --yes --prebuilt --prod
 
 - **Auth**: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (scrypt, `scripts/hash-admin-password.mjs`, colon-separated so `.env` expansion does not eat it) and `ADMIN_SESSION_SECRET` (≥32 chars). The session is an HMAC-signed cookie `rz_admin` (`src/lib/adminSession.ts`, WebCrypto so it runs in middleware). `src/middleware.ts` gates `/admin*`, `/api/admin/*`, `GET /api/orders` and `/api/auth/*`; only `/admin/login`, `/api/admin/login` and `/api/admin/session` are open. The password is never in the repo.
 - **Storage**: `src/lib/cms/store.ts` keeps one JSONB row per section in Neon table `cms_content` (auto-created; DDL also in `db/neon/`). Schemas and defaults are in `src/lib/cms/types.ts`; defaults are built from `src/content/*`, so with `DATABASE_URL` unset or Neon down the site renders the bundled content. Reads never throw; writes do. Orders still go to Supabase.
-- **Images**: cropped in the browser (`src/components/admin/ImageTools.tsx`) into WebP sm ≤720px / lg ≤1800px (JPEG fallback), uploaded to `/api/admin/upload`, stored in R2 under a content hash and served by `/media/[key]` with immutable caching. GIFs skip the cropper and are stored once (≤4 MB, Vercel's body limit is ~4.5 MB). Without R2 env, local dev writes to `.data/media/`.
+- **Images**: cropped in the browser (`src/components/admin/ImageTools.tsx`) into WebP sm ≤720px / lg ≤1800px (JPEG fallback), uploaded to `/api/admin/upload`, stored under a content hash and served by `/media/[key]` with immutable caching. Backend order in `cms/media.ts`: Vercel Blob (`BLOB_READ_WRITE_TOKEN`, public store `rinnoz-media` connected to project `rinnoz`, objects under `media/`; this is what production uses, free on Hobby), then R2 (`R2_*`, unused: R2 is not enabled on the Cloudflare account), then `.data/media/` in local dev. GIFs skip the cropper and are stored once (≤4 MB, Vercel's body limit is ~4.5 MB).
 - **Public side**: `page.tsx` is async, calls `getContent()`, and passes it through `ContentProvider`; components read it with `useContent()`. `revalidate = 3600`, and every save calls `revalidatePath('/')`, so changes appear on the next load. `AdminBar` sits inside the navbar's `[data-site-navbar]` (so anchor offsets still measure right) and asks `/api/admin/session` after load, which keeps the page static.
 - **Prices**: `estimate()` takes a `RateTable`; the order API re-derives the quote with `ratesFrom(content.pricing)`. Prices inside prose use `{from}`, `{bg}`, `{bgUsd}` tokens filled by `usePriceText()`; never hardcode a price in `dictionaries.ts`. Tier order and crop names are fixed (the order schema depends on them); the content API rejects a reorder.
 - **Canvas sections**: a block with `layout: 'canvas'` holds a free-form artboard (`canvasSchema`: aspect, background, up to 40 layers of image/GIF, text or shape). `cms/CanvasView.tsx` renders it for both the public page and the editor; geometry is percent of the artboard and text/radius use `cqw` (`container-type: inline-size`), so it scales like one picture with no JS. Text never drops below 10px on phones. The editor is `admin/CanvasEditor.tsx` (drag, 8 resize handles, rotate knob, snapping, layer list with hide/lock/reorder, undo/redo, phone preview). Colours are validated as `#rrggbb` because they land in inline styles.

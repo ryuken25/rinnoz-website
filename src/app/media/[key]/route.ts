@@ -3,7 +3,7 @@ import { getMedia } from '@/lib/cms/media';
 export const runtime = 'nodejs';
 
 /**
- * Serves uploaded images from R2. Keys are content hashes, so responses are
+ * Serves uploaded images from Vercel Blob or R2. Keys are content hashes, so responses are
  * immutable and the CDN keeps them after the first hit.
  */
 export async function GET(_req: Request, { params }: { params: { key: string } }) {

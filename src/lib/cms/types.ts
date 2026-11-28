@@ -11,7 +11,7 @@ import { COMPLEX_BACKGROUND, pricing as staticPricing, type CropKey, type RateTa
  * also what the site renders when the database is not configured or down.
  */
 
-/** Paths are either `/rinnozuki/...` (bundled) or `/media/<key>` (uploaded to R2). */
+/** Paths are either `/rinnozuki/...` (bundled) or `/media/<key>` (uploaded to Vercel Blob or R2). */
 const path = z
   .string()
   .max(500)
