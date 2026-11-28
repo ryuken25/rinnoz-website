@@ -17,7 +17,7 @@ export type Social = {
 export const socials: readonly Social[] = [
   { label: 'Instagram', handle: '@rinnozuki24', href: 'https://www.instagram.com/rinnozuki24/', icon: 'instagram' },
   { label: 'X / Twitter', handle: '@Rinnozuki24', href: 'https://x.com/Rinnozuki24', icon: 'x' },
-  { label: 'Discord', handle: 'Witch Confluence', href: 'https://discord.gg/mGCwPuf66', icon: 'discord' },
+  { label: 'Discord', handle: 'Witch Confluence', href: 'https://discord.gg/XppyjZvgz', icon: 'discord' },
   { label: 'VGen', handle: 'Rinnozuki24', href: 'https://vgen.co/Rinnozuki24', icon: 'vgen' },
   { label: 'Fiverr', handle: 'rinnoz', href: 'https://www.fiverr.com/rinnoz', icon: 'fiverr' },
   { label: 'SociaBuzz', handle: 'rinnoz', href: 'https://sociabuzz.com/rinnoz', icon: 'sociabuzz' },
@@ -28,7 +28,7 @@ export const socials: readonly Social[] = [
 ] as const;
 
 export const instagramUrl = 'https://www.instagram.com/rinnozuki24/';
-export const discordUrl = 'https://discord.gg/mGCwPuf66';
+export const discordUrl = 'https://discord.gg/XppyjZvgz';
 export const xUrl = 'https://x.com/Rinnozuki24';
 
 /** Where order notifications land. Mirrored by `ORDER_EMAIL_TO` on the server. */
