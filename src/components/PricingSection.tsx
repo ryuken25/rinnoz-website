@@ -1,7 +1,6 @@
 'use client';
 
-import Image from 'next/image';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { priceSheetImage } from '@/content/gallery';
 import {
@@ -9,13 +8,16 @@ import {
   MIN_CHARACTERS,
   STYLE_KEYS,
   estimate,
-  pricing,
   type BackgroundKey,
   type CropKey,
   type StyleKey,
 } from '@/content/pricing';
 import { useI18n } from '@/i18n/useI18n';
+import { idrLabel, ratesFrom, usdLabel } from '@/lib/cms/types';
 import { SectionHeading } from './SectionHeading';
+import { useContent } from './cms/ContentProvider';
+import { Slideshow } from './cms/Slideshow';
+import { usePriceText } from './cms/usePriceText';
 
 /** Paired to `pricing[style]` **by index** — see the note in `content/pricing.ts`. */
 type TierCopy = { name: string; desc: string };
@@ -51,12 +53,16 @@ export function PricingSection({ onOrder }: Props) {
   const previewRef = useRef<HTMLDivElement>(null);
   const skipFirstPreviewTween = useRef(true);
 
+  const { pricing } = useContent();
+  const rates = useMemo(() => ratesFrom(pricing), [pricing]);
   const tiers = pricing[style];
   const tier = tiers[Math.min(tierIndex, tiers.length - 1)];
   const tierCopy = ta<TierCopy>(`pricing.tiers.${dictKey(style)}`);
   const activeCopy = tierCopy[Math.min(tierIndex, tiers.length - 1)];
-  const notes = ta<string>('pricing.notes');
-  const total = estimate(style, tier.type, characters, background);
+  const price = usePriceText();
+  const notes = ta<string>('pricing.notes').map(price);
+  const total = estimate(style, tier.type, characters, background, rates);
+  const activeDesc = tier.desc?.trim() || activeCopy?.desc || '';
 
   // Re-animate the preview whenever the selection changes, never on mount.
   useEffect(() => {
@@ -178,13 +184,13 @@ export function PricingSection({ onOrder }: Props) {
                     <span className="block font-display text-[20px] font-semibold leading-tight text-ink md:text-[23px]">
                       {rowCopy?.name ?? row.type}
                     </span>
-                    <span className="text-xs text-faint md:text-[13px]">{rowCopy?.desc ?? ''}</span>
+                    <span className="text-xs text-faint md:text-[13px]">{row.desc?.trim() || rowCopy?.desc || ''}</span>
                   </span>
                   <span className="flex-none text-right">
                     <span className="block font-display text-[22px] font-bold leading-none text-accent2 md:text-[26px]">
-                      {row.usdLabel}
+                      {usdLabel(row.usd)}
                     </span>
-                    <span className="text-[11.5px] text-faint md:text-[12.5px]">{row.idrLabel}</span>
+                    <span className="text-[11.5px] text-faint md:text-[12.5px]">{idrLabel(row.idrK)}</span>
                   </span>
                 </button>
               );
@@ -193,26 +199,25 @@ export function PricingSection({ onOrder }: Props) {
         </div>
 
         <div ref={previewRef} className="grimoire p-2.5">
-          <div className="relative aspect-square w-full overflow-hidden rounded-[10px] bg-chipbg">
-            <Image
-              src={tier.img}
-              alt={activeCopy?.name ?? tier.type}
-              fill
-              sizes="(min-width: 1024px) 360px, (min-width: 640px) 60vw, 90vw"
-              className="object-cover"
-            />
-          </div>
+          <Slideshow
+            images={tier.images}
+            alt={activeCopy?.name ?? tier.type}
+            sizes="(min-width: 1024px) 360px, (min-width: 640px) 60vw, 90vw"
+            className="aspect-square w-full rounded-[10px]"
+            prevLabel={t('common.prev')}
+            nextLabel={t('common.next')}
+          />
 
           <div className="flex items-baseline justify-between gap-3 px-1.5 pb-1 pt-3.5">
             <span>
               <span className="block text-[15px] font-bold text-ink">
                 {activeCopy?.name ?? tier.type}
               </span>
-              <span className="text-[12.5px] text-faint">{activeCopy?.desc ?? ''}</span>
+              <span className="text-[12.5px] text-faint">{activeDesc}</span>
             </span>
             <span className="flex-none text-right">
-              <span className="block text-[17px] font-bold text-ink">{tier.usdLabel}</span>
-              <span className="text-xs text-faint">{tier.idrLabel}</span>
+              <span className="block text-[17px] font-bold text-ink">{usdLabel(tier.usd)}</span>
+              <span className="text-xs text-faint">{idrLabel(tier.idrK)}</span>
             </span>
           </div>
 
@@ -274,7 +279,7 @@ export function PricingSection({ onOrder }: Props) {
               </span>
             </div>
             <p className="-mt-1 text-right text-[11.5px] text-faint2">
-              {t('pricing.estimator.complex')} · {t('pricing.estimator.complexNote')}
+              {t('pricing.estimator.complex')} · {price(t('pricing.estimator.complexNote'))}
             </p>
 
             <div className="flex items-baseline justify-between gap-2.5 border-t border-divider pt-2.5">

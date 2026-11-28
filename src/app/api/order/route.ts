@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { estimate } from '@/content/pricing';
 import type { Locale } from '@/i18n/config';
 import { createCmsOrder } from '@/lib/cms-orders';
+import { getContent } from '@/lib/cms/store';
+import { ratesFrom } from '@/lib/cms/types';
 import { createSmtpTransport, recordEmailEvent } from '@/lib/mailer';
 import { buildMailtoUrl, buildOrderEmailBody, buildOrderSubject, getOrderEmailTo } from '@/lib/mailto';
 import { isHoneypotTripped, localeFromRaw, parseOrderPayload } from '@/lib/orderSchema';
@@ -311,13 +313,16 @@ export async function POST(req: NextRequest) {
     if (!parsed.ok) return invalid(locale, parsed.errors);
     const form = parsed.form;
 
-    // Recomputed from the validated payload — the client's own number, if any,
-    // was dropped by the schema transform.
+    // Recomputed from the validated payload with the price list the admin
+    // published (falls back to the bundled rates if the CMS is unreachable).
+    // The client's own number, if any, was dropped by the schema transform.
+    const { content } = await getContent();
     const quote: OrderEstimate = estimate(
       form.commissionStyle,
       form.type,
       Number(form.characterCount ?? 1),
       form.background,
+      ratesFrom(content.pricing),
     );
     form.estimate = quote;
 

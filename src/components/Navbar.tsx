@@ -6,6 +6,7 @@ import { LOCALES, LOCALE_LABELS } from '@/i18n/config';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { openOrder } from '@/lib/orderBus';
 import { ThemeToggle } from './ThemeToggle';
+import { AdminBar } from './cms/AdminBar';
 
 /**
  * Section ids in nav order. These are the canonical anchors — `useHashScrollOffset`
@@ -79,6 +80,7 @@ export function Navbar() {
       data-site-navbar
       className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${scrolled || open ? 'border-border bg-navbg backdrop-blur-lg' : 'border-transparent bg-transparent'}`}
     >
+      <AdminBar />
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
         <a
           href="#top"

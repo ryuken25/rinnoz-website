@@ -46,6 +46,18 @@ export const MAX_CHARACTERS = 4;
 export type Estimate = { usd: number; idrK: number; label: string };
 
 /**
+ * The rate table `estimate()` reads. The admin CMS stores its own copy (see
+ * `src/lib/cms/types.ts`); these constants are the defaults it starts from and
+ * what the site falls back to when the CMS is unreachable.
+ */
+export type RateTable = {
+  tiers: Record<StyleKey, readonly { type: CropKey; usd: number; idrK: number }[]>;
+  complexBackground: { usd: number; idrK: number };
+};
+
+export const DEFAULT_RATES: RateTable = { tiers: pricing, complexBackground: COMPLEX_BACKGROUND };
+
+/**
  * Base estimate for a commission. Deliberately pure and dependency-free so the
  * order API can call it to re-derive the quote from a submitted payload rather
  * than trusting a number the browser sent.
@@ -58,14 +70,15 @@ export function estimate(
   crop: CropKey,
   characters: number,
   background: BackgroundKey,
+  rates: RateTable = DEFAULT_RATES,
 ): Estimate {
-  const tiers = pricing[style];
+  const tiers = rates.tiers[style];
   const tier = tiers.find((t) => t.type === crop) ?? tiers[0];
   const n = Math.min(MAX_CHARACTERS, Math.max(MIN_CHARACTERS, Math.floor(characters) || MIN_CHARACTERS));
   const complex = background === 'Complex';
 
-  const usd = tier.usd * n + (complex ? COMPLEX_BACKGROUND.usd : 0);
-  const idrK = tier.idrK * n + (complex ? COMPLEX_BACKGROUND.idrK : 0);
+  const usd = tier.usd * n + (complex ? rates.complexBackground.usd : 0);
+  const idrK = tier.idrK * n + (complex ? rates.complexBackground.idrK : 0);
 
   return { usd, idrK, label: `$${usd} / IDR ${idrK}k+` };
 }

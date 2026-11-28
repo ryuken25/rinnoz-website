@@ -10,32 +10,51 @@ import { ProcessTimeline } from '@/components/ProcessTimeline';
 import { SiteShell } from '@/components/SiteShell';
 import { SocialCards } from '@/components/SocialCards';
 import { TermsSection } from '@/components/TermsSection';
+import { ContentProvider } from '@/components/cms/ContentProvider';
+import { CustomBlocks } from '@/components/cms/CustomBlocks';
+import { getContent } from '@/lib/cms/store';
+
+/**
+ * Static, regenerated on demand: saving in /admin calls `revalidatePath('/')`,
+ * and the hourly revalidate is only a safety net. Content comes from Neon via
+ * `getContent()`, which falls back to the bundled defaults when the database
+ * is not configured or unreachable, so the page always renders.
+ */
+export const revalidate = 3600;
 
 /**
  * The entire public site. Section order defines the anchor order, and the ids
  * (`#top`, `#gallery`, `#pricing`, `#process`, `#faq`, `#order`, `#terms`,
- * `#socials`) are the canonical ones — pre-redesign anchors are rewritten onto
+ * `#socials`) are the canonical ones. Pre-redesign anchors are rewritten onto
  * them by `useHashScrollOffset`, which also owns the legacy `#pricelist`,
- * `#form` and `#termsofservice` aliases. There is deliberately no inline
- * redirect script here any more: the old one only ran at parse time and pushed
- * a history entry on every rewrite.
+ * `#form` and `#termsofservice` aliases.
+ *
+ * `GalleryPricing` renders both #gallery and #pricing, so admin blocks placed
+ * "after gallery" go in at the top of the pricing area via its slot prop.
  */
-export default function Page() {
+export default async function Page() {
+  const { content } = await getContent();
   return (
-    <SiteShell>
-      <Navbar />
-      <main>
-        <Hero />
-        <GalleryPricing />
-        <ProcessTimeline />
-        <FaqSection />
-        <OrderSection />
-        <TermsSection />
-        <SocialCards />
-      </main>
-      <Footer />
-      <FloatingCta />
-      <OrderModal />
-    </SiteShell>
+    <ContentProvider content={content}>
+      <SiteShell>
+        <Navbar />
+        <main>
+          <Hero />
+          <CustomBlocks placement="afterHero" />
+          <GalleryPricing betweenSlot={<CustomBlocks placement="afterGallery" />} />
+          <CustomBlocks placement="afterPricing" />
+          <ProcessTimeline />
+          <CustomBlocks placement="afterProcess" />
+          <FaqSection />
+          <OrderSection />
+          <TermsSection />
+          <CustomBlocks placement="beforeSocials" />
+          <SocialCards />
+        </main>
+        <Footer />
+        <FloatingCta />
+        <OrderModal />
+      </SiteShell>
+    </ContentProvider>
   );
 }

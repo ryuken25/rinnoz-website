@@ -6,11 +6,15 @@ import { orderEmail } from '@/content/socials';
 import {
   MAX_CHARACTERS,
   MIN_CHARACTERS,
+  STYLE_KEYS,
   estimate,
-  pricing,
   type BackgroundKey,
   type StyleKey,
 } from '@/content/pricing';
+import { idrLabel, ratesFrom, usdLabel } from '@/lib/cms/types';
+import { useContent } from './cms/ContentProvider';
+import { Slideshow } from './cms/Slideshow';
+import { usePriceText } from './cms/usePriceText';
 import { onOpenOrder, type OrderPrefill } from '@/lib/orderBus';
 import { BrandIcon, type BrandIconName } from './BrandIcon';
 import type {
@@ -85,7 +89,10 @@ const inputClass =
   'w-full rounded-[10px] border-[1.5px] border-border bg-inputbg px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-faint2 focus:border-accent';
 
 export function OrderModal() {
-  const { t, locale } = useI18n();
+  const { t, ta, locale } = useI18n();
+  const { pricing } = useContent();
+  const rates = useMemo(() => ratesFrom(pricing), [pricing]);
+  const price = usePriceText();
   const titleId = useId();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(INITIAL);
@@ -101,13 +108,20 @@ export function OrderModal() {
 
   const crops = useMemo(
     () => pricing[form.commissionStyle].map((tier) => tier.type),
-    [form.commissionStyle],
+    [pricing, form.commissionStyle],
   );
 
   const est = useMemo(
-    () => estimate(form.commissionStyle, form.type, form.characterCount, form.background),
-    [form.commissionStyle, form.type, form.characterCount, form.background],
+    () => estimate(form.commissionStyle, form.type, form.characterCount, form.background, rates),
+    [rates, form.commissionStyle, form.type, form.characterCount, form.background],
   );
+
+  // The tier the visitor is configuring, with its sample images for the
+  // slideshow beside the form. Names come from the same dictionary as the
+  // pricing card so both read the same.
+  const tierIndex = Math.max(0, pricing[form.commissionStyle].findIndex((tier) => tier.type === form.type));
+  const tier = pricing[form.commissionStyle][tierIndex];
+  const tierName = ta<{ name: string }>(`pricing.tiers.${form.commissionStyle.toLowerCase()}`)[tierIndex]?.name ?? form.type;
 
   const update = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -155,7 +169,7 @@ export function OrderModal() {
       unsubscribe();
       window.removeEventListener('hashchange', onHash);
     };
-  }, []);
+  }, [pricing]);
 
   // Escape to dismiss, focus into the dialog, and a scroll lock that restores
   // whatever `overflow` the body already had rather than blanking it.
@@ -294,7 +308,7 @@ export function OrderModal() {
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[640px] rounded-[18px] border border-border bg-card p-6 shadow-[0_30px_70px_rgba(0,0,0,.5)] sm:p-8"
+        className={`w-full rounded-[18px] border border-border bg-card p-6 shadow-[0_30px_70px_rgba(0,0,0,.5)] sm:p-8 ${done ? 'max-w-[640px]' : 'max-w-[640px] lg:max-w-[1040px]'}`}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
@@ -339,6 +353,29 @@ export function OrderModal() {
             </button>
           </div>
         ) : (
+          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+          <aside className="lg:sticky lg:top-6 lg:order-last" aria-label={tierName}>
+            <div className="grimoire p-2">
+              <Slideshow
+                images={tier.images}
+                alt={`${form.commissionStyle} ${tierName}`}
+                sizes="(min-width: 1024px) 340px, 90vw"
+                className="aspect-[4/3] w-full rounded-[10px] lg:aspect-[4/5]"
+                prevLabel={t('common.prev')}
+                nextLabel={t('common.next')}
+              />
+              <div className="flex items-baseline justify-between gap-3 px-1.5 pb-1 pt-3">
+                <span className="min-w-0">
+                  <span className="block text-[11.5px] uppercase tracking-[.14em] text-faint">{form.commissionStyle}</span>
+                  <span className="block font-display text-[21px] font-semibold leading-tight text-ink">{tierName}</span>
+                </span>
+                <span className="flex-none text-right">
+                  <span className="block font-display text-[22px] font-bold leading-none text-accent2">{usdLabel(tier.usd)}</span>
+                  <span className="text-[11.5px] text-faint">{idrLabel(tier.idrK)} / {t('pricing.estimator.perChar')}</span>
+                </span>
+              </div>
+            </div>
+          </aside>
           <form onSubmit={submit} noValidate className="flex flex-col gap-5">
             {banner ? (
               <p role="alert" className="rounded-xl bg-notebg px-4 py-3 text-[13px] text-ink">
@@ -365,7 +402,7 @@ export function OrderModal() {
 
             <Field label={t('order.modal.styleLabel')} required requiredText={t('common.required')}>
               <div className="flex flex-wrap gap-2">
-                {(Object.keys(pricing) as StyleKey[]).map((style) => (
+                {STYLE_KEYS.map((style) => (
                   <button
                     key={style}
                     type="button"
@@ -434,7 +471,7 @@ export function OrderModal() {
                 >
                   {t('order.modal.backgroundComplex')}
                   <span className="text-[11.5px] font-semibold text-faint2">
-                    {t('order.modal.backgroundComplexNote')}
+                    {price(t('order.modal.backgroundComplexNote'))}
                   </span>
                 </button>
               </div>
@@ -560,6 +597,7 @@ export function OrderModal() {
               ) : null}
             </div>
           </form>
+          </div>
         )}
       </div>
     </div>

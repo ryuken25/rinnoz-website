@@ -14,12 +14,14 @@ import type { OrderCrop } from '@/types/order';
  * callbacks down, so the stateful pair is grouped here. `Lightbox` renders last
  * and fixed, which keeps it above the navbar without a portal.
  */
-export function GalleryPricing() {
+export function GalleryPricing({ betweenSlot }: { betweenSlot?: React.ReactNode }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   return (
     <>
       <Gallery onOpenLightbox={setLightboxIndex} />
+
+      {betweenSlot}
 
       <PricingSection
         onOrder={(commissionStyle, type, characterCount, background) =>

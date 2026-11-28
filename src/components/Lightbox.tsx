@@ -2,11 +2,8 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useRef } from 'react';
-import { gallery } from '@/content/gallery';
+import { useGalleryItems } from './cms/useGalleryItems';
 import { useI18n } from '@/i18n/useI18n';
-
-/** Paired to `gallery` **by index** — see the note in `content/gallery.ts`. */
-type GalleryCopy = { title: string; meta: string };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -21,8 +18,8 @@ type Props = {
 };
 
 export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
-  const { t, ta } = useI18n();
-  const copy = ta<GalleryCopy>('gallery.items');
+  const { t } = useI18n();
+  const gallery = useGalleryItems();
   const panelRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
   const open = index !== null;
@@ -100,8 +97,9 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
   if (index === null) return null;
 
   const item = gallery[index];
-  const title = copy[index]?.title ?? t('gallery.title');
-  const meta = copy[index]?.meta ?? '';
+  if (!item) return null;
+  const { title, meta } = item;
+  const full = item.image.original ?? item.image.lg;
 
   return (
     <div
@@ -148,11 +146,11 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
           className="relative h-[min(420px,56vh)] w-full rounded-[14px] bg-contain bg-center bg-no-repeat md:h-[min(680px,70vh)]"
           // The small WebP is already cached from the grid, so it shows instantly
           // while the large one loads on top of it.
-          style={{ backgroundImage: `url(${item.thumb})` }}
+          style={{ backgroundImage: `url(${item.image.sm})` }}
         >
           <Image
-            key={item.src}
-            src={item.src}
+            key={item.image.lg}
+            src={item.image.lg}
             alt={title}
             fill
             sizes="(min-width: 768px) 720px, 100vw"
@@ -174,7 +172,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             <p className="font-display text-[22px] font-semibold leading-tight text-white">{title}</p>
             {meta && <p className="mt-0.5 text-xs text-white/60">{meta}</p>}
             <a
-              href={item.original}
+              href={full}
               target="_blank"
               rel="noreferrer"
               className="mt-1 inline-block text-[11.5px] text-white/50 underline-offset-2 hover:text-white hover:underline"

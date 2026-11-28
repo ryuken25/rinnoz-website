@@ -1,0 +1,781 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useI18n } from '@/i18n/useI18n';
+import { STYLE_KEYS, type StyleKey } from '@/content/pricing';
+import {
+  BLOCK_PLACEMENTS,
+  idrLabel,
+  usdLabel,
+  type BlockPlacement,
+  type CmsBlock,
+  type CmsImage,
+  type ContentSection,
+  type SiteContent,
+} from '@/lib/cms/types';
+import { Slideshow } from '@/components/cms/Slideshow';
+import { ASPECTS, ImageField, Thumb, useImagePicker, type AspectOption } from './ImageTools';
+
+/* ------------------------------------------------------------------------ */
+/*  Types and small helpers                                                  */
+/* ------------------------------------------------------------------------ */
+
+export type OrderRow = { id: string; public_id: string; status: string; client_name: string; package_slug: string | null; created_at: string };
+export type Health = Record<string, boolean>;
+
+type Meta = { dbConfigured: boolean; mediaConfigured: boolean; source: 'db' | 'default'; updatedAt?: string };
+
+const TABS = [
+  { id: 'harga', label: 'Price list', sections: ['pricing'] },
+  { id: 'tier', label: 'Gambar tier', sections: ['pricing'] },
+  { id: 'galeri', label: 'Galeri', sections: ['gallery'] },
+  { id: 'hero', label: 'Hero & profil', sections: ['hero', 'profile'] },
+  { id: 'section', label: 'Section custom', sections: ['blocks'] },
+  { id: 'order', label: 'Order', sections: [] },
+] as const satisfies readonly { id: string; label: string; sections: readonly ContentSection[] }[];
+type TabId = (typeof TABS)[number]['id'];
+
+const PLACEMENT_LABEL: Record<BlockPlacement, string> = {
+  afterHero: 'Setelah hero (paling atas)',
+  afterGallery: 'Setelah galeri',
+  afterPricing: 'Setelah price list',
+  afterProcess: 'Setelah alur kerja',
+  beforeSocials: 'Sebelum kontak',
+};
+const LAYOUTS: { value: CmsBlock['layout']; label: string; aspect: AspectOption }[] = [
+  { value: 'image-left', label: 'Gambar kiri, teks kanan', aspect: ASPECTS.landscape },
+  { value: 'image-right', label: 'Teks kiri, gambar kanan', aspect: ASPECTS.landscape },
+  { value: 'center', label: 'Teks tengah, gambar di bawah', aspect: ASPECTS.wide },
+  { value: 'banner', label: 'Banner besar, teks di atas gambar', aspect: ASPECTS.banner },
+];
+
+const GALLERY_ASPECTS = [ASPECTS.original, ASPECTS.square, ASPECTS.portrait, ASPECTS.tall, ASPECTS.landscape, ASPECTS.wide];
+const TIER_ASPECTS = [ASPECTS.square, ASPECTS.portrait, ASPECTS.original];
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+function move<T>(list: T[], from: number, to: number): T[] {
+  if (to < 0 || to >= list.length) return list;
+  const next = list.slice();
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+const inputCls =
+  'w-full rounded-[10px] border-[1.5px] border-border bg-inputbg px-3 py-2 text-[14px] text-ink outline-none transition placeholder:text-faint2 focus:border-accent';
+const labelCls = 'block text-[12.5px] font-semibold text-muted';
+const iconBtn =
+  'grid h-8 w-8 place-items-center rounded-full border border-border bg-inputbg text-[13px] text-muted transition hover:border-accent hover:text-ink disabled:opacity-30';
+
+/* ------------------------------------------------------------------------ */
+/*  Dashboard                                                                */
+/* ------------------------------------------------------------------------ */
+
+export function AdminDashboard({ orders, ordersError, health }: { orders: OrderRow[]; ordersError?: string; health: Health }) {
+  const [saved, setSaved] = useState<SiteContent | null>(null);
+  const [draft, setDraft] = useState<SiteContent | null>(null);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabId>('harga');
+  const [toast, setToast] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/admin/content', { cache: 'no-store' })
+      .then(async (r) => {
+        if (r.status === 401) {
+          window.location.href = '/admin/login';
+          return;
+        }
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error ?? 'Gagal memuat.');
+        setSaved(d.content);
+        setDraft(d.content);
+        setMeta({ dbConfigured: d.dbConfigured, mediaConfigured: d.mediaConfigured, source: d.source, updatedAt: d.updatedAt });
+      })
+      .catch((e) => setLoadError(e instanceof Error ? e.message : 'Gagal memuat.'));
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 4200);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  const dirtySections = useMemo(() => {
+    if (!saved || !draft) return [] as ContentSection[];
+    return (Object.keys(draft) as ContentSection[]).filter((k) => !same(draft[k], saved[k]));
+  }, [saved, draft]);
+
+  useEffect(() => {
+    if (!dirtySections.length) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirtySections.length]);
+
+  const set = useCallback(<K extends ContentSection>(key: K, value: SiteContent[K] | ((prev: SiteContent[K]) => SiteContent[K])) => {
+    setDraft((d) => {
+      if (!d) return d;
+      const next = typeof value === 'function' ? (value as (p: SiteContent[K]) => SiteContent[K])(d[key]) : value;
+      return { ...d, [key]: next };
+    });
+  }, []);
+
+  const send = async (body: { section: ContentSection; data?: unknown; reset?: boolean }) => {
+    const res = await fetch('/api/admin/content', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok) throw new Error(d.error ?? `Gagal (${res.status}).`);
+    return d as { content: SiteContent; updatedAt?: string };
+  };
+
+  const save = async (sections: readonly ContentSection[]) => {
+    if (!draft) return;
+    const todo = sections.filter((s) => dirtySections.includes(s));
+    if (!todo.length) return;
+    setSaving(true);
+    try {
+      let latest: SiteContent | null = null;
+      for (const section of todo) latest = (await send({ section, data: draft[section] })).content;
+      if (latest) {
+        const fresh = latest;
+        setSaved(fresh);
+        setDraft((d) => (d ? { ...d, ...Object.fromEntries(todo.map((s) => [s, fresh[s]])) } : d));
+        setMeta((m) => (m ? { ...m, source: 'db', updatedAt: new Date().toISOString() } : m));
+      }
+      setToast({ kind: 'ok', text: 'Tersimpan. Situs sudah pakai versi baru (refresh halaman utama untuk melihat).' });
+    } catch (e) {
+      setToast({ kind: 'err', text: e instanceof Error ? e.message : 'Gagal menyimpan.' });
+    }
+    setSaving(false);
+  };
+
+  const revert = (sections: readonly ContentSection[]) => {
+    if (!saved) return;
+    setDraft((d) => (d ? { ...d, ...Object.fromEntries(sections.map((s) => [s, saved[s]])) } : d));
+  };
+
+  const resetDefault = async (sections: readonly ContentSection[]) => {
+    setSaving(true);
+    try {
+      let latest: SiteContent | null = null;
+      for (const section of sections) latest = (await send({ section, reset: true })).content;
+      if (latest) {
+        setSaved(latest);
+        setDraft(latest);
+      }
+      setToast({ kind: 'ok', text: 'Dikembalikan ke isi bawaan.' });
+    } catch (e) {
+      setToast({ kind: 'err', text: e instanceof Error ? e.message : 'Gagal.' });
+    }
+    setSaving(false);
+  };
+
+  const logout = async () => {
+    await fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+    window.location.href = '/';
+  };
+
+  const current = TABS.find((t) => t.id === tab)!;
+
+  return (
+    <div className="min-h-[100svh]">
+      {/* top bar */}
+      <header className="sticky top-0 z-40 border-b border-border bg-navbg backdrop-blur-lg">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+          <a href="/admin" className="font-display text-[22px] font-semibold text-ink">
+            Rinn<span className="text-accent">OZ</span> <span className="text-[15px] italic text-faint">admin</span>
+          </a>
+          <div className="flex items-center gap-1.5 text-[11.5px]">
+            <Pill ok={Boolean(meta?.dbConfigured)} on="Neon tersambung" off="Neon belum diset" />
+            <Pill ok={Boolean(meta?.mediaConfigured)} on="R2 tersambung" off="R2 belum diset" />
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {dirtySections.length ? <span className="text-[12px] font-semibold text-accent2">{dirtySections.length} bagian belum disimpan</span> : null}
+            <a href="/" target="_blank" rel="noreferrer" className="btn-quiet !px-4 !py-1.5 text-[13px]">
+              Lihat situs ↗
+            </a>
+            <button type="button" onClick={logout} className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-muted hover:text-ink">
+              Logout
+            </button>
+          </div>
+        </div>
+        <nav className="mx-auto flex max-w-[1240px] gap-1 overflow-x-auto px-4 pb-2 sm:px-6" aria-label="Bagian admin">
+          {TABS.map((t) => {
+            const dirty = t.sections.some((s) => dirtySections.includes(s));
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                aria-current={tab === t.id ? 'page' : undefined}
+                className={`relative flex-none rounded-full px-4 py-1.5 text-[13.5px] font-semibold transition ${tab === t.id ? 'bg-soft text-accent2' : 'text-muted hover:text-ink'}`}
+              >
+                {t.label}
+                {dirty ? <span aria-label="belum disimpan" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" /> : null}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6">
+        {meta && !meta.dbConfigured ? (
+          <Note>
+            Database Neon belum diset (<code>DATABASE_URL</code>), jadi perubahan belum bisa disimpan. Situs tetap jalan dengan isi bawaan.
+          </Note>
+        ) : null}
+        {meta && !meta.mediaConfigured ? (
+          <Note>Penyimpanan gambar R2 belum diset. Di komputer lokal gambar disimpan ke folder <code>.data/media</code>; di Vercel upload akan gagal sampai R2 diisi.</Note>
+        ) : null}
+        {loadError ? <Note>{loadError}</Note> : null}
+
+        {!draft ? (
+          !loadError && tab !== 'order' ? <p className="py-20 text-center text-muted">Memuat isi situs…</p> : null
+        ) : (
+          <>
+            {current.sections.length ? (
+              <SaveBar
+                dirty={current.sections.some((s) => dirtySections.includes(s))}
+                saving={saving}
+                onSave={() => save(current.sections)}
+                onRevert={() => revert(current.sections)}
+                onReset={() => resetDefault(current.sections)}
+              />
+            ) : null}
+            {tab === 'harga' ? <PriceTab draft={draft} saved={saved!} set={set} /> : null}
+            {tab === 'tier' ? <TierTab draft={draft} set={set} /> : null}
+            {tab === 'galeri' ? <GalleryTab draft={draft} set={set} /> : null}
+            {tab === 'hero' ? <HeroTab draft={draft} set={set} /> : null}
+            {tab === 'section' ? <BlocksTab draft={draft} set={set} /> : null}
+          </>
+        )}
+        {tab === 'order' ? <OrdersTab orders={orders} error={ordersError} health={health} /> : null}
+      </main>
+
+      {toast ? (
+        <div role="status" className={`fixed bottom-5 left-1/2 z-[95] w-[min(92vw,520px)] -translate-x-1/2 rounded-[14px] border px-4 py-3 text-[13.5px] shadow-shad ${toast.kind === 'ok' ? 'border-accent bg-card text-ink' : 'border-rose-400 bg-card text-ink'}`}>
+          {toast.text}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+type SetFn = <K extends ContentSection>(key: K, value: SiteContent[K] | ((prev: SiteContent[K]) => SiteContent[K])) => void;
+
+function Pill({ ok, on, off }: { ok: boolean; on: string; off: string }) {
+  return (
+    <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${ok ? 'border-border text-muted' : 'border-accent text-accent2'}`}>
+      <i className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}`} aria-hidden="true" />
+      {ok ? on : off}
+    </span>
+  );
+}
+
+function Note({ children }: { children: React.ReactNode }) {
+  return <p className="mb-4 rounded-[12px] border border-dashed border-border bg-notebg px-4 py-3 text-[13.5px] text-muted">{children}</p>;
+}
+
+function SaveBar({ dirty, saving, onSave, onRevert, onReset }: { dirty: boolean; saving: boolean; onSave: () => void; onRevert: () => void; onReset: () => void }) {
+  const [confirmReset, setConfirmReset] = useState(false);
+  return (
+    <div className="sticky top-[108px] z-30 mb-6 flex flex-wrap items-center gap-2 rounded-[14px] border border-border bg-card px-4 py-2.5 shadow-shad">
+      <span className={`text-[13px] font-semibold ${dirty ? 'text-accent2' : 'text-faint'}`}>{dirty ? 'Ada perubahan yang belum disimpan' : 'Semua tersimpan'}</span>
+      <span className="ml-auto flex flex-wrap items-center gap-2">
+        {confirmReset ? (
+          <>
+            <span className="text-[12.5px] text-muted">Kembalikan ke isi bawaan?</span>
+            <button type="button" onClick={() => { setConfirmReset(false); onReset(); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-rose-400 hover:bg-chipbg">
+              Ya, reset
+            </button>
+            <button type="button" onClick={() => setConfirmReset(false)} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-chipbg">
+              Tidak
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => setConfirmReset(true)} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-faint hover:text-ink">
+            Reset ke bawaan
+          </button>
+        )}
+        <button type="button" onClick={onRevert} disabled={!dirty || saving} className="btn-quiet !px-4 !py-1.5 text-[13px] disabled:opacity-40">
+          Batalkan
+        </button>
+        <button type="button" onClick={onSave} disabled={!dirty || saving} className="btn-spell !px-5 !py-1.5 text-[13px] disabled:opacity-40">
+          {saving ? 'Menyimpan…' : 'Simpan'}
+        </button>
+      </span>
+    </div>
+  );
+}
+
+function Card({ title, sub, children, className = '' }: { title?: string; sub?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`grimoire p-5 sm:p-6 ${className}`}>
+      {title ? <h2 className="font-display text-[24px] font-semibold leading-tight text-ink">{title}</h2> : null}
+      {sub ? <p className="mt-1 text-[13px] text-faint">{sub}</p> : null}
+      <div className={title || sub ? 'mt-5' : ''}>{children}</div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Price list                                                               */
+/* ------------------------------------------------------------------------ */
+
+function useTierNames(style: StyleKey) {
+  const { ta } = useI18n();
+  return ta<{ name: string; desc: string }>(`pricing.tiers.${style.toLowerCase()}`);
+}
+
+function NumberInput({ value, onChange, prefix, suffix, changed, was }: { value: number; onChange: (n: number) => void; prefix?: string; suffix?: string; changed: boolean; was: string }) {
+  return (
+    <div>
+      <div className={`flex items-center rounded-[10px] border-[1.5px] bg-inputbg px-2.5 ${changed ? 'border-accent' : 'border-border'} focus-within:border-accent`}>
+        {prefix ? <span className="text-[13px] text-faint">{prefix}</span> : null}
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={100000}
+          value={Number.isFinite(value) ? value : 0}
+          onChange={(e) => onChange(Math.max(0, Math.min(100000, Math.round(Number(e.target.value) || 0))))}
+          className="w-full min-w-0 bg-transparent px-1.5 py-2 text-[14px] font-semibold text-ink outline-none"
+        />
+        {suffix ? <span className="text-[13px] text-faint">{suffix}</span> : null}
+      </div>
+      {changed ? <p className="mt-0.5 text-[11px] text-faint">sebelumnya {was}</p> : null}
+    </div>
+  );
+}
+
+function PriceTab({ draft, saved, set }: { draft: SiteContent; saved: SiteContent; set: SetFn }) {
+  const p = draft.pricing;
+  const updateTier = (style: StyleKey, i: number, patch: Partial<SiteContent['pricing']['Chibi'][number]>) =>
+    set('pricing', (prev) => ({ ...prev, [style]: prev[style].map((t, j) => (j === i ? { ...t, ...patch } : t)) }));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+      <div className="flex flex-col gap-6">
+        {STYLE_KEYS.map((style) => (
+          <PriceStyleCard key={style} style={style} draft={draft} saved={saved} updateTier={updateTier} />
+        ))}
+        <Card title="Background kompleks" sub="Biaya tambahan sekali per order, tidak dikali jumlah karakter.">
+          <div className="grid max-w-[360px] grid-cols-2 gap-3">
+            <label className={labelCls}>
+              USD
+              <div className="mt-1">
+                <NumberInput value={p.complexBackground.usd} prefix="$" changed={p.complexBackground.usd !== saved.pricing.complexBackground.usd} was={usdLabel(saved.pricing.complexBackground.usd)} onChange={(usd) => set('pricing', (prev) => ({ ...prev, complexBackground: { ...prev.complexBackground, usd } }))} />
+              </div>
+            </label>
+            <label className={labelCls}>
+              IDR (ribu)
+              <div className="mt-1">
+                <NumberInput value={p.complexBackground.idrK} suffix="k" changed={p.complexBackground.idrK !== saved.pricing.complexBackground.idrK} was={idrLabel(saved.pricing.complexBackground.idrK)} onChange={(idrK) => set('pricing', (prev) => ({ ...prev, complexBackground: { ...prev.complexBackground, idrK } }))} />
+              </div>
+            </label>
+          </div>
+        </Card>
+      </div>
+
+      <div className="lg:sticky lg:top-[176px] lg:self-start">
+        <PricePreview pricing={p} />
+      </div>
+    </div>
+  );
+}
+
+function PriceStyleCard({ style, draft, saved, updateTier }: { style: StyleKey; draft: SiteContent; saved: SiteContent; updateTier: (style: StyleKey, i: number, patch: Partial<SiteContent['pricing']['Chibi'][number]>) => void }) {
+  const names = useTierNames(style);
+  return (
+    <Card title={style} sub="Harga per karakter. IDR ditulis dalam ribuan: 25 artinya Rp25.000.">
+      <div className="flex flex-col divide-y divide-[var(--divider)]">
+        {draft.pricing[style].map((tier, i) => {
+          const old = saved.pricing[style][i];
+          return (
+            <div key={tier.type} className="grid gap-3 py-4 first:pt-0 sm:grid-cols-[140px_110px_110px_1fr] sm:items-start">
+              <div>
+                <p className="font-display text-[20px] font-semibold leading-tight text-ink">{names[i]?.name ?? tier.type}</p>
+                <p className="text-[11.5px] text-faint">{tier.type}</p>
+              </div>
+              <label className={labelCls}>
+                USD
+                <div className="mt-1">
+                  <NumberInput value={tier.usd} prefix="$" changed={tier.usd !== old.usd} was={usdLabel(old.usd)} onChange={(usd) => updateTier(style, i, { usd })} />
+                </div>
+              </label>
+              <label className={labelCls}>
+                IDR (ribu)
+                <div className="mt-1">
+                  <NumberInput value={tier.idrK} suffix="k" changed={tier.idrK !== old.idrK} was={idrLabel(old.idrK)} onChange={(idrK) => updateTier(style, i, { idrK })} />
+                </div>
+              </label>
+              <label className={labelCls}>
+                Keterangan <span className="font-normal text-faint">(opsional)</span>
+                <input className={`${inputCls} mt-1`} maxLength={120} value={tier.desc ?? ''} placeholder={names[i]?.desc ?? ''} onChange={(e) => updateTier(style, i, { desc: e.target.value || undefined })} />
+              </label>
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
+
+function PricePreview({ pricing }: { pricing: SiteContent['pricing'] }) {
+  const chibi = useTierNames('Chibi');
+  const anime = useTierNames('Anime');
+  const names = { Chibi: chibi, Anime: anime };
+  return (
+    <Card title="Pratinjau" sub="Begini price list tampil di situs setelah disimpan.">
+      {STYLE_KEYS.map((style) => (
+        <div key={style} className="mb-5 last:mb-0">
+          <p className="ornament">{style}</p>
+          {pricing[style].map((t, i) => (
+            <div key={t.type} className="flex items-center justify-between gap-3 border-t border-divider py-2.5 first:border-t-0">
+              <span className="min-w-0">
+                <span className="block font-display text-[18px] font-semibold leading-tight text-ink">{names[style][i]?.name ?? t.type}</span>
+                <span className="block truncate text-[11.5px] text-faint">{t.desc?.trim() || names[style][i]?.desc}</span>
+              </span>
+              <span className="flex-none text-right">
+                <span className="block font-display text-[20px] font-bold leading-none text-accent2">{usdLabel(t.usd)}</span>
+                <span className="text-[11px] text-faint">{idrLabel(t.idrK)}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      ))}
+      <p className="border-t border-divider pt-3 text-[12px] text-muted">
+        Background kompleks: +{usdLabel(pricing.complexBackground.usd)} / {idrLabel(pricing.complexBackground.idrK)}
+      </p>
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Tier images                                                              */
+/* ------------------------------------------------------------------------ */
+
+function TierTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <Note>
+        Gambar pertama jadi sampul. Kalau ada lebih dari satu, kartu price list dan form order otomatis jadi slideshow yang ganti tiap 5 detik. Maksimal 12 gambar per tier.
+      </Note>
+      {STYLE_KEYS.map((style) => (
+        <TierStyle key={style} style={style} draft={draft} set={set} />
+      ))}
+    </div>
+  );
+}
+
+function TierStyle({ style, draft, set }: { style: StyleKey; draft: SiteContent; set: SetFn }) {
+  const names = useTierNames(style);
+  const setImages = (i: number, fn: (imgs: CmsImage[]) => CmsImage[]) =>
+    set('pricing', (prev) => ({ ...prev, [style]: prev[style].map((t, j) => (j === i ? { ...t, images: fn(t.images) } : t)) }));
+  return (
+    <Card title={style}>
+      <div className="flex flex-col gap-6">
+        {draft.pricing[style].map((tier, i) => (
+          <div key={tier.type} className="grid gap-4 border-t border-divider pt-5 first:border-t-0 first:pt-0 md:grid-cols-[180px_1fr]">
+            <div>
+              <p className="font-display text-[20px] font-semibold text-ink">{names[i]?.name ?? tier.type}</p>
+              <p className="mb-2 text-[11.5px] text-faint">{tier.images.length} gambar</p>
+              <Slideshow images={tier.images} alt="" sizes="180px" className="aspect-square w-full max-w-[180px] rounded-[10px]" />
+            </div>
+            <ImageStrip images={tier.images} onChange={(fn) => setImages(i, fn)} max={12} aspects={TIER_ASPECTS} />
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function ImageStrip({ images, onChange, max, aspects }: { images: CmsImage[]; onChange: (fn: (imgs: CmsImage[]) => CmsImage[]) => void; max: number; aspects: AspectOption[] }) {
+  const [replacing, setReplacing] = useState<number | null>(null);
+  const adder = useImagePicker(aspects, (img) => {
+    if (replacing !== null) {
+      const at = replacing;
+      onChange((list) => list.map((x, j) => (j === at ? img : x)));
+      setReplacing(null);
+    } else onChange((list) => [...list, img].slice(0, max));
+  });
+  return (
+    <div>
+      <ul className="flex list-none flex-wrap gap-3 p-0">
+        {images.map((img, i) => (
+          <li key={`${img.sm}-${i}`} className="w-[132px]">
+            <div className="relative">
+              <Thumb image={img} className="aspect-square w-full rounded-[10px] border border-border" />
+              {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10.5px] font-bold text-white">Sampul</span> : null}
+              {img.gif ? <span className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10.5px] font-bold text-white">GIF</span> : null}
+            </div>
+            <div className="mt-1.5 flex items-center justify-between">
+              <button type="button" className={iconBtn} aria-label="Geser ke kiri" disabled={i === 0} onClick={() => onChange((l) => move(l, i, i - 1))}>←</button>
+              {!img.gif ? (
+                <button type="button" className={iconBtn} aria-label="Crop ulang" title="Crop ulang" onClick={() => { setReplacing(i); adder.recrop(img); }}>✂</button>
+              ) : null}
+              <button type="button" className={iconBtn} aria-label="Geser ke kanan" disabled={i === images.length - 1} onClick={() => onChange((l) => move(l, i, i + 1))}>→</button>
+              <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" title="Hapus" disabled={images.length <= 1} onClick={() => onChange((l) => l.filter((_, j) => j !== i))}>✕</button>
+            </div>
+          </li>
+        ))}
+        {images.length < max ? (
+          <li>
+            <button type="button" onClick={() => { setReplacing(null); adder.pick(); }} className="grid aspect-square w-[132px] place-items-center rounded-[10px] border-[1.5px] border-dashed border-border text-[13px] font-semibold text-muted transition hover:border-accent hover:text-accent2">
+              + Tambah
+            </button>
+          </li>
+        ) : null}
+      </ul>
+      {adder.elements}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Gallery                                                                  */
+/* ------------------------------------------------------------------------ */
+
+function GalleryTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  const items = draft.gallery;
+  const update = (i: number, patch: Partial<SiteContent['gallery'][number]>) => set('gallery', (prev) => prev.map((g, j) => (j === i ? { ...g, ...patch } : g)));
+  const adder = useImagePicker(GALLERY_ASPECTS, (image) =>
+    set('gallery', (prev) => [{ id: newId('art'), image, title: 'Karya baru', featured: false }, ...prev]),
+  );
+
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={adder.pick} className="btn-spell text-[14px]" disabled={items.length >= 60}>
+          + Tambah gambar
+        </button>
+        <p className="text-[13px] text-faint">
+          {items.length} karya. Yang ditandai <b className="text-accent2">Unggulan</b> tampil besar (2×2) di galeri. Urutan di sini sama dengan urutan di situs.
+        </p>
+      </div>
+      {adder.elements}
+
+      <ul className="grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map((item, i) => (
+          <li key={item.id} className={`grimoire flex flex-col gap-3 p-4 ${item.featured ? 'ring-1 ring-[var(--accent)]' : ''}`}>
+            <ImageField image={item.image} aspects={GALLERY_ASPECTS} thumbClass="h-36 w-28" onChange={(image) => image && update(i, { image })} />
+            <label className={labelCls}>
+              Judul
+              <input className={`${inputCls} mt-1`} maxLength={80} value={item.title} onChange={(e) => update(i, { title: e.target.value })} />
+            </label>
+            <label className={labelCls}>
+              Deskripsi <span className="font-normal text-faint">(opsional)</span>
+              <textarea className={`${inputCls} mt-1 min-h-[64px] resize-y`} maxLength={200} value={item.desc ?? ''} placeholder={item.copyIndex !== undefined ? 'Kosong = pakai keterangan bawaan' : 'Misalnya: Commission, chibi full body'} onChange={(e) => update(i, { desc: e.target.value || undefined })} />
+            </label>
+            <div className="mt-auto flex items-center gap-2">
+              <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-muted">
+                <input type="checkbox" checked={item.featured} onChange={(e) => update(i, { featured: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+                Unggulan
+              </label>
+              <span className="ml-auto flex gap-1.5">
+                <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => set('gallery', (l) => move(l, i, i - 1))}>↑</button>
+                <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === items.length - 1} onClick={() => set('gallery', (l) => move(l, i, i + 1))}>↓</button>
+                <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => set('gallery', (l) => l.filter((_, j) => j !== i))}>✕</button>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Hero & profile                                                           */
+/* ------------------------------------------------------------------------ */
+
+function HeroTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card title="Gambar pinned (hero)" sub="Gambar besar di bagian paling atas. Potongan 4:5 paling pas.">
+        <ImageField image={draft.hero.image} aspects={[ASPECTS.portrait, ASPECTS.original]} thumbClass="h-56 w-44" onChange={(image) => image && set('hero', { image })} hint="GIF juga bisa, maksimal 4 MB." />
+      </Card>
+      <Card title="Foto profil" sub="Dipakai di kartu kontak dan label kecil di bawah gambar hero.">
+        <ImageField image={draft.profile.image} aspects={[ASPECTS.square]} thumbClass="h-36 w-36 !rounded-full" onChange={(image) => image && set('profile', { image })} />
+      </Card>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Custom sections                                                          */
+/* ------------------------------------------------------------------------ */
+
+function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  const blocks = draft.blocks;
+  const update = (i: number, patch: Partial<CmsBlock>) => set('blocks', (prev) => prev.map((b, j) => (j === i ? { ...b, ...patch } : b)));
+  const add = () =>
+    set('blocks', (prev) => [
+      ...prev,
+      { id: newId('box'), visible: true, placement: 'afterGallery', layout: 'image-left', title: 'Judul baru', body: '' },
+    ]);
+
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={add} className="btn-spell text-[14px]" disabled={blocks.length >= 30}>
+          + Tambah section
+        </button>
+        <p className="text-[13px] text-faint">Kotak bebas di antara bagian situs: teks, gambar atau GIF, plus tombol. Bisa disembunyikan tanpa dihapus.</p>
+      </div>
+      {!blocks.length ? <Note>Belum ada section custom.</Note> : null}
+      <ul className="flex list-none flex-col gap-4 p-0">
+        {blocks.map((block, i) => {
+          const layout = LAYOUTS.find((l) => l.value === block.layout) ?? LAYOUTS[0];
+          return (
+            <li key={block.id} className={`grimoire p-5 ${block.visible ? '' : 'opacity-70'}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-display text-[20px] font-semibold text-ink">{block.title?.trim() || 'Tanpa judul'}</span>
+                {!block.visible ? <span className="rounded-full bg-chipbg px-2 py-0.5 text-[11px] font-bold text-muted">Disembunyikan</span> : null}
+                <span className="ml-auto flex gap-1.5">
+                  <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => set('blocks', (l) => move(l, i, i - 1))}>↑</button>
+                  <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === blocks.length - 1} onClick={() => set('blocks', (l) => move(l, i, i + 1))}>↓</button>
+                  <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => set('blocks', (l) => l.filter((_, j) => j !== i))}>✕</button>
+                </span>
+              </div>
+
+              <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={labelCls}>
+                    Posisi
+                    <select className={`${inputCls} mt-1`} value={block.placement} onChange={(e) => update(i, { placement: e.target.value as BlockPlacement })}>
+                      {BLOCK_PLACEMENTS.map((p) => (
+                        <option key={p} value={p}>{PLACEMENT_LABEL[p]}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={labelCls}>
+                    Tata letak
+                    <select className={`${inputCls} mt-1`} value={block.layout} onChange={(e) => update(i, { layout: e.target.value as CmsBlock['layout'] })}>
+                      {LAYOUTS.map((l) => (
+                        <option key={l.value} value={l.value}>{l.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className={labelCls}>
+                    Label kecil <span className="font-normal text-faint">(opsional)</span>
+                    <input className={`${inputCls} mt-1`} maxLength={60} value={block.eyebrow ?? ''} onChange={(e) => update(i, { eyebrow: e.target.value || undefined })} />
+                  </label>
+                  <label className={labelCls}>
+                    Judul
+                    <input className={`${inputCls} mt-1`} maxLength={120} value={block.title ?? ''} onChange={(e) => update(i, { title: e.target.value || undefined })} />
+                  </label>
+                  <label className={`${labelCls} sm:col-span-2`}>
+                    Isi teks <span className="font-normal text-faint">(baris kosong = paragraf baru)</span>
+                    <textarea className={`${inputCls} mt-1 min-h-[110px] resize-y`} maxLength={2000} value={block.body ?? ''} onChange={(e) => update(i, { body: e.target.value || undefined })} />
+                  </label>
+                  <label className={labelCls}>
+                    Tulisan tombol <span className="font-normal text-faint">(opsional)</span>
+                    <input className={`${inputCls} mt-1`} maxLength={40} value={block.buttonLabel ?? ''} onChange={(e) => update(i, { buttonLabel: e.target.value || undefined })} />
+                  </label>
+                  <label className={labelCls}>
+                    Link tombol
+                    <input className={`${inputCls} mt-1`} maxLength={300} placeholder="https://… atau #pricing" value={block.buttonHref ?? ''} onChange={(e) => update(i, { buttonHref: e.target.value || undefined })} />
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-muted sm:col-span-2">
+                    <input type="checkbox" checked={block.visible} onChange={(e) => update(i, { visible: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+                    Tampilkan di situs
+                  </label>
+                </div>
+                <div>
+                  <p className={`${labelCls} mb-2`}>Gambar atau GIF <span className="font-normal text-faint">(opsional)</span></p>
+                  <ImageField image={block.image} aspects={[layout.aspect, ASPECTS.original]} thumbClass="h-32 w-44" onChange={(image) => update(i, { image })} hint={`Potongan ${layout.aspect.label} pas untuk tata letak ini.`} />
+                  {block.image ? (
+                    <button type="button" onClick={() => update(i, { image: undefined })} className="mt-2 text-[12.5px] font-semibold text-faint hover:text-rose-400">
+                      Hapus gambar
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/*  Orders                                                                   */
+/* ------------------------------------------------------------------------ */
+
+function OrdersTab({ orders, error, health }: { orders: OrderRow[]; error?: string; health: Health }) {
+  const [test, setTest] = useState<string | null>(null);
+  const sendTest = async () => {
+    setTest('Mengirim…');
+    const res = await fetch('/api/admin/email-test', { method: 'POST' }).catch(() => null);
+    setTest(res?.ok ? 'Email tes terkirim ke alamat admin.' : 'Email tes gagal. Cek pengaturan SMTP.');
+  };
+  const labels: Record<string, string> = {
+    supabaseUrl: 'Supabase URL',
+    supabaseAnon: 'Supabase anon key',
+    supabaseSecret: 'Supabase service key',
+    smtp: 'SMTP',
+    resend: 'Resend',
+    adminEmail: 'Email admin',
+  };
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <Card title="Order terbaru" sub="50 order terakhir dari form di situs.">
+        {error ? (
+          <p className="text-[13.5px] text-muted">{error}</p>
+        ) : !orders.length ? (
+          <p className="text-[13.5px] text-muted">Belum ada order.</p>
+        ) : (
+          <div className="-mx-2 overflow-x-auto">
+            <table className="w-full min-w-[560px] border-collapse text-left text-[13px]">
+              <thead>
+                <tr className="text-faint">
+                  <th className="px-2 py-2 font-semibold">Kode</th>
+                  <th className="px-2 py-2 font-semibold">Klien</th>
+                  <th className="px-2 py-2 font-semibold">Paket</th>
+                  <th className="px-2 py-2 font-semibold">Status</th>
+                  <th className="px-2 py-2 font-semibold">Masuk</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((o) => (
+                  <tr key={o.id} className="border-t border-divider text-ink">
+                    <td className="px-2 py-2 font-mono text-[12px]">{o.public_id}</td>
+                    <td className="px-2 py-2">{o.client_name}</td>
+                    <td className="px-2 py-2 text-muted">{o.package_slug ?? '-'}</td>
+                    <td className="px-2 py-2"><span className="rounded-full bg-chipbg px-2 py-0.5 text-[11.5px] font-semibold">{o.status}</span></td>
+                    <td className="px-2 py-2 text-muted">{new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+      <Card title="Status server">
+        <ul className="flex list-none flex-col gap-2 p-0 text-[13px]">
+          {Object.entries(health).map(([k, v]) => (
+            <li key={k} className="flex items-center justify-between gap-3">
+              <span className="text-muted">{labels[k] ?? k}</span>
+              <span className={v ? 'font-semibold text-emerald-400' : 'font-semibold text-amber-400'}>{v ? 'aktif' : 'belum'}</span>
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={sendTest} className="btn-quiet mt-5 w-full text-[13px]">
+          Kirim email tes
+        </button>
+        {test ? <p className="mt-2 text-[12.5px] text-muted">{test}</p> : null}
+      </Card>
+    </div>
+  );
+}

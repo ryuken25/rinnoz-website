@@ -1,0 +1,135 @@
+import { z } from 'zod';
+import { avatarImage, gallery as staticGallery, heroImage, heroImageSmall, profileImage } from '@/content/gallery';
+import { COMPLEX_BACKGROUND, pricing as staticPricing, type CropKey, type RateTable, type StyleKey } from '@/content/pricing';
+
+/**
+ * Everything the admin can change, as one JSON document per section.
+ *
+ * Shared by the server (store, API validation) and the client (public site via
+ * `ContentProvider`, admin dashboard), so it must stay free of server-only
+ * imports. Defaults are built from the static `src/content/*` files, which is
+ * also what the site renders when the database is not configured or down.
+ */
+
+/** Paths are either `/rinnozuki/...` (bundled) or `/media/<key>` (uploaded to R2). */
+const path = z
+  .string()
+  .max(500)
+  .regex(/^\/(rinnozuki|media)\/[A-Za-z0-9._\-/]+$/, 'Path gambar tidak valid');
+
+export const imageSchema = z.object({
+  sm: path,
+  lg: path,
+  /** Link for "open full size". Falls back to `lg`. */
+  original: path.optional(),
+  /** Animated GIF: rendered unoptimised and never cropped. */
+  gif: z.boolean().optional(),
+});
+export type CmsImage = z.infer<typeof imageSchema>;
+
+const text = (max: number) => z.string().trim().max(max);
+
+export const galleryItemSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  image: imageSchema,
+  title: text(80).min(1),
+  /** Optional caption. Empty means "use the built-in translated caption", if any. */
+  desc: text(200).optional(),
+  /** Index into the dictionary's `gallery.items` for built-in pieces. */
+  copyIndex: z.number().int().min(0).max(50).optional(),
+  featured: z.boolean(),
+});
+export type CmsGalleryItem = z.infer<typeof galleryItemSchema>;
+
+const CROPS = ['Headshot', 'Half Body', 'Full Body', 'Bust Up'] as const;
+const money = z.number().int().min(0).max(100000);
+
+export const tierSchema = z.object({
+  type: z.enum(CROPS),
+  usd: money,
+  idrK: money,
+  /** Optional override of the translated tier blurb. */
+  desc: text(120).optional(),
+  /** Slideshow images for this tier, first one is the cover. */
+  images: z.array(imageSchema).min(1).max(12),
+});
+export type CmsTier = z.infer<typeof tierSchema>;
+
+export const pricingSchema = z.object({
+  Chibi: z.array(tierSchema).length(3),
+  Anime: z.array(tierSchema).length(3),
+  complexBackground: z.object({ usd: money, idrK: money }),
+});
+export type CmsPricing = z.infer<typeof pricingSchema>;
+
+export const BLOCK_PLACEMENTS = ['afterHero', 'afterGallery', 'afterPricing', 'afterProcess', 'beforeSocials'] as const;
+export type BlockPlacement = (typeof BLOCK_PLACEMENTS)[number];
+
+export const blockSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  visible: z.boolean(),
+  placement: z.enum(BLOCK_PLACEMENTS),
+  layout: z.enum(['image-left', 'image-right', 'center', 'banner']),
+  eyebrow: text(60).optional(),
+  title: text(120).optional(),
+  body: text(2000).optional(),
+  image: imageSchema.optional(),
+  buttonLabel: text(40).optional(),
+  buttonHref: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(/^(https:\/\/|#|mailto:)/, 'Link harus diawali https://, # atau mailto:')
+    .optional()
+    .or(z.literal('')),
+});
+export type CmsBlock = z.infer<typeof blockSchema>;
+
+export const contentSchema = z.object({
+  hero: z.object({ image: imageSchema }),
+  profile: z.object({ image: imageSchema }),
+  gallery: z.array(galleryItemSchema).max(60),
+  pricing: pricingSchema,
+  blocks: z.array(blockSchema).max(30),
+});
+export type SiteContent = z.infer<typeof contentSchema>;
+export type ContentSection = keyof SiteContent;
+export const CONTENT_SECTIONS = Object.keys(contentSchema.shape) as ContentSection[];
+
+const titles = ['Dry Flower', 'Night Song', 'IRIS OUT', 'Winter Present', 'Halloween Shadow', 'Soft Catgirl', 'Commission Sheet', 'Chibi & Anime', 'Sticker & Emote', 'Chibi & Illustration', 'Anime Portrait'];
+
+export function defaultContent(): SiteContent {
+  const img = (i: number): CmsImage => ({ sm: staticGallery[i].thumb, lg: staticGallery[i].src, original: staticGallery[i].original });
+  const tier = (style: StyleKey, i: number, gi: number[]): CmsTier => {
+    const t = staticPricing[style][i];
+    return { type: t.type, usd: t.usd, idrK: t.idrK, images: gi.map(img) };
+  };
+  return {
+    hero: { image: { sm: heroImageSmall, lg: heroImage } },
+    profile: { image: { sm: profileImage, lg: avatarImage } },
+    gallery: staticGallery.map((g, i) => ({
+      id: g.id,
+      image: img(i),
+      title: titles[i] ?? g.id,
+      copyIndex: i,
+      featured: i === 0,
+    })),
+    pricing: {
+      Chibi: [tier('Chibi', 0, [3, 8]), tier('Chibi', 1, [3, 7]), tier('Chibi', 2, [2])],
+      Anime: [tier('Anime', 0, [5, 10]), tier('Anime', 1, [0, 4]), tier('Anime', 2, [1])],
+      complexBackground: { ...COMPLEX_BACKGROUND },
+    },
+    blocks: [],
+  };
+}
+
+/** The CMS price list in the shape `estimate()` expects. */
+export function ratesFrom(p: CmsPricing): RateTable {
+  return {
+    tiers: { Chibi: p.Chibi.map((t) => ({ type: t.type as CropKey, usd: t.usd, idrK: t.idrK })), Anime: p.Anime.map((t) => ({ type: t.type as CropKey, usd: t.usd, idrK: t.idrK })) },
+    complexBackground: p.complexBackground,
+  };
+}
+
+export const usdLabel = (n: number) => `$${n}`;
+export const idrLabel = (k: number) => `IDR ${k}k`;

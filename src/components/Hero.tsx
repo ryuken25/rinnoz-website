@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import { useI18n } from '@/i18n/useI18n';
-import { avatarImage, heroImage } from '@/content/gallery';
+import { useContent } from './cms/ContentProvider';
+import { usePriceText } from './cms/usePriceText';
 import { openOrder } from '@/lib/orderBus';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { WitchScene } from './WitchScene';
@@ -15,7 +16,9 @@ import { WitchScene } from './WitchScene';
  */
 export function Hero() {
   const { t, ta } = useI18n();
-  const facts = ta<string>('hero.facts');
+  const price = usePriceText();
+  const facts = ta<string>('hero.facts').map(price);
+  const { hero, profile } = useContent();
 
   return (
     <header id="top" className="hero-section relative isolate overflow-hidden">
@@ -102,7 +105,7 @@ export function Hero() {
           <div data-anim="float" className="hero-frame">
             <div className="hero-frame-inner">
               <Image
-                src={heroImage}
+                src={hero.image.lg}
                 alt={t('hero.imageAlt')}
                 width={900}
                 height={1125}
@@ -114,7 +117,7 @@ export function Hero() {
           </div>
 
           <div className="relative z-[2] mx-auto -mt-7 flex w-max max-w-full items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pl-1.5 pr-4 shadow-shad">
-            <Image src={avatarImage} alt="" width={64} height={64} sizes="32px" className="h-8 w-8 rounded-full object-cover" />
+            <Image src={profile.image.sm} alt="" width={64} height={64} sizes="32px" className="h-8 w-8 rounded-full object-cover" />
             <span className="text-[12.5px] font-semibold text-muted">{t('hero.avatarTag')}</span>
           </div>
         </div>

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { socials } from '@/content/socials';
-import { profileImage } from '@/content/gallery';
+import { useContent } from './cms/ContentProvider';
 import { instagramUrl } from '@/content/socials';
 import { useI18n } from '@/i18n/useI18n';
 import { openOrder } from '@/lib/orderBus';
@@ -16,6 +16,7 @@ import { BrandIcon } from './BrandIcon';
  */
 export function SocialCards() {
   const { t } = useI18n();
+  const { profile } = useContent();
 
   return (
     <section id="socials" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
@@ -29,7 +30,7 @@ export function SocialCards() {
           <div className="relative mx-auto w-40">
             <div className="hero-frame">
               <div className="hero-frame-inner">
-                <Image src={profileImage} alt={t('socials.avatarAlt')} width={240} height={240} sizes="160px" className="block aspect-square w-full object-cover" />
+                <Image src={profile.image.lg} alt={t('socials.avatarAlt')} width={240} height={240} sizes="160px" className="block aspect-square w-full object-cover" />
               </div>
             </div>
           </div>
