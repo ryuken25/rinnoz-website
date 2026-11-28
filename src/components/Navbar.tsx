@@ -8,18 +8,19 @@ import { scrollToSection } from '@/lib/scrollToSection';
 import { openOrder } from '@/lib/orderBus';
 import { ThemeToggle } from './ThemeToggle';
 import { AdminBar } from './cms/AdminBar';
+import { useContent } from './cms/ContentProvider';
 
 /**
- * Section ids in nav order. These are the canonical anchors — `useHashScrollOffset`
+ * Nav links follow the section order set in /admin (`content.layout`), minus the
+ * contact section, which lives in the footer. These are the canonical anchors — `useHashScrollOffset`
  * rewrites the pre-redesign ids (`#home`, `#artworks`, …) onto them.
  *
  * The `data-site-navbar` attribute below is load-bearing: `useNavHeight` measures
  * it to publish `--nav-height`, which every anchor offset on the site depends on.
  */
-const LINK_IDS = ['gallery', 'terms', 'pricing', 'process', 'faq', 'order'] as const;
-
 export function Navbar() {
   const { t, locale, setLocale } = useI18n();
+  const LINK_IDS = useContent().layout.order.filter((id) => id !== 'socials');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('top');
   const [scrolled, setScrolled] = useState(false);
@@ -48,6 +49,8 @@ export function Navbar() {
     });
 
     return () => observer.disconnect();
+    // The order comes from the server and never changes after load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Close the mobile sheet when the viewport grows past the breakpoint — otherwise

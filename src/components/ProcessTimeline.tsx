@@ -1,6 +1,5 @@
 'use client';
 
-import { processSteps } from '@/content/process';
 import { useI18n } from '@/i18n/useI18n';
 import { SectionHeading } from './SectionHeading';
 
@@ -9,8 +8,11 @@ type StepCopy = { title: string; body: string };
 /**
  * The commission steps on a rail: vertical on phones, horizontal from `lg`.
  * `data-rail` is scrubbed by `useScrollFx` so the gold line fills as you scroll
- * through the section. Copy pairs to `content/process` **by index**.
+ * through the section. The steps come straight from the copy (editable in
+ * /admin), so the admin can add or drop steps; the seal shows a roman numeral.
  */
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const roman = (n: number) => ROMAN[n - 1] ?? String(n);
 export function ProcessTimeline() {
   const { t, ta } = useI18n();
   const steps = ta<StepCopy>('process.steps');
@@ -23,19 +25,19 @@ export function ProcessTimeline() {
         <div aria-hidden="true" className="step-rail">
           <i data-rail />
         </div>
-        <ol data-anim="stagger" className="relative grid list-none gap-7 p-0 lg:grid-cols-6 lg:gap-5">
-          {processSteps.map((step, i) => (
-            <li key={step.key}>
+        <ol data-anim="stagger" className="relative grid list-none gap-7 p-0 lg:grid-flow-col lg:auto-cols-fr lg:gap-5">
+          {steps.map((step, i) => (
+            <li key={i}>
               <div className="flex gap-4 lg:flex-col lg:gap-5">
                 <span className="rune-num" aria-hidden="true">
-                  {step.n}
+                  {roman(i + 1)}
                 </span>
                 <div className="min-w-0 pt-1.5 lg:pt-0">
                   <h3 className="font-display text-[21px] font-semibold leading-tight text-ink">
                     <span className="sr-only">{i + 1}. </span>
-                    {steps[i]?.title}
+                    {step.title}
                   </h3>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{steps[i]?.body}</p>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{step.body}</p>
                 </div>
               </div>
             </li>

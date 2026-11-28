@@ -6,13 +6,12 @@ import { openOrder } from '@/lib/orderBus';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { BrandIcon } from './BrandIcon';
 
-/** Same order as the page (terms now sit before the price list). */
-const NAV_IDS = ['gallery', 'terms', 'pricing', 'process', 'faq', 'socials'] as const;
-
 export function Footer() {
   const { t } = useI18n();
   const year = new Date().getFullYear();
-  const { socials } = useContent();
+  const { socials, layout } = useContent();
+  // Same order as the page (set in /admin); the order form is reached through the CTA instead.
+  const NAV_IDS = layout.order.filter((id) => id !== 'order');
 
   const jump = (id: string) => (e: React.MouseEvent) => {
     e.preventDefault();

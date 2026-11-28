@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { avatarImage, gallery as staticGallery, heroImage, heroImageSmall, profileImage } from '@/content/gallery';
 import { COMPLEX_BACKGROUND, pricing as staticPricing, type CropKey, type RateTable, type StyleKey } from '@/content/pricing';
 import { socials as staticSocials } from '@/content/socials';
+import { dictionaries } from '@/i18n/dictionaries';
 
 /**
  * Everything the admin can change, as one JSON document per section.
@@ -164,23 +165,65 @@ export type CmsSocial = z.infer<typeof socialSchema>;
  * Site copy the admin can rewrite ("Teks situs"). Each entry overrides one
  * dictionary key, per language; `jp` falls back to the English override.
  * Empty or missing = the bundled text from `dictionaries.ts`.
+ *
+ * Every prose key in the dictionary is editable except the two that other tabs
+ * own (`gallery.items` via Galeri, `pricing.tiers` via Price list). The shape of
+ * each override has to match the bundled value: a string stays a string, a list
+ * of strings stays one, a list of objects keeps the same fields.
  */
-const line = text(400);
+export type CopyFieldKind = { kind: 'text' } | { kind: 'list' } | { kind: 'items'; fields: string[] };
+export type CopyField = { key: string } & CopyFieldKind;
+
+const COPY_EXCLUDED = new Set(['gallery.items', 'pricing.tiers']);
+
+function walkCopy(node: unknown, prefix: string, out: CopyField[]) {
+  if (COPY_EXCLUDED.has(prefix)) return;
+  if (typeof node === 'string') {
+    out.push({ key: prefix, kind: 'text' });
+  } else if (Array.isArray(node)) {
+    if (node.every((x) => typeof x === 'string')) out.push({ key: prefix, kind: 'list' });
+    else if (node.every((x) => x && typeof x === 'object' && !Array.isArray(x))) {
+      out.push({ key: prefix, kind: 'items', fields: Object.keys(node[0] as object) });
+    }
+  } else if (node && typeof node === 'object') {
+    for (const [k, v] of Object.entries(node)) walkCopy(v, prefix ? `${prefix}.${k}` : k, out);
+  }
+}
+
+/** Every editable key, in dictionary order (which is also page order). */
+export const COPY_FIELDS: CopyField[] = (() => {
+  const out: CopyField[] = [];
+  walkCopy(dictionaries.en, '', out);
+  return out;
+})();
+export type CopyKey = string;
+export const COPY_KEYS = COPY_FIELDS.map((f) => f.key);
+
+const copyText = text(1500);
+const copyValue = (f: CopyField): z.ZodTypeAny =>
+  f.kind === 'text'
+    ? copyText
+    : f.kind === 'list'
+      ? z.array(text(600)).max(30)
+      : z.array(z.object(Object.fromEntries(f.fields.map((k) => [k, text(1500)])))).max(30);
 const perLang = <T extends z.ZodTypeAny>(t: T) => z.object({ id: t.optional(), en: t.optional() });
-export const copySchema = z
-  .object({
-    'hero.lede': perLang(text(600)),
-    'hero.facts': perLang(z.array(text(80)).max(5)),
-    'pricing.notes': perLang(z.array(line).max(10)),
-    'pricing.estimator.complexNote': perLang(text(80)),
-    'pricing.estimator.complexHint': perLang(text(200)),
-    'process.steps': perLang(z.array(z.object({ title: text(60), body: text(300) })).max(10)),
-    'process.note': perLang(text(300)),
-  })
-  .partial();
-export type CmsCopy = z.infer<typeof copySchema>;
-export type CopyKey = keyof CmsCopy;
-export const COPY_KEYS = Object.keys(copySchema.shape) as CopyKey[];
+export const copySchema = z.object(Object.fromEntries(COPY_FIELDS.map((f) => [f.key, perLang(copyValue(f)).optional()]))) as unknown as z.ZodType<CmsCopy>;
+export type CmsCopy = Partial<Record<string, { id?: unknown; en?: unknown }>>;
+
+/**
+ * The built-in sections below the hero, in the order the admin chose ("Urutan
+ * section"). The hero always stays first. Each section carries its own slot for
+ * custom blocks right after it (`after*` placements), so blocks move with it.
+ */
+export const SECTION_IDS = ['gallery', 'terms', 'pricing', 'process', 'faq', 'order', 'socials'] as const;
+export type SectionId = (typeof SECTION_IDS)[number];
+export const layoutSchema = z.object({
+  order: z
+    .array(z.enum(SECTION_IDS))
+    .length(SECTION_IDS.length)
+    .refine((o) => new Set(o).size === SECTION_IDS.length, 'Setiap section harus muncul tepat satu kali'),
+});
+export type CmsLayout = z.infer<typeof layoutSchema>;
 
 /** Pop-up shown when the site opens, switched on and written from /admin. */
 export const announcementSchema = z.object({
@@ -204,6 +247,7 @@ export const contentSchema = z.object({
   announcement: announcementSchema,
   socials: z.array(socialSchema).max(24),
   copy: copySchema,
+  layout: layoutSchema,
 });
 export type SiteContent = z.infer<typeof contentSchema>;
 export type ContentSection = keyof SiteContent;
@@ -242,6 +286,7 @@ export function defaultContent(): SiteContent {
       icon: x.icon,
     })),
     copy: {},
+    layout: { order: [...SECTION_IDS] },
   };
 }
 

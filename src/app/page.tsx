@@ -1,7 +1,8 @@
+import { Fragment } from 'react';
 import { FaqSection } from '@/components/FaqSection';
 import { FloatingCta } from '@/components/FloatingCta';
 import { Footer } from '@/components/Footer';
-import { GalleryPricing } from '@/components/GalleryPricing';
+import { GalleryWithLightbox, PricingWithOrder } from '@/components/GalleryWithLightbox';
 import { Hero } from '@/components/Hero';
 import { Navbar } from '@/components/Navbar';
 import { OrderModal } from '@/components/OrderModal';
@@ -14,6 +15,18 @@ import { ContentProvider } from '@/components/cms/ContentProvider';
 import { AnnouncementPopup } from '@/components/cms/AnnouncementPopup';
 import { CustomBlocks } from '@/components/cms/CustomBlocks';
 import { getContent } from '@/lib/cms/store';
+import type { BlockPlacement, SectionId } from '@/lib/cms/types';
+
+/** Each built-in section and the custom-block slot that follows it. */
+const SECTIONS: Record<SectionId, { node: React.ReactNode; before?: BlockPlacement; after?: BlockPlacement }> = {
+  gallery: { node: <GalleryWithLightbox />, after: 'afterGallery' },
+  terms: { node: <TermsSection />, after: 'afterTerms' },
+  pricing: { node: <PricingWithOrder />, after: 'afterPricing' },
+  process: { node: <ProcessTimeline />, after: 'afterProcess' },
+  faq: { node: <FaqSection />, after: 'afterFaq' },
+  order: { node: <OrderSection />, after: 'afterOrder' },
+  socials: { node: <SocialCards />, before: 'beforeSocials' },
+};
 
 /**
  * Static, regenerated on demand: saving in /admin calls `revalidatePath('/')`,
@@ -24,14 +37,16 @@ import { getContent } from '@/lib/cms/store';
 export const revalidate = 3600;
 
 /**
- * The entire public site. Section order defines the anchor order, and the ids
+ * The entire public site. The hero is always first; the sections after it
+ * render in the order chosen in /admin ("Urutan section", `content.layout`),
+ * each followed by its custom-block slot. Their ids
  * (`#top`, `#gallery`, `#pricing`, `#process`, `#faq`, `#order`, `#terms`,
  * `#socials`) are the canonical ones. Pre-redesign anchors are rewritten onto
  * them by `useHashScrollOffset`, which also owns the legacy `#pricelist`,
  * `#form` and `#termsofservice` aliases.
  *
- * `GalleryPricing` renders both #gallery and #pricing; the terms and the admin
- * blocks around them go in between through its slot prop.
+ * The contact section has a slot before it instead of after; "bottom" always
+ * closes the page, whatever comes last.
  */
 export default async function Page() {
   const { content } = await getContent();
@@ -43,25 +58,16 @@ export default async function Page() {
           <CustomBlocks placement="top" />
           <Hero />
           <CustomBlocks placement="afterHero" />
-          {/* Terms sit between the gallery and the price list, so visitors read them before ordering. */}
-          <GalleryPricing
-            betweenSlot={
-              <>
-                <CustomBlocks placement="afterGallery" />
-                <TermsSection />
-                <CustomBlocks placement="afterTerms" />
-              </>
-            }
-          />
-          <CustomBlocks placement="afterPricing" />
-          <ProcessTimeline />
-          <CustomBlocks placement="afterProcess" />
-          <FaqSection />
-          <CustomBlocks placement="afterFaq" />
-          <OrderSection />
-          <CustomBlocks placement="afterOrder" />
-          <CustomBlocks placement="beforeSocials" />
-          <SocialCards />
+          {content.layout.order.map((id) => {
+            const { node, before, after } = SECTIONS[id];
+            return (
+              <Fragment key={id}>
+                {before ? <CustomBlocks placement={before} /> : null}
+                {node}
+                {after ? <CustomBlocks placement={after} /> : null}
+              </Fragment>
+            );
+          })}
           <CustomBlocks placement="bottom" />
         </main>
         <Footer />

@@ -12,7 +12,10 @@ import {
   type CmsBlock,
   type CmsCopy,
   type CmsSocial,
-  type CopyKey,
+  type CopyField,
+  COPY_FIELDS,
+  SECTION_IDS,
+  type SectionId,
   SOCIAL_ICONS,
   type CmsImage,
   type ContentSection,
@@ -39,6 +42,7 @@ const TABS = [
   { id: 'tier', label: 'Gambar tier', sections: ['pricing'] },
   { id: 'galeri', label: 'Galeri', sections: ['gallery'] },
   { id: 'hero', label: 'Hero & profil', sections: ['hero', 'profile'] },
+  { id: 'urutan', label: 'Urutan section', sections: ['layout'] },
   { id: 'section', label: 'Section custom', sections: ['blocks'] },
   { id: 'teks', label: 'Teks situs', sections: ['copy'] },
   { id: 'kontak', label: 'Kontak', sections: ['socials'] },
@@ -57,60 +61,109 @@ const PLACEMENT_LABEL: Record<BlockPlacement, string> = {
   afterFaq: 'Setelah FAQ',
   afterOrder: 'Setelah form order',
   beforeSocials: 'Sebelum kontak',
-  bottom: 'Paling bawah (setelah kontak)',
+  bottom: 'Paling bawah',
 };
-/** The fixed sections, each followed by the slot that comes after it. */
-const PAGE_MAP: { section: string; after: BlockPlacement }[] = [
-  { section: 'Hero', after: 'afterHero' },
-  { section: 'Galeri', after: 'afterGallery' },
-  { section: 'Ketentuan (ToS)', after: 'afterTerms' },
-  { section: 'Price list', after: 'afterPricing' },
-  { section: 'Alur kerja', after: 'afterProcess' },
-  { section: 'FAQ', after: 'afterFaq' },
-  { section: 'Form order', after: 'afterOrder' },
-  { section: 'Kontak', after: 'bottom' },
-];
+/** The fixed sections and the custom-block slots around them (see `page.tsx`). */
+const SECTION_INFO: Record<SectionId, { label: string; sub: string; before?: BlockPlacement; after?: BlockPlacement }> = {
+  gallery: { label: 'Galeri', sub: 'Karya-karya', after: 'afterGallery' },
+  terms: { label: 'Ketentuan (ToS)', sub: 'Terms of Service', after: 'afterTerms' },
+  pricing: { label: 'Price list', sub: 'Harga dan kalkulator', after: 'afterPricing' },
+  process: { label: 'Alur kerja', sub: 'Langkah order', after: 'afterProcess' },
+  faq: { label: 'FAQ', sub: 'Tanya jawab', after: 'afterFaq' },
+  order: { label: 'Form order', sub: 'Kartu dan tombol form', after: 'afterOrder' },
+  socials: { label: 'Kontak', sub: 'Tentang aku dan link akun', before: 'beforeSocials' },
+};
 
 /**
  * The page as a list: fixed sections are greyed out, the slots between them
  * show the custom sections placed there and can take a new one.
  */
-function PageMap({ blocks, onAdd, onPick }: { blocks: CmsBlock[]; onAdd: (p: BlockPlacement) => void; onPick: (id: string) => void }) {
+function PageMap({ blocks, order, onAdd, onPick, readOnly }: { blocks: CmsBlock[]; order: SectionId[]; onAdd?: (p: BlockPlacement) => void; onPick?: (id: string) => void; readOnly?: boolean }) {
   const slot = (placement: BlockPlacement) => {
-    // "Sebelum kontak" renders right after the order form, so it shares that slot here.
-    const here = blocks.filter((b) => b.placement === placement || (placement === 'afterOrder' && b.placement === 'beforeSocials'));
+    const here = blocks.filter((b) => b.placement === placement);
     return (
       <li key={placement} className="flex flex-wrap items-center gap-1.5 rounded-[10px] border border-dashed border-border px-3 py-2">
         {here.map((b) => (
           <button
             key={b.id}
             type="button"
-            onClick={() => onPick(b.id)}
+            onClick={() => onPick?.(b.id)}
+            disabled={readOnly}
             className={`rounded-full px-3 py-1 text-[12.5px] font-semibold ${b.visible ? 'bg-soft text-accent2' : 'bg-chipbg text-faint line-through'}`}
           >
             {b.title?.trim() || 'Tanpa judul'}
           </button>
         ))}
-        <button type="button" onClick={() => onAdd(placement)} className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-faint hover:text-ink" aria-label={`Tambah kanvas: ${PLACEMENT_LABEL[placement]}`}>
-          + taruh di sini
-        </button>
+        {readOnly ? (
+          here.length ? null : <span className="px-1 text-[12px] text-faint2">kosong</span>
+        ) : (
+          <button type="button" onClick={() => onAdd?.(placement)} className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-faint hover:text-ink" aria-label={`Tambah kanvas: ${PLACEMENT_LABEL[placement]}`}>
+            + taruh di sini
+          </button>
+        )}
       </li>
     );
   };
+  const fixed = (label: string) => <li className="rounded-[10px] bg-chipbg px-3 py-2 text-[13px] font-semibold text-muted">{label}</li>;
   return (
-    <Card title="Peta halaman" sub="Urutan situs dari atas ke bawah. Bagian abu-abu itu bagian tetap; kotak putus-putus itu tempat section custom bisa ditaruh.">
+    <Card
+      title="Peta halaman"
+      sub={readOnly ? 'Pratinjau urutan, termasuk section custom di antaranya (diatur di tab Section custom).' : 'Urutan situs dari atas ke bawah. Bagian abu-abu itu bagian tetap (urutannya diatur di tab Urutan section); kotak putus-putus itu tempat section custom bisa ditaruh.'}
+    >
       <ol className="flex list-none flex-col gap-1.5 p-0">
         {slot('top')}
-        {PAGE_MAP.map(({ section, after }) => (
-          <Fragment key={section}>
-            <li className="rounded-[10px] bg-chipbg px-3 py-2 text-[13px] font-semibold text-muted">{section}</li>
-            {slot(after)}
-          </Fragment>
-        ))}
+        {fixed('Hero')}
+        {slot('afterHero')}
+        {order.map((id) => {
+          const info = SECTION_INFO[id];
+          return (
+            <Fragment key={id}>
+              {info.before ? slot(info.before) : null}
+              {fixed(info.label)}
+              {info.after ? slot(info.after) : null}
+            </Fragment>
+          );
+        })}
+        {slot('bottom')}
       </ol>
     </Card>
   );
 }
+
+function LayoutTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  const order = draft.layout.order;
+  const moveTo = (i: number, j: number) => set('layout', (prev) => ({ ...prev, order: move(prev.order, i, j) }));
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <Card title="Urutan section" sub="Atur mana yang di atas, mana yang di bawah. Hero selalu paling atas. Menu navigasi dan daftar halaman di footer ikut urutan ini. Section custom ikut pindah bersama section di atasnya. Jangan lupa Simpan.">
+        <ol className="flex list-none flex-col gap-2 p-0">
+          <li className="flex items-center gap-3 rounded-[12px] border border-border bg-chipbg px-4 py-3 opacity-80">
+            <span className="w-6 text-center font-display text-[18px] font-semibold text-faint">1</span>
+            <span>
+              <span className="block text-[15px] font-semibold text-ink">Hero</span>
+              <span className="block text-[12px] text-faint">Selalu paling atas</span>
+            </span>
+          </li>
+          {order.map((id, i) => (
+            <li key={id} className="flex items-center gap-3 rounded-[12px] border border-border bg-inputbg px-4 py-3">
+              <span className="w-6 text-center font-display text-[18px] font-semibold text-accent">{i + 2}</span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-semibold text-ink">{SECTION_INFO[id].label}</span>
+                <span className="block text-[12px] text-faint">{SECTION_INFO[id].sub}</span>
+              </span>
+              <span className="ml-auto flex gap-1.5">
+                <button type="button" className={iconBtn} aria-label={`Naikkan ${SECTION_INFO[id].label}`} disabled={i === 0} onClick={() => moveTo(i, i - 1)}>↑</button>
+                <button type="button" className={iconBtn} aria-label={`Turunkan ${SECTION_INFO[id].label}`} disabled={i === order.length - 1} onClick={() => moveTo(i, i + 1)}>↓</button>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <PageMap blocks={draft.blocks} order={order} readOnly />
+    </div>
+  );
+}
+
 const LAYOUTS: { value: CmsBlock['layout']; label: string; aspect: AspectOption }[] = [
   { value: 'image-left', label: 'Gambar kiri, teks kanan', aspect: ASPECTS.landscape },
   { value: 'image-right', label: 'Teks kiri, gambar kanan', aspect: ASPECTS.landscape },
@@ -325,6 +378,7 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
             {tab === 'tier' ? <TierTab draft={draft} set={set} /> : null}
             {tab === 'galeri' ? <GalleryTab draft={draft} set={set} /> : null}
             {tab === 'hero' ? <HeroTab draft={draft} set={set} /> : null}
+            {tab === 'urutan' ? <LayoutTab draft={draft} set={set} /> : null}
             {tab === 'section' ? <BlocksTab draft={draft} set={set} /> : null}
             {tab === 'teks' ? <CopyTab draft={draft} set={set} /> : null}
             {tab === 'kontak' ? <SocialsTab draft={draft} set={set} /> : null}
@@ -689,16 +743,67 @@ function HeroTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
 /* ------------------------------------------------------------------------ */
 
 type CopyLang = 'id' | 'en';
-type Step = { title: string; body: string };
-const COPY_FIELDS: { key: CopyKey; group: string; label: string; kind: 'text' | 'list' | 'steps'; hint?: string }[] = [
-  { key: 'hero.lede', group: 'Hero (paling atas)', label: 'Teks pembuka', kind: 'text' },
-  { key: 'hero.facts', group: 'Hero (paling atas)', label: 'Baris info di bawah tombol', kind: 'list', hint: '{from} otomatis jadi harga termurah dari price list. Contoh: durasi pengerjaan, metode pembayaran.' },
-  { key: 'pricing.notes', group: 'Price list', label: 'Catatan di bawah price list', kind: 'list', hint: '{bg} = harga patokan background kompleks (USD / IDR) dari tab Price list.' },
-  { key: 'pricing.estimator.complexNote', group: 'Price list', label: 'Tulisan kecil di bawah pilihan background', kind: 'text', hint: '{bgUsd} = patokan background dalam USD.' },
-  { key: 'pricing.estimator.complexHint', group: 'Price list', label: 'Catatan saat pengunjung pilih background Kompleks', kind: 'text' },
-  { key: 'process.steps', group: 'Alur kerja', label: 'Langkah-langkah', kind: 'steps' },
-  { key: 'process.note', group: 'Alur kerja', label: 'Catatan di bawah alur', kind: 'text' },
+type Item = Record<string, string>;
+
+/** Groups in page order; keys are the dictionary's top-level sections. */
+const COPY_GROUPS: { prefix: string; title: string; sub?: string }[] = [
+  { prefix: 'hero', title: 'Hero (paling atas)' },
+  { prefix: 'gallery', title: 'Galeri', sub: 'Judul dan keterangan tiap karya diatur di tab Galeri.' },
+  { prefix: 'terms', title: 'Ketentuan (ToS)' },
+  { prefix: 'pricing', title: 'Price list', sub: 'Harga dan nama tier diatur di tab Price list.' },
+  { prefix: 'process', title: 'Alur kerja' },
+  { prefix: 'faq', title: 'FAQ' },
+  { prefix: 'order.modal', title: 'Form order (pop-up)' },
+  { prefix: 'order.errors', title: 'Pesan error di form order' },
+  { prefix: 'order', title: 'Form order (bagian di halaman)' },
+  { prefix: 'socials', title: 'Kontak / Tentang aku' },
+  { prefix: 'footer', title: 'Footer' },
+  { prefix: 'nav', title: 'Menu navigasi', sub: 'Nama menu juga dipakai di footer.' },
+  { prefix: 'common', title: 'Tulisan kecil umum' },
 ];
+const groupOf = (key: string) => COPY_GROUPS.find((g) => key === g.prefix || key.startsWith(`${g.prefix}.`))!.prefix;
+
+const COPY_LABEL: Record<string, string> = {
+  'hero.status': 'Status komisi', 'hero.kicker': 'Tulisan kecil di atas judul', 'hero.h1a': 'Judul baris 1', 'hero.h1b': 'Judul baris 2',
+  'hero.lede': 'Teks pembuka', 'hero.facts': 'Baris info di bawah tombol', 'hero.btnOrder': 'Tombol order', 'hero.btnPrice': 'Tombol price list',
+  'hero.avatarTag': 'Label di bawah gambar', 'hero.imageAlt': 'Deskripsi gambar (untuk pembaca layar)',
+  'gallery.lightbox.orderThis': 'Tombol order di tampilan gambar besar', 'gallery.lightbox.close': 'Tombol tutup', 'gallery.lightbox.counter': 'Penomoran gambar', 'gallery.lightbox.full': 'Link ukuran asli',
+  'terms.rules': 'Poin-poin ketentuan', 'terms.agree': 'Kalimat persetujuan di bawah',
+  'pricing.tabs.chibi': 'Tab Chibi', 'pricing.tabs.anime': 'Tab Anime', 'pricing.hint': 'Petunjuk klik tier', 'pricing.notes': 'Catatan di bawah price list',
+  'pricing.estimator.perChar': 'Satuan "karakter"', 'pricing.estimator.chars': 'Label jumlah karakter', 'pricing.estimator.background': 'Label background',
+  'pricing.estimator.simple': 'Pilihan background sederhana', 'pricing.estimator.complex': 'Pilihan background kompleks',
+  'pricing.estimator.complexNote': 'Tulisan kecil di bawah pilihan background', 'pricing.estimator.complexHint': 'Catatan saat pilih background Kompleks',
+  'pricing.estimator.base': 'Label perkiraan harga', 'pricing.estimator.orderThis': 'Tombol pesan tier', 'pricing.sheetLink': 'Link gambar price list',
+  'process.steps': 'Langkah-langkah', 'process.note': 'Catatan di bawah alur',
+  'faq.items': 'Pertanyaan dan jawaban',
+  'order.cardTitle': 'Judul kartu "yang perlu disiapin"', 'order.fields': 'Daftar yang perlu disiapin', 'order.cardBody': 'Teks di kartu', 'order.openForm': 'Tombol buka form',
+  'socials.avatarAlt': 'Deskripsi foto profil', 'socials.ctaOrder': 'Tombol order', 'socials.ctaDm': 'Tombol DM',
+  'footer.tagline': 'Kalimat di footer', 'footer.navTitle': 'Judul daftar halaman', 'footer.findTitle': 'Judul daftar akun', 'footer.emailLabel': 'Label email', 'footer.rights': 'Tulisan hak cipta', 'footer.backToTop': 'Tombol ke atas',
+  'nav.top': 'Beranda', 'nav.gallery': 'Galeri', 'nav.pricing': 'Harga', 'nav.process': 'Proses', 'nav.faq': 'FAQ', 'nav.order': 'Order', 'nav.terms': 'Ketentuan', 'nav.socials': 'Kontak',
+  'nav.cta': 'Tombol pesan (layar lebar)', 'nav.ctaShort': 'Tombol pesan (HP)', 'nav.menu': 'Tombol menu', 'nav.themeToLight': 'Ganti ke mode terang', 'nav.themeToNight': 'Ganti ke mode malam', 'nav.language': 'Bahasa',
+};
+const LAST_LABEL: Record<string, string> = { eyebrow: 'Tulisan kecil di atas judul', title: 'Judul', intro: 'Teks pengantar' };
+const ITEM_LABEL: Record<string, string> = { q: 'Pertanyaan', a: 'Jawaban', title: 'Judul', body: 'Isi' };
+const TOKEN_HINT: Record<string, string> = {
+  from: '{from} = harga termurah dari price list',
+  bg: '{bg} = patokan background kompleks (USD / IDR)',
+  bgUsd: '{bgUsd} = patokan background dalam USD',
+  email: '{email} = email order',
+  current: '{current} = nomor gambar',
+  total: '{total} = jumlah gambar',
+  id: '{id} = nomor referensi order',
+};
+
+function copyLabel(key: string) {
+  if (COPY_LABEL[key]) return COPY_LABEL[key];
+  const last = key.split('.').pop()!;
+  return LAST_LABEL[last] ?? last.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
+}
+function tokensIn(v: unknown): string[] {
+  const found = new Set<string>();
+  JSON.stringify(v ?? '').replace(/\{(\w+)\}/g, (_, k: string) => (found.add(k), ''));
+  return [...found].filter((k) => TOKEN_HINT[k]);
+}
 
 function dictDefault(lang: CopyLang, key: string): unknown {
   return key.split('.').reduce<unknown>((acc, part) => (acc && typeof acc === 'object' ? (acc as Record<string, unknown>)[part] : undefined), dictionaries[lang]);
@@ -706,12 +811,13 @@ function dictDefault(lang: CopyLang, key: string): unknown {
 
 function CopyTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
   const [lang, setLang] = useState<CopyLang>('id');
+  const [query, setQuery] = useState('');
   const copy = draft.copy;
-  const value = <T,>(key: CopyKey): T => ((copy[key] as Record<CopyLang, unknown> | undefined)?.[lang] ?? dictDefault(lang, key)) as T;
-  const custom = (key: CopyKey) => (copy[key] as Record<CopyLang, unknown> | undefined)?.[lang] !== undefined;
-  const put = (key: CopyKey, v: unknown) =>
+  const value = <T,>(key: string): T => ((copy[key] as Record<CopyLang, unknown> | undefined)?.[lang] ?? dictDefault(lang, key)) as T;
+  const custom = (key: string) => (copy[key] as Record<CopyLang, unknown> | undefined)?.[lang] !== undefined;
+  const put = (key: string, v: unknown) =>
     set('copy', (prev) => ({ ...prev, [key]: { ...(prev[key] as object | undefined), [lang]: v } }) as CmsCopy);
-  const reset = (key: CopyKey) =>
+  const reset = (key: string) =>
     set('copy', (prev) => {
       const entry = { ...(prev[key] as Record<string, unknown> | undefined) };
       delete entry[lang];
@@ -719,7 +825,10 @@ function CopyTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
       if (!Object.keys(entry).length) delete next[key];
       return next as CmsCopy;
     });
-  const groups = [...new Set(COPY_FIELDS.map((f) => f.group))];
+
+  const q = query.trim().toLowerCase();
+  const matches = (f: CopyField) => !q || copyLabel(f.key).toLowerCase().includes(q) || JSON.stringify(value(f.key) ?? '').toLowerCase().includes(q);
+  const changedIn = (prefix: string) => COPY_FIELDS.filter((f) => groupOf(f.key) === prefix && custom(f.key)).length;
 
   return (
     <div>
@@ -730,37 +839,57 @@ function CopyTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
             {l === 'id' ? 'Indonesia' : 'English (juga dipakai versi JP)'}
           </button>
         ))}
-        <p className="basis-full text-[13px] text-faint">Teks di situs per bahasa. Kolom yang belum kamu ubah pakai teks bawaan. Jangan lupa Simpan.</p>
+        <input type="search" className={`${inputCls} ml-auto !w-auto min-w-[220px] flex-1 sm:flex-none`} placeholder="Cari teks…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Cari teks" />
+        <p className="basis-full text-[13px] text-faint">Semua tulisan di situs, per bahasa, dikelompokkan per bagian. Kolom yang belum kamu ubah pakai teks bawaan. Jangan lupa Simpan.</p>
       </div>
-      <div className="flex flex-col gap-6">
-        {groups.map((g) => (
-          <Card key={g} title={g}>
-            <div className="flex flex-col gap-5">
-              {COPY_FIELDS.filter((f) => f.group === g).map((f) => (
-                <div key={f.key}>
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className={labelCls}>{f.label}</span>
-                    {custom(f.key) ? (
-                      <button type="button" onClick={() => reset(f.key)} className="ml-auto text-[12px] font-semibold text-faint hover:text-rose-400">
-                        Balikin ke bawaan
-                      </button>
-                    ) : (
-                      <span className="ml-auto text-[11.5px] text-faint">bawaan</span>
-                    )}
-                  </div>
-                  {f.hint ? <p className="mb-2 text-[12px] text-faint">{f.hint}</p> : null}
-                  {f.kind === 'text' ? (
-                    <textarea className={`${inputCls} min-h-[70px] resize-y`} maxLength={600} value={value<string>(f.key) ?? ''} onChange={(e) => put(f.key, e.target.value)} />
-                  ) : f.kind === 'list' ? (
-                    <ListEditor items={value<string[]>(f.key) ?? []} onChange={(items) => put(f.key, items)} />
-                  ) : (
-                    <StepsEditor steps={value<Step[]>(f.key) ?? []} onChange={(steps) => put(f.key, steps)} />
-                  )}
-                </div>
-              ))}
-            </div>
-          </Card>
-        ))}
+      <div className="flex flex-col gap-3">
+        {COPY_GROUPS.map((g) => {
+          const fields = COPY_FIELDS.filter((f) => groupOf(f.key) === g.prefix && matches(f));
+          if (!fields.length) return null;
+          const changed = changedIn(g.prefix);
+          return (
+            <details key={g.prefix} open={Boolean(q)} className="grimoire group p-0">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4">
+                <span className="font-display text-[21px] font-semibold text-ink">{g.title}</span>
+                {changed ? <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11.5px] font-bold text-accent2">{changed} diubah</span> : null}
+                <span aria-hidden="true" className="ml-auto text-faint transition group-open:rotate-180">▾</span>
+              </summary>
+              <div className="flex flex-col gap-5 border-t border-border px-5 pb-5 pt-4">
+                {g.sub ? <p className="text-[12.5px] text-faint">{g.sub}</p> : null}
+                {fields.map((f) => {
+                  const v = value<unknown>(f.key);
+                  const tokens = tokensIn(dictDefault(lang, f.key));
+                  return (
+                    <div key={f.key}>
+                      <div className="mb-1 flex flex-wrap items-center gap-2">
+                        <span className={labelCls}>{copyLabel(f.key)}</span>
+                        {custom(f.key) ? (
+                          <button type="button" onClick={() => reset(f.key)} className="ml-auto text-[12px] font-semibold text-faint hover:text-rose-400">
+                            Balikin ke bawaan
+                          </button>
+                        ) : (
+                          <span className="ml-auto text-[11.5px] text-faint">bawaan</span>
+                        )}
+                      </div>
+                      {tokens.length ? <p className="mb-2 text-[12px] text-faint">{tokens.map((k) => TOKEN_HINT[k]).join(' · ')}. Biarkan tulisan dalam kurung kurawal apa adanya.</p> : null}
+                      {f.kind === 'text' ? (
+                        (v as string)?.length > 70 ? (
+                          <textarea className={`${inputCls} min-h-[70px] resize-y`} maxLength={1500} value={(v as string) ?? ''} onChange={(e) => put(f.key, e.target.value)} />
+                        ) : (
+                          <input className={inputCls} maxLength={1500} value={(v as string) ?? ''} onChange={(e) => put(f.key, e.target.value)} />
+                        )
+                      ) : f.kind === 'list' ? (
+                        <ListEditor items={(v as string[]) ?? []} onChange={(items) => put(f.key, items)} />
+                      ) : (
+                        <ItemsEditor fields={f.fields} items={(v as Item[]) ?? []} onChange={(items) => put(f.key, items)} />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </details>
+          );
+        })}
       </div>
     </div>
   );
@@ -771,39 +900,47 @@ function ListEditor({ items, onChange }: { items: string[]; onChange: (items: st
     <div className="flex flex-col gap-2">
       {items.map((item, i) => (
         <div key={i} className="flex items-start gap-1.5">
-          <textarea className={`${inputCls} min-h-[44px] flex-1 resize-y`} maxLength={400} rows={1} value={item} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} />
+          <textarea className={`${inputCls} min-h-[44px] flex-1 resize-y`} maxLength={600} rows={1} value={item} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} />
           <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => onChange(move(items, i, i - 1))}>↑</button>
           <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, i + 1))}>↓</button>
           <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => onChange(items.filter((_, j) => j !== i))}>✕</button>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...items, ''])} disabled={items.length >= 10} className="self-start text-[13px] font-semibold text-accent2 hover:text-ink">
+      <button type="button" onClick={() => onChange([...items, ''])} disabled={items.length >= 30} className="self-start text-[13px] font-semibold text-accent2 hover:text-ink">
         + Tambah baris
       </button>
     </div>
   );
 }
 
-function StepsEditor({ steps, onChange }: { steps: Step[]; onChange: (steps: Step[]) => void }) {
-  const edit = (i: number, patch: Partial<Step>) => onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+function ItemsEditor({ fields, items, onChange }: { fields: string[]; items: Item[]; onChange: (items: Item[]) => void }) {
+  const edit = (i: number, k: string, v: string) => onChange(items.map((s, j) => (j === i ? { ...s, [k]: v } : s)));
+  const blank = () => Object.fromEntries(fields.map((k) => [k, ''])) as Item;
   return (
     <div className="flex flex-col gap-3">
-      {steps.map((step, i) => (
+      {items.map((item, i) => (
         <div key={i} className="rounded-[12px] border border-border p-3">
           <div className="mb-2 flex items-center gap-1.5">
-            <span className="text-[12px] font-bold text-accent">Langkah {i + 1}</span>
+            <span className="text-[12px] font-bold text-accent">#{i + 1}</span>
             <span className="ml-auto flex gap-1.5">
-              <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => onChange(move(steps, i, i - 1))}>↑</button>
-              <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === steps.length - 1} onClick={() => onChange(move(steps, i, i + 1))}>↓</button>
-              <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => onChange(steps.filter((_, j) => j !== i))}>✕</button>
+              <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => onChange(move(items, i, i - 1))}>↑</button>
+              <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, i + 1))}>↓</button>
+              <button type="button" className={`${iconBtn} hover:!border-rose-400 hover:!text-rose-400`} aria-label="Hapus" onClick={() => onChange(items.filter((_, j) => j !== i))}>✕</button>
             </span>
           </div>
-          <input className={`${inputCls} mb-2`} maxLength={60} placeholder="Judul" value={step.title} onChange={(e) => edit(i, { title: e.target.value })} />
-          <textarea className={`${inputCls} min-h-[60px] resize-y`} maxLength={300} placeholder="Isi" value={step.body} onChange={(e) => edit(i, { body: e.target.value })} />
+          <div className="flex flex-col gap-2">
+            {fields.map((k, fi) =>
+              fi === 0 ? (
+                <input key={k} className={inputCls} maxLength={1500} placeholder={ITEM_LABEL[k] ?? k} aria-label={ITEM_LABEL[k] ?? k} value={item[k] ?? ''} onChange={(e) => edit(i, k, e.target.value)} />
+              ) : (
+                <textarea key={k} className={`${inputCls} min-h-[60px] resize-y`} maxLength={1500} placeholder={ITEM_LABEL[k] ?? k} aria-label={ITEM_LABEL[k] ?? k} value={item[k] ?? ''} onChange={(e) => edit(i, k, e.target.value)} />
+              ),
+            )}
+          </div>
         </div>
       ))}
-      <button type="button" onClick={() => onChange([...steps, { title: '', body: '' }])} disabled={steps.length >= 10} className="self-start text-[13px] font-semibold text-accent2 hover:text-ink">
-        + Tambah langkah
+      <button type="button" onClick={() => onChange([...items, blank()])} disabled={items.length >= 30} className="self-start text-[13px] font-semibold text-accent2 hover:text-ink">
+        + Tambah
       </button>
     </div>
   );
@@ -973,7 +1110,7 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
         <p className="basis-full text-[13px] text-faint">Kotak di antara bagian situs. Section teks/gambar cepat diisi; kanvas bebas bisa disusun layer per layer (teks, gambar, GIF, bentuk). Semua bisa disembunyikan tanpa dihapus. Jangan lupa klik Simpan biar muncul di situs.</p>
       </div>
       <div className="mb-6">
-        <PageMap blocks={blocks} onAdd={(p) => add(true, p)} onPick={pick} />
+        <PageMap blocks={blocks} order={draft.layout.order} onAdd={(p) => add(true, p)} onPick={pick} />
       </div>
       {editingBlock?.canvas ? (
         <CanvasEditor
