@@ -1,5 +1,5 @@
 import 'server-only';
-import postgres from 'postgres';
+import { dbConfigured, ensureSchema as ensureTable, sql } from '../db';
 import { contentSchema, defaultContent, type ContentSection, type SiteContent } from './types';
 
 /**
@@ -13,43 +13,8 @@ import { contentSchema, defaultContent, type ContentSection, type SiteContent } 
  * the admin sees the error.
  */
 
-type Sql = ReturnType<typeof postgres>;
-let client: Sql | null = null;
-let ready: Promise<void> | null = null;
-
 export function cmsConfigured() {
-  return Boolean(process.env.DATABASE_URL?.trim());
-}
-
-function sql(): Sql {
-  if (client) return client;
-  const url = process.env.DATABASE_URL!.trim();
-  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
-  client = postgres(url, {
-    ssl: local ? false : 'require',
-    // Serverless: one short-lived connection per instance is plenty.
-    max: 1,
-    idle_timeout: 20,
-    connect_timeout: 8,
-    prepare: false,
-    onnotice: () => {},
-  });
-  return client;
-}
-
-async function ensureTable() {
-  if (!ready) {
-    ready = sql()`
-      create table if not exists cms_content (
-        key text primary key,
-        data jsonb not null,
-        updated_at timestamptz not null default now()
-      )`.then(() => undefined);
-    ready.catch(() => {
-      ready = null;
-    });
-  }
-  return ready;
+  return dbConfigured();
 }
 
 /** Merge stored sections over the defaults, dropping any section that no longer validates. */

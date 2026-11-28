@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import { STYLE_KEYS, type StyleKey } from '@/content/pricing';
 import {
@@ -8,6 +8,7 @@ import {
   idrLabel,
   usdLabel,
   type BlockPlacement,
+  type CmsAnnouncement,
   type CmsBlock,
   type CmsImage,
   type ContentSection,
@@ -33,17 +34,73 @@ const TABS = [
   { id: 'galeri', label: 'Galeri', sections: ['gallery'] },
   { id: 'hero', label: 'Hero & profil', sections: ['hero', 'profile'] },
   { id: 'section', label: 'Section custom', sections: ['blocks'] },
+  { id: 'umum', label: 'Pengumuman', sections: ['announcement'] },
   { id: 'order', label: 'Order', sections: [] },
 ] as const satisfies readonly { id: string; label: string; sections: readonly ContentSection[] }[];
 type TabId = (typeof TABS)[number]['id'];
 
 const PLACEMENT_LABEL: Record<BlockPlacement, string> = {
-  afterHero: 'Setelah hero (paling atas)',
+  top: 'Paling atas (sebelum hero)',
+  afterHero: 'Setelah hero',
   afterGallery: 'Setelah galeri',
   afterPricing: 'Setelah price list',
   afterProcess: 'Setelah alur kerja',
-  beforeSocials: 'Sebelum kontak',
+  afterFaq: 'Setelah FAQ',
+  afterOrder: 'Setelah form order',
+  beforeSocials: 'Setelah ketentuan',
+  bottom: 'Paling bawah (setelah kontak)',
 };
+/** The fixed sections, each followed by the slot that comes after it. */
+const PAGE_MAP: { section: string; after: BlockPlacement }[] = [
+  { section: 'Hero', after: 'afterHero' },
+  { section: 'Galeri', after: 'afterGallery' },
+  { section: 'Price list', after: 'afterPricing' },
+  { section: 'Alur kerja', after: 'afterProcess' },
+  { section: 'FAQ', after: 'afterFaq' },
+  { section: 'Form order', after: 'afterOrder' },
+  { section: 'Ketentuan', after: 'beforeSocials' },
+  { section: 'Kontak', after: 'bottom' },
+];
+
+/**
+ * The page as a list: fixed sections are greyed out, the slots between them
+ * show the custom sections placed there and can take a new one.
+ */
+function PageMap({ blocks, onAdd, onPick }: { blocks: CmsBlock[]; onAdd: (p: BlockPlacement) => void; onPick: (id: string) => void }) {
+  const slot = (placement: BlockPlacement) => {
+    const here = blocks.filter((b) => b.placement === placement);
+    return (
+      <li key={placement} className="flex flex-wrap items-center gap-1.5 rounded-[10px] border border-dashed border-border px-3 py-2">
+        {here.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            onClick={() => onPick(b.id)}
+            className={`rounded-full px-3 py-1 text-[12.5px] font-semibold ${b.visible ? 'bg-soft text-accent2' : 'bg-chipbg text-faint line-through'}`}
+          >
+            {b.title?.trim() || 'Tanpa judul'}
+          </button>
+        ))}
+        <button type="button" onClick={() => onAdd(placement)} className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-faint hover:text-ink" aria-label={`Tambah kanvas: ${PLACEMENT_LABEL[placement]}`}>
+          + taruh di sini
+        </button>
+      </li>
+    );
+  };
+  return (
+    <Card title="Peta halaman" sub="Urutan situs dari atas ke bawah. Bagian abu-abu itu bagian tetap; kotak putus-putus itu tempat section custom bisa ditaruh.">
+      <ol className="flex list-none flex-col gap-1.5 p-0">
+        {slot('top')}
+        {PAGE_MAP.map(({ section, after }) => (
+          <Fragment key={section}>
+            <li className="rounded-[10px] bg-chipbg px-3 py-2 text-[13px] font-semibold text-muted">{section}</li>
+            {slot(after)}
+          </Fragment>
+        ))}
+      </ol>
+    </Card>
+  );
+}
 const LAYOUTS: { value: CmsBlock['layout']; label: string; aspect: AspectOption }[] = [
   { value: 'image-left', label: 'Gambar kiri, teks kanan', aspect: ASPECTS.landscape },
   { value: 'image-right', label: 'Teks kiri, gambar kanan', aspect: ASPECTS.landscape },
@@ -259,6 +316,7 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
             {tab === 'galeri' ? <GalleryTab draft={draft} set={set} /> : null}
             {tab === 'hero' ? <HeroTab draft={draft} set={set} /> : null}
             {tab === 'section' ? <BlocksTab draft={draft} set={set} /> : null}
+            {tab === 'umum' ? <AnnouncementTab draft={draft} set={set} /> : null}
           </>
         )}
         {tab === 'order' ? <OrdersTab orders={orders} error={ordersError} health={health} /> : null}
@@ -615,6 +673,70 @@ function HeroTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
 }
 
 /* ------------------------------------------------------------------------ */
+/*  Announcement                                                             */
+/* ------------------------------------------------------------------------ */
+
+function AnnouncementTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
+  const a = draft.announcement;
+  const patch = (p: Partial<CmsAnnouncement>) => set('announcement', (prev) => ({ ...prev, ...p }));
+  const empty = !a.title?.trim() && !a.body?.trim() && !a.image;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <Card title="Pengumuman" sub="Pop-up yang muncul waktu orang buka situs. Nyalakan, tulis isinya, lalu Simpan.">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-ink sm:col-span-2">
+            <input type="checkbox" checked={a.enabled} onChange={(e) => patch({ enabled: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+            Pengumuman aktif
+          </label>
+          {a.enabled && empty ? <p className="text-[12.5px] font-semibold text-amber-400 sm:col-span-2">Isi judul, teks atau gambar dulu, pengumuman kosong tidak ditampilkan.</p> : null}
+          <label className={`${labelCls} sm:col-span-2`}>
+            Judul
+            <input className={`${inputCls} mt-1`} maxLength={120} value={a.title ?? ''} onChange={(e) => patch({ title: e.target.value })} />
+          </label>
+          <label className={`${labelCls} sm:col-span-2`}>
+            Isi <span className="font-normal text-faint">(baris kosong = paragraf baru)</span>
+            <textarea className={`${inputCls} mt-1 min-h-[120px] resize-y`} maxLength={1500} value={a.body ?? ''} onChange={(e) => patch({ body: e.target.value })} />
+          </label>
+          <label className={labelCls}>
+            Tulisan tombol <span className="font-normal text-faint">(opsional)</span>
+            <input className={`${inputCls} mt-1`} maxLength={40} value={a.buttonLabel ?? ''} onChange={(e) => patch({ buttonLabel: e.target.value || undefined })} />
+          </label>
+          <label className={labelCls}>
+            Link tombol
+            <input className={`${inputCls} mt-1`} maxLength={300} placeholder="https://… atau #order" value={a.buttonHref ?? ''} onChange={(e) => patch({ buttonHref: e.target.value || undefined })} />
+          </label>
+          <label className={`${labelCls} sm:col-span-2`}>
+            Muncul
+            <select className={`${inputCls} mt-1`} value={a.frequency} onChange={(e) => patch({ frequency: e.target.value as CmsAnnouncement['frequency'] })}>
+              <option value="always">Setiap kali situs dibuka</option>
+              <option value="once">Sekali per pengunjung (muncul lagi kalau isinya diganti)</option>
+            </select>
+          </label>
+          <div className="sm:col-span-2">
+            <p className={`${labelCls} mb-2`}>Gambar atau GIF <span className="font-normal text-faint">(opsional)</span></p>
+            <ImageField image={a.image} aspects={[ASPECTS.landscape, ASPECTS.square, ASPECTS.original]} thumbClass="h-32 w-44" onChange={(image) => patch({ image })} />
+            {a.image ? (
+              <button type="button" onClick={() => patch({ image: undefined })} className="mt-2 text-[12.5px] font-semibold text-faint hover:text-rose-400">
+                Hapus gambar
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </Card>
+      <Card title="Pratinjau" sub={a.enabled ? 'Begini kira-kira tampilannya.' : 'Lagi mati, tidak muncul di situs.'}>
+        <div className={`grimoire p-5 ${a.enabled ? '' : 'opacity-60'}`}>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">✦ Pengumuman</p>
+          {a.image ? <Thumb image={a.image} className="mt-3 h-32 w-full" /> : null}
+          {a.title?.trim() ? <p className="mt-2 font-display text-[22px] font-semibold leading-tight text-ink">{a.title}</p> : null}
+          {a.body?.trim() ? <p className="mt-2 whitespace-pre-line text-[13.5px] text-muted">{a.body}</p> : null}
+          {a.buttonLabel?.trim() ? <span className="btn-spell mt-4 inline-flex text-[13px]">{a.buttonLabel}</span> : null}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
 /*  Custom sections                                                          */
 /* ------------------------------------------------------------------------ */
 
@@ -622,15 +744,18 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
   const blocks = draft.blocks;
   const update = (i: number, patch: Partial<CmsBlock>) => set('blocks', (prev) => prev.map((b, j) => (j === i ? { ...b, ...patch } : b)));
   const [editing, setEditing] = useState<string | null>(null);
-  const add = (canvas: boolean) => {
+  const add = (canvas: boolean, placement: BlockPlacement = 'afterGallery') => {
     const id = newId('box');
     set('blocks', (prev) => [
       ...prev,
       canvas
-        ? { id, visible: true, placement: 'afterGallery', layout: 'canvas', title: 'Kanvas baru', canvas: defaultCanvas() }
-        : { id, visible: true, placement: 'afterGallery', layout: 'image-left', title: 'Judul baru', body: '' },
+        ? { id, visible: true, placement, layout: 'canvas', title: 'Kanvas baru', canvas: defaultCanvas() }
+        : { id, visible: true, placement, layout: 'image-left', title: 'Judul baru', body: '' },
     ]);
     if (canvas) setEditing(id);
+  };
+  const pick = (id: string) => {
+    document.getElementById(`block-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const editingIndex = blocks.findIndex((b) => b.id === editing);
   const editingBlock = editingIndex >= 0 ? blocks[editingIndex] : null;
@@ -644,7 +769,10 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
         <button type="button" onClick={() => add(true)} className="btn-quiet text-[14px]" disabled={blocks.length >= 30}>
           + Kanvas bebas
         </button>
-        <p className="basis-full text-[13px] text-faint">Kotak di antara bagian situs. Section teks/gambar cepat diisi; kanvas bebas bisa disusun layer per layer (teks, gambar, GIF, bentuk). Semua bisa disembunyikan tanpa dihapus.</p>
+        <p className="basis-full text-[13px] text-faint">Kotak di antara bagian situs. Section teks/gambar cepat diisi; kanvas bebas bisa disusun layer per layer (teks, gambar, GIF, bentuk). Semua bisa disembunyikan tanpa dihapus. Jangan lupa klik Simpan biar muncul di situs.</p>
+      </div>
+      <div className="mb-6">
+        <PageMap blocks={blocks} onAdd={(p) => add(true, p)} onPick={pick} />
       </div>
       {editingBlock?.canvas ? (
         <CanvasEditor
@@ -659,7 +787,7 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
         {blocks.map((block, i) => {
           const layout = LAYOUTS.find((l) => l.value === block.layout) ?? LAYOUTS[0];
           return (
-            <li key={block.id} className={`grimoire p-5 ${block.visible ? '' : 'opacity-70'}`}>
+            <li key={block.id} id={`block-${block.id}`} className={`grimoire scroll-mt-48 p-5 ${block.visible ? '' : 'opacity-70'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-[20px] font-semibold text-ink">{block.title?.trim() || 'Tanpa judul'}</span>
                 {!block.visible ? <span className="rounded-full bg-chipbg px-2 py-0.5 text-[11px] font-bold text-muted">Disembunyikan</span> : null}
@@ -788,9 +916,7 @@ function OrdersTab({ orders, error, health }: { orders: OrderRow[]; error?: stri
     setTest(res?.ok ? 'Email tes terkirim ke alamat admin.' : 'Email tes gagal. Cek pengaturan SMTP.');
   };
   const labels: Record<string, string> = {
-    supabaseUrl: 'Supabase URL',
-    supabaseAnon: 'Supabase anon key',
-    supabaseSecret: 'Supabase service key',
+    database: 'Database order (Neon)',
     smtp: 'SMTP',
     resend: 'Resend',
     adminEmail: 'Email admin',

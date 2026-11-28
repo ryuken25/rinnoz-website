@@ -72,13 +72,8 @@ export function orderEmailFrom() {
 }
 
 export function envPresence() {
-  const supabaseUrl = Boolean(process.env.SUPABASE_URL);
-  const supabaseAnon = Boolean(process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY);
-  const supabaseSecret = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
   return {
-    supabaseUrl,
-    supabaseAnon,
-    supabaseSecret,
+    database: Boolean(process.env.DATABASE_URL?.trim()),
     smtp: smtpConfigured(),
     resend: Boolean(env('RESEND_API_KEY')),
     adminEmail: Boolean(ADMIN_EMAIL),

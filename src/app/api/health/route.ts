@@ -10,7 +10,7 @@ export async function GET() {
     app: SITE_KEY,
     version: 'cms-v1',
     gitSha: process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA || 'local',
-    supabaseConfigured: env.supabaseUrl && env.supabaseAnon && env.supabaseSecret,
+    databaseConfigured: env.database,
     smtpConfigured: env.smtp,
     adminEmailConfigured: env.adminEmail,
     timestamp: new Date().toISOString(),

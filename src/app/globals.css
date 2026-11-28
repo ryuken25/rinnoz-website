@@ -270,3 +270,10 @@ label{display:block;font-weight:600;color:var(--muted);font-size:.92rem}
 @keyframes rz-cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
 @media (max-width:640px){.hero-frame{border-radius:160px 160px 18px 18px}.hero-frame>.hero-frame-inner{border-radius:152px 152px 12px 12px}}
 }
+
+/* Announcement pop-up (cms/AnnouncementPopup.tsx) */
+@keyframes rz-announce-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes rz-fade-in{from{opacity:0}to{opacity:1}}
+.rz-announce-panel{animation:rz-announce-in .45s cubic-bezier(.2,.8,.2,1) both}
+.rz-announce-backdrop{animation:rz-fade-in .3s ease both}
+@media (prefers-reduced-motion: reduce){.rz-announce-panel,.rz-announce-backdrop{animation:none}}

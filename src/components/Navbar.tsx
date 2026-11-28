@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ScrollBroom } from './ScrollBroom';
 import { useI18n } from '@/i18n/useI18n';
 import { LOCALES, LOCALE_LABELS } from '@/i18n/config';
 import { scrollToSection } from '@/lib/scrollToSection';
@@ -81,6 +82,7 @@ export function Navbar() {
       className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${scrolled || open ? 'border-border bg-navbg backdrop-blur-lg' : 'border-transparent bg-transparent'}`}
     >
       <AdminBar />
+      <ScrollBroom />
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
         <a
           href="#top"

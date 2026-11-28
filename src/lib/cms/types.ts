@@ -62,7 +62,18 @@ export const pricingSchema = z.object({
 });
 export type CmsPricing = z.infer<typeof pricingSchema>;
 
-export const BLOCK_PLACEMENTS = ['afterHero', 'afterGallery', 'afterPricing', 'afterProcess', 'beforeSocials'] as const;
+/** Slots between the fixed sections, in page order (see `src/app/page.tsx`). */
+export const BLOCK_PLACEMENTS = [
+  'top',
+  'afterHero',
+  'afterGallery',
+  'afterPricing',
+  'afterProcess',
+  'afterFaq',
+  'afterOrder',
+  'beforeSocials',
+  'bottom',
+] as const;
 export type BlockPlacement = (typeof BLOCK_PLACEMENTS)[number];
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Warna harus format #rrggbb');
@@ -136,12 +147,26 @@ export const blockSchema = z.object({
 });
 export type CmsBlock = z.infer<typeof blockSchema>;
 
+/** Pop-up shown when the site opens, switched on and written from /admin. */
+export const announcementSchema = z.object({
+  enabled: z.boolean(),
+  title: text(120).optional(),
+  body: text(1500).optional(),
+  image: imageSchema.optional(),
+  buttonLabel: text(40).optional(),
+  buttonHref: blockSchema.shape.buttonHref,
+  /** `always`: every visit. `once`: until the visitor closes it (shown again when the text changes). */
+  frequency: z.enum(['always', 'once']),
+});
+export type CmsAnnouncement = z.infer<typeof announcementSchema>;
+
 export const contentSchema = z.object({
   hero: z.object({ image: imageSchema }),
   profile: z.object({ image: imageSchema }),
   gallery: z.array(galleryItemSchema).max(60),
   pricing: pricingSchema,
   blocks: z.array(blockSchema).max(30),
+  announcement: announcementSchema,
 });
 export type SiteContent = z.infer<typeof contentSchema>;
 export type ContentSection = keyof SiteContent;
@@ -171,6 +196,7 @@ export function defaultContent(): SiteContent {
       complexBackground: { ...COMPLEX_BACKGROUND },
     },
     blocks: [],
+    announcement: { enabled: false, title: '', body: '', frequency: 'always' },
   };
 }
 

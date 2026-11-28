@@ -11,6 +11,7 @@ import { SiteShell } from '@/components/SiteShell';
 import { SocialCards } from '@/components/SocialCards';
 import { TermsSection } from '@/components/TermsSection';
 import { ContentProvider } from '@/components/cms/ContentProvider';
+import { AnnouncementPopup } from '@/components/cms/AnnouncementPopup';
 import { CustomBlocks } from '@/components/cms/CustomBlocks';
 import { getContent } from '@/lib/cms/store';
 
@@ -39,6 +40,7 @@ export default async function Page() {
       <SiteShell>
         <Navbar />
         <main>
+          <CustomBlocks placement="top" />
           <Hero />
           <CustomBlocks placement="afterHero" />
           <GalleryPricing betweenSlot={<CustomBlocks placement="afterGallery" />} />
@@ -46,14 +48,18 @@ export default async function Page() {
           <ProcessTimeline />
           <CustomBlocks placement="afterProcess" />
           <FaqSection />
+          <CustomBlocks placement="afterFaq" />
           <OrderSection />
+          <CustomBlocks placement="afterOrder" />
           <TermsSection />
           <CustomBlocks placement="beforeSocials" />
           <SocialCards />
+          <CustomBlocks placement="bottom" />
         </main>
         <Footer />
         <FloatingCta />
         <OrderModal />
+        <AnnouncementPopup />
       </SiteShell>
     </ContentProvider>
   );
