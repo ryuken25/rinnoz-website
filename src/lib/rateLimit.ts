@@ -18,10 +18,8 @@ import 'server-only';
  * Making this real means a shared store. The signature is deliberately narrow
  * (`key` in, decision out) so swapping the body for Redis/Postgres — or making
  * it async — touches only this file and the two `await`-free call sites. A
- * shared counter was left out on purpose: the Supabase client here is a
- * PostgREST wrapper that is due to be replaced by Neon, and a per-request write
- * to it would add a network round trip to the hot path plus a coupling that has
- * to be unwound during that migration.
+ * shared counter in Neon was left out on purpose: a per-request write would
+ * add a database round trip to the hot path of every order and login.
  */
 
 export type RateLimitOptions = {

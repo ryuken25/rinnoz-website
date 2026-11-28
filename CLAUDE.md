@@ -128,7 +128,7 @@ Opening it goes through `src/lib/orderBus.ts`, a module-level `CustomEvent`. Tha
 | 503 | `no_email_provider` | no provider configured and nothing was stored |
 | 500 | `error` | unexpected; details are logged, not returned |
 
-`OrderResultMeta` also carries `warnings` — `order_not_persisted` appears when Supabase is unconfigured, which is the honest replacement for the old behaviour where a DB outage lost the order while the user saw success.
+`OrderResultMeta` also carries `warnings` — `order_not_persisted` appears when `DATABASE_URL` is unset or the insert fails, which is the honest replacement for the old behaviour where a DB outage lost the order while the user saw success.
 
 The route builds the subject and body **server-side** from the validated payload. An earlier version accepted `subject`, `body` and `mailtoUrl` overrides from the client, which let anyone dictate arbitrary email content into the owner's inbox. Do not reintroduce that.
 
@@ -142,17 +142,17 @@ Attachments: the server still accepts `multipart/form-data` (5 files, 8 MB each,
 
 Neon Postgres via `postgres` (postgres.js), one client in `src/lib/db.ts` (`sql()`, `dbConfigured()`, `ensureSchema()`). Everything lives there: CMS content (`cms_content`) and orders (`order_requests`, `order_events`, `email_events`, written by `cms-orders.ts` and `mailer.ts`). Tables are created on first use by `ensureSchema()`; the same DDL is in `db/neon/`. No ORM, no migration runner.
 
-Orders moved off Supabase in Nov 2026: the Supabase project behind the Vercel `SUPABASE_*` env no longer answered (admin showed "TypeError: fetch failed"), and orders placed before the move stayed there. The `SUPABASE_*` env vars and `supabase-admin.ts` are now only used by `src/app/api/auth/reset-password/route.ts` (GoTrue, unused by the env-based admin login).
+Orders moved off Supabase in Nov 2026: the Supabase project behind the Vercel `SUPABASE_*` env no longer answered (admin showed "TypeError: fetch failed"), and orders placed before the move stayed there. Supabase is gone from the code entirely (client, `/api/auth/reset-password`, `@supabase/*` packages); its old schema is kept for reference in `db/legacy-supabase-20260710.sql`. The `SUPABASE_*` env vars in Vercel are unused.
 
 The public site reads only `cms_content`. Orders are written, then read back only by `/admin` and `/api/orders`. Every page renders identically with the database down. With `DATABASE_URL` unset, orders are not stored (`order_not_persisted` warning) but the email still goes out. **Local dev runs fine with zero env vars**, which also means misconfiguration looks like success.
 
 ## Environment variables
 
-All server-side except `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`. No Supabase key ever reaches the browser.
+All server-side except `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`.
 
 Admin/CMS: `ADMIN_USERNAME` `ADMIN_PASSWORD_HASH` `ADMIN_SESSION_SECRET` `DATABASE_URL` (Neon) `BLOB_READ_WRITE_TOKEN` (Vercel Blob, preferred) `R2_S3_ENDPOINT` `R2_ACCESS_KEY_ID` `R2_SECRET_ACCESS_KEY` `R2_BUCKET`. See `.env.example`.
 
-`SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_SECURE` `SMTP_FROM` `ORDER_EMAIL_TO` `ORDER_EMAIL_FROM` `RESEND_API_KEY` `ADMIN_EMAIL` `CREATOR_NOTIFICATION_EMAIL` `SUPABASE_URL` `SUPABASE_SERVICE_ROLE_KEY` `SUPABASE_SECRET_KEY` `SUPABASE_ANON_KEY` `SUPABASE_PUBLISHABLE_KEY`
+`SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_SECURE` `SMTP_FROM` `ORDER_EMAIL_TO` `ORDER_EMAIL_FROM` `RESEND_API_KEY` `ADMIN_EMAIL` `CREATOR_NOTIFICATION_EMAIL`
 
 Production values live in Vercel Project Settings → Environment Variables.
 
@@ -174,7 +174,7 @@ vercel deploy --yes --prebuilt --prod
 
 `/admin` (login at `/admin/login`) edits the price list, tier slideshow images, gallery (add/delete/reorder, optional caption, "Unggulan" = 2×2 tile), hero and profile images, and free-form "Section custom" blocks placed between sections. It also lists orders.
 
-- **Auth**: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (scrypt, `scripts/hash-admin-password.mjs`, colon-separated so `.env` expansion does not eat it) and `ADMIN_SESSION_SECRET` (≥32 chars). The session is an HMAC-signed cookie `rz_admin` (`src/lib/adminSession.ts`, WebCrypto so it runs in middleware). `src/middleware.ts` gates `/admin*`, `/api/admin/*`, `GET /api/orders` and `/api/auth/*`; only `/admin/login`, `/api/admin/login` and `/api/admin/session` are open. The password is never in the repo.
+- **Auth**: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (scrypt, `scripts/hash-admin-password.mjs`, colon-separated so `.env` expansion does not eat it) and `ADMIN_SESSION_SECRET` (≥32 chars). The session is an HMAC-signed cookie `rz_admin` (`src/lib/adminSession.ts`, WebCrypto so it runs in middleware). `src/middleware.ts` gates `/admin*`, `/api/admin/*` and `GET /api/orders`; only `/admin/login`, `/api/admin/login` and `/api/admin/session` are open. The password is never in the repo.
 - **Storage**: `src/lib/cms/store.ts` keeps one JSONB row per section in Neon table `cms_content` (auto-created; DDL also in `db/neon/`). Schemas and defaults are in `src/lib/cms/types.ts`; defaults are built from `src/content/*`, so with `DATABASE_URL` unset or Neon down the site renders the bundled content. Reads never throw; writes do. Orders are in the same Neon database (see Database).
 - **Images**: cropped in the browser (`src/components/admin/ImageTools.tsx`) into WebP sm ≤720px / lg ≤1800px (JPEG fallback), uploaded to `/api/admin/upload`, stored under a content hash and served by `/media/[key]` with immutable caching. Backend order in `cms/media.ts`: Vercel Blob (`BLOB_READ_WRITE_TOKEN`, public store `rinnoz-media` connected to project `rinnoz`, objects under `media/`; this is what production uses, free on Hobby), then R2 (`R2_*`, unused: R2 is not enabled on the Cloudflare account), then `.data/media/` in local dev. GIFs skip the cropper and are stored once (≤4 MB, Vercel's body limit is ~4.5 MB).
 - **Public side**: `page.tsx` is async, calls `getContent()`, and passes it through `ContentProvider`; components read it with `useContent()`. `revalidate = 3600`, and every save calls `revalidatePath('/')`, so changes appear on the next load. `AdminBar` sits inside the navbar's `[data-site-navbar]` (so anchor offsets still measure right) and asks `/api/admin/session` after load, which keeps the page static.
@@ -186,8 +186,6 @@ vercel deploy --yes --prebuilt --prod
 
 ## Remaining unauthenticated surfaces
 
-- `POST /api/auth/reset-password` is now behind the admin gate but still has no rate limit of its own.
-
 `GET /api/orders/[publicId]` stays public and restricts its column projection.
 
 Rate limiting on `/api/order` and `/api/admin/login` is per-instance and in-memory; on Vercel each serverless instance keeps its own counter, so it slows a single client rather than enforcing a global limit.
@@ -195,7 +193,7 @@ Rate limiting on `/api/order` and `/api/admin/login` is per-instance and in-memo
 ## Conventions
 
 - Components are client-side by default (`"use client"`); only `page.tsx`, `layout.tsx`, `admin/page.tsx`, `SectionShell.tsx` and the route handlers are server code.
-- Every module under `src/lib/` that touches env, the database or storage imports `server-only` (`server-env.ts`, `supabase-admin.ts`, `cms-orders.ts`, `mailer.ts`, `adminAuth.ts`, `cms/store.ts`, `cms/media.ts`, …), which makes leaking them into a client bundle a build error.
+- Every module under `src/lib/` that touches env, the database or storage imports `server-only` (`server-env.ts`, `db.ts`, `cms-orders.ts`, `mailer.ts`, `adminAuth.ts`, `cms/store.ts`, `cms/media.ts`, …), which makes leaking them into a client bundle a build error.
 - Brand icons are official simple-icons paths, self-hosted under `public/logos/` and inlined in `BrandIcon.tsx` so they inherit `currentColor`. `BrandIcon` returns `null` for brands with no entry (VGen, Carrd, QRIS, DANA, GoPay); callers render a text wordmark. **Do not draw substitutes** — hand-drawn approximations are what this replaced.
 - Interactive elements are real `<button>`s with the matching ARIA (`aria-expanded`/`aria-controls` on the FAQ, `role="tablist"` on the pricing tabs, `role="spinbutton"` on the character stepper). The source design used `<span onClick>` throughout; that was not copied.
 - Both overlays (`Lightbox` z-50, `OrderModal` z-[70]) trap focus, close on Escape, restore focus to their trigger, and **restore the previous `body.overflow`** rather than blanking it — they can be open in sequence.
