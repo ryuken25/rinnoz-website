@@ -102,7 +102,7 @@ Because `useI18n()` throws outside the provider and nearly every component calls
 
 - `src/content/gallery.ts` — 9 artworks, local `/rinnozuki/…` paths. Never point these at the deployed origin.
 - `src/content/pricing.ts` — tiers plus `estimate(style, crop, characters, background)`. That helper is pure and dependency-free **so the order API can re-derive the quote server-side** instead of trusting a number from the browser. Do not build a second rate table. Note the unit: `idrK` is thousands of rupiah (`200` means Rp200,000).
-- `src/content/socials.ts` — six official accounts. `icon` is omitted for brands with no simple-icons entry (VGen, Carrd), which render as text wordmarks. The pre-redesign list carried YouTube/TikTok/Twitch entries pointing at those platforms' own homepages; they were removed rather than fixed.
+- `src/content/socials.ts` — ten official accounts, each with its official logo (`icon`). The pre-redesign list carried YouTube/TikTok/Twitch entries pointing at those platforms' own homepages; they were removed rather than fixed.
 - `src/content/process.ts` — step ordering and numbering only.
 
 ### Images
@@ -194,7 +194,7 @@ Rate limiting on `/api/order` and `/api/admin/login` is per-instance and in-memo
 
 - Components are client-side by default (`"use client"`); only `page.tsx`, `layout.tsx`, `admin/page.tsx`, `SectionShell.tsx` and the route handlers are server code.
 - Every module under `src/lib/` that touches env, the database or storage imports `server-only` (`server-env.ts`, `db.ts`, `cms-orders.ts`, `mailer.ts`, `adminAuth.ts`, `cms/store.ts`, `cms/media.ts`, …), which makes leaking them into a client bundle a build error.
-- Brand icons are official simple-icons paths, self-hosted under `public/logos/` and inlined in `BrandIcon.tsx` so they inherit `currentColor`. `BrandIcon` returns `null` for brands with no entry (VGen, Carrd, QRIS, DANA, GoPay); callers render a text wordmark. **Do not draw substitutes** — hand-drawn approximations are what this replaced.
+- Brand icons are official marks, self-hosted under `public/logos/` and inlined in `BrandIcon.tsx` so they inherit `currentColor` (the contact cards tint them with `text-accent`). Most are simple-icons paths; VGen (SVG glyph) and SociaBuzz (PNG drawn as a CSS mask) come from the brands' own sites, see the header of `BrandIcon.tsx`. `BrandIcon` returns `null` for brands with no official asset (QRIS, DANA, GoPay, Mandiri); callers render a text wordmark. **Do not draw substitutes** — hand-drawn approximations are what this replaced.
 - Interactive elements are real `<button>`s with the matching ARIA (`aria-expanded`/`aria-controls` on the FAQ, `role="tablist"` on the pricing tabs, `role="spinbutton"` on the character stepper). The source design used `<span onClick>` throughout; that was not copied.
 - Both overlays (`Lightbox` z-50, `OrderModal` z-[70]) trap focus, close on Escape, restore focus to their trigger, and **restore the previous `body.overflow`** rather than blanking it — they can be open in sequence.
 - `scripts/*.mjs` scrape X/Twitter into `data/*.json`, but **nothing in `src/` imports those files**; the pre-redesign gallery restated them as a TypeScript literal. After the redesign `src/content/gallery.ts` is a hand-maintained list, so the scrape scripts currently feed nothing.

@@ -69,9 +69,10 @@ export function SocialCards() {
                 rel="noreferrer"
                 className="group flex h-full min-h-[76px] items-center gap-4 rounded-[16px] border border-border bg-card px-4 py-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_14px_30px_rgba(4,2,10,.35)]"
               >
-                <span className="grid h-11 w-11 flex-none place-items-center rounded-full border border-border bg-chipbg text-muted transition-colors duration-300 group-hover:border-accent group-hover:text-accent2">
+                <span className="grid h-11 w-11 flex-none place-items-center rounded-full border border-border bg-chipbg text-accent transition-colors duration-300 group-hover:border-accent group-hover:text-accent2">
                   {social.icon ? (
-                    <BrandIcon name={social.icon} size={18} />
+                    // Fiverr's official mark is a wordmark, so it needs more width to stay readable.
+                    <BrandIcon name={social.icon} size={social.icon === 'fiverr' ? 28 : 20} />
                   ) : (
                     <span aria-hidden="true" className="font-display text-[19px] font-semibold">
                       {social.label.charAt(0)}
