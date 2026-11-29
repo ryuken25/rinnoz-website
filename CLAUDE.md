@@ -80,9 +80,11 @@ Both hooks mount exactly once, in `SiteShell`.
 
 `ScrollBroom.tsx` (inside the navbar, absolutely positioned so the measured nav height does not change) is the reading-progress line: a ScrollTrigger over the whole page scrubs a gold fill, a small broom rides its tip and flies off to the right with sparks at the end of the page, coming back when the visitor scrolls up. Reduced motion keeps the line only.
 
-`WitchScene.tsx` is the hero's Three.js layer (fireflies + spell circle). `three` is dynamically imported after `requestIdleCallback`, skipped for reduced motion / Save-Data / no WebGL, paused when the hero is offscreen or the tab hidden, and disposed on unmount. The CSS starfield in `Decor` is the fallback, so the site looks complete without it.
+`WitchScene.tsx` is the hero's Three.js layer (fireflies + spell circle). `three` is dynamically imported after `requestIdleCallback`, skipped for reduced motion / Save-Data / no WebGL / phones (≤767px, or coarse pointer under 1024px) / weak devices (`deviceMemory` < 4 or ≤ 2 cores), paused when the hero is offscreen or the tab hidden, and disposed on unmount. The CSS starfield in `Decor` is the fallback, so the site looks complete without it.
 
 Decorative layers (`Decor.tsx` + the `.rz-*` classes) are all `pointer-events:none` and `aria-hidden`; light mode dims or disables several of them.
+
+**Never animate `background-position` (or anything else that repaints) on these full-viewport layers.** The starfield drift used to do that on the fixed `.rz-sky` layer and it repainted ~35 gradients every frame: about 3 fps scrolling on a mid-range phone. It now moves the oversized layer with `transform` (the second star tile is exactly half the first, so the loop is seamless), and `.rz-sky2`/`.rz-aura` animate only `opacity` with `will-change`. Measure with CPU throttling before adding any always-running effect.
 
 ### i18n
 

@@ -23,8 +23,15 @@ export function WitchScene({ className = '' }: { className?: string }) {
     if (!canvas) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
     if (reduce || nav.connection?.saveData) return;
+    // Phones and low-end machines keep the CSS starfield only: three.js is a
+    // ~170 KB download plus a WebGL context that competes with scrolling on a
+    // mobile GPU, for an effect that is mostly hidden behind the hero card on
+    // a narrow screen.
+    const phone = window.matchMedia('(max-width: 767px)').matches || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1024);
+    const weak = (nav.deviceMemory !== undefined && nav.deviceMemory < 4) || (navigator.hardwareConcurrency || 8) <= 2;
+    if (phone || weak) return;
 
     let disposed = false;
     let cleanup: (() => void) | undefined;
