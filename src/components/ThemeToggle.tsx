@@ -11,6 +11,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
+      data-theme-toggle
       title="Ganti tema"
       aria-label={`Ganti ke tema ${isLight ? 'Night' : 'Light'}`}
       className="grid h-11 w-11 flex-none place-items-center text-ink transition-colors duration-150 hover:text-accent"

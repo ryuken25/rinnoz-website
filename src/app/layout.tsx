@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Grenze_Gotisch, Schibsted_Grotesk } from 'next/font
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ThemeProvider, THEME_STORAGE_KEY, DEFAULT_THEME } from '@/theme/ThemeProvider';
 import './globals.css';
+import './witch.css';
 
 const sans = Schibsted_Grotesk({
   subsets: ['latin'],

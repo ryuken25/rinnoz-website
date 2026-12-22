@@ -14,6 +14,7 @@ import {
 import { useI18n } from '@/i18n/useI18n';
 import { idrLabel, ratesFrom, usdLabel } from '@/lib/cms/content';
 import { SectionHeading } from './SectionHeading';
+import { Cat, PotionDrips } from './Witchery';
 import { useContent } from './cms/ContentProvider';
 import { Slideshow } from './cms/Slideshow';
 import { usePriceText } from './cms/usePriceText';
@@ -89,7 +90,7 @@ export function PricingSection({ onOrder }: Props) {
   const charsLabel = t('pricing.estimator.chars');
 
   return (
-    <section id="pricing" className="band band-lilac sect">
+    <section id="pricing" className="band band-lilac sect z-[1]">
       <div className="wrap">
         <SectionHeading title={t('pricing.title')} intro={t('pricing.intro')} />
 
@@ -155,83 +156,86 @@ export function PricingSection({ onOrder }: Props) {
             </div>
           </div>
 
-          <div className="paper overflow-hidden rounded-card bg-card lg:col-span-5">
-            {/* keyed so a new tier replays the short fade-in */}
-            <div key={`${style}-${tierIndex}`} className="preview-in">
-              <Slideshow
-                images={tier.images}
-                alt={activeCopy?.name ?? tier.type}
-                sizes="(min-width: 1024px) 480px, 92vw"
-                className="aspect-square w-full"
-                prevLabel={t('common.prev')}
-                nextLabel={t('common.next')}
-              />
-            </div>
-
-            <div className="p-5 sm:p-7">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[1.3rem] font-bold leading-tight text-ink">
-                  {t(`pricing.tabs.${dictKey(style)}`)} {activeCopy?.name ?? tier.type}
-                </span>
-                <span className="flex-none text-[.97rem] text-muted">
-                  {usdLabel(tier.usd)} / {t('pricing.estimator.perChar')}
-                </span>
+          <div className="relative mt-16 sm:mt-10 lg:col-span-5 lg:mt-0">
+            <Cat className="absolute bottom-[calc(100%-44px)] right-6 z-[1] w-[112px] lg:w-[136px]" />
+            <div className="paper overflow-hidden rounded-card bg-card">
+              {/* keyed so a new tier replays the short fade-in */}
+              <div key={`${style}-${tierIndex}`} className="preview-in">
+                <Slideshow
+                  images={tier.images}
+                  alt={activeCopy?.name ?? tier.type}
+                  sizes="(min-width: 1024px) 480px, 92vw"
+                  className="aspect-square w-full"
+                  prevLabel={t('common.prev')}
+                  nextLabel={t('common.next')}
+                />
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border py-3.5">
-                <span id={charsLabelId} className="text-[1rem] text-ink">
-                  {charsLabel}
-                </span>
-                <span role="group" aria-labelledby={charsLabelId} className="inline-flex items-center gap-3">
-                  <button type="button" aria-label={`− ${charsLabel}`} disabled={characters <= MIN_CHARACTERS} onClick={() => clampCharacters(characters - 1)} className="stepper">
-                    <span aria-hidden="true">−</span>
-                  </button>
-                  <span
-                    role="spinbutton"
-                    tabIndex={0}
-                    aria-labelledby={charsLabelId}
-                    aria-valuenow={characters}
-                    aria-valuemin={MIN_CHARACTERS}
-                    aria-valuemax={MAX_CHARACTERS}
-                    onKeyDown={onSpinKeyDown}
-                    className="min-w-[1.4ch] text-center text-[1.2rem] font-bold text-ink"
-                  >
-                    {characters}
+              <div className="p-5 sm:p-7">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[1.3rem] font-bold leading-tight text-ink">
+                    {t(`pricing.tabs.${dictKey(style)}`)} {activeCopy?.name ?? tier.type}
                   </span>
-                  <button type="button" aria-label={`+ ${charsLabel}`} disabled={characters >= MAX_CHARACTERS} onClick={() => clampCharacters(characters + 1)} className="stepper">
-                    <span aria-hidden="true">+</span>
-                  </button>
-                </span>
-              </div>
+                  <span className="flex-none text-[.97rem] text-muted">
+                    {usdLabel(tier.usd)} / {t('pricing.estimator.perChar')}
+                  </span>
+                </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3.5">
-                <span id={bgLabelId} className="text-[1rem] text-ink">
-                  {t('pricing.estimator.background')}
-                </span>
-                <span role="group" aria-labelledby={bgLabelId} className="inline-flex gap-2">
-                  {BACKGROUNDS.map((key) => (
-                    <button key={key} type="button" aria-pressed={background === key} onClick={() => setBackground(key)} className="choice">
-                      {key === 'Simple' ? t('pricing.estimator.simple') : t('pricing.estimator.complex')}
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border py-3.5">
+                  <span id={charsLabelId} className="text-[1rem] text-ink">
+                    {charsLabel}
+                  </span>
+                  <span role="group" aria-labelledby={charsLabelId} className="inline-flex items-center gap-3">
+                    <button type="button" aria-label={`− ${charsLabel}`} disabled={characters <= MIN_CHARACTERS} onClick={() => clampCharacters(characters - 1)} className="stepper">
+                      <span aria-hidden="true">−</span>
                     </button>
-                  ))}
-                </span>
-                <p className="w-full text-[.95rem] leading-snug text-muted">
-                  {background === 'Complex'
-                    ? price(t('pricing.estimator.complexHint'))
-                    : `${t('pricing.estimator.complex')}, ${price(t('pricing.estimator.complexNote'))}`}
-                </p>
-              </div>
+                    <span
+                      role="spinbutton"
+                      tabIndex={0}
+                      aria-labelledby={charsLabelId}
+                      aria-valuenow={characters}
+                      aria-valuemin={MIN_CHARACTERS}
+                      aria-valuemax={MAX_CHARACTERS}
+                      onKeyDown={onSpinKeyDown}
+                      className="min-w-[1.4ch] text-center text-[1.2rem] font-bold text-ink"
+                    >
+                      {characters}
+                    </span>
+                    <button type="button" aria-label={`+ ${charsLabel}`} disabled={characters >= MAX_CHARACTERS} onClick={() => clampCharacters(characters + 1)} className="stepper">
+                      <span aria-hidden="true">+</span>
+                    </button>
+                  </span>
+                </div>
 
-              <div className="border-t-2 border-ink pt-4">
-                <span className="block text-[.97rem] text-muted">{t('pricing.estimator.base')}</span>
-                <span aria-live="polite" className="mt-1 block text-[1.75rem] font-bold leading-tight tracking-[-.01em] text-ink">
-                  {total.label}
-                </span>
-              </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3.5">
+                  <span id={bgLabelId} className="text-[1rem] text-ink">
+                    {t('pricing.estimator.background')}
+                  </span>
+                  <span role="group" aria-labelledby={bgLabelId} className="inline-flex gap-2">
+                    {BACKGROUNDS.map((key) => (
+                      <button key={key} type="button" aria-pressed={background === key} onClick={() => setBackground(key)} className="choice">
+                        {key === 'Simple' ? t('pricing.estimator.simple') : t('pricing.estimator.complex')}
+                      </button>
+                    ))}
+                  </span>
+                  <p className="w-full text-[.95rem] leading-snug text-muted">
+                    {background === 'Complex'
+                      ? price(t('pricing.estimator.complexHint'))
+                      : `${t('pricing.estimator.complex')}, ${price(t('pricing.estimator.complexNote'))}`}
+                  </p>
+                </div>
 
-              <button type="button" onClick={() => onOrder(style, tier.type, characters, background)} className="btn-spell mt-6 w-full text-[1.05rem]">
-                {t('pricing.estimator.orderThis')}
-              </button>
+                <div className="border-t-2 border-ink pt-4">
+                  <span className="block text-[.97rem] text-muted">{t('pricing.estimator.base')}</span>
+                  <span aria-live="polite" className="mt-1 block text-[1.75rem] font-bold leading-tight tracking-[-.01em] text-ink">
+                    {total.label}
+                  </span>
+                </div>
+
+                <button type="button" onClick={() => onOrder(style, tier.type, characters, background)} className="btn-spell mt-6 w-full text-[1.05rem]">
+                  {t('pricing.estimator.orderThis')}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -240,6 +244,7 @@ export function PricingSection({ onOrder }: Props) {
           </div>
         </div>
       </div>
+      <PotionDrips />
     </section>
   );
 }

@@ -74,6 +74,12 @@ The signature is the moon. In the hero, the artwork eclipses a flat disc and lea
 
 The process section draws its steps as moon phases (`.phase`, `--lit`).
 
+The witch props are flat SVGs in `components/Witchery.tsx`, moved by `app/witch.css` and `hooks/useWitchery.ts` (mounted once in `SiteShell`): Rinn on her broom circling the hero moon over a slowly turning spell circle, candles on the terms list, the cat on the price card, lilac drips under the price list, the order cauldron, roses at the avatar, the footer hat, plus star bursts on order and price buttons, star dust behind a mouse in the hero and bats on the theme toggle. They follow the artist's own Carrd (long pale hair, lilac eyes, crescent, pink roses), so keep the witch looking like her. Rules:
+
+- Transform and opacity only. No library: the orbit is two CSS sine sweeps a quarter lap apart, and `w-depth` swaps `z-index` so she passes behind the moon.
+- Every prop needs `data-spell` on an element with a real box (not `display: contents`). `useWitchery` sets `data-spell-off` off screen, which pauses it, and `data-spell-wait` holds the entrance until it scrolls in. Without JS both are absent and the finished prop shows.
+- A new prop must also look right with all animation removed (`prefers-reduced-motion`).
+
 `useReveal()` handles scroll reveals without GSAP: `[data-anim="up"]` blocks still below the screen get `data-anim-state="wait"` and rise once (CSS transition in `globals.css`). Blocks already on screen, visitors without JS and reduced motion never get a hidden state, and a 6-second fail-safe shows everything.
 
 `ScrollBroom.tsx` (inside the navbar, absolutely positioned so the measured nav height does not change) is the reading-progress line with a small broom on its tip. Reduced motion keeps the line only.

@@ -4,6 +4,7 @@ import { heroImage, heroImageSquare } from '@/content/gallery';
 import Image from 'next/image';
 import { useI18n } from '@/i18n/useI18n';
 import { useContent } from './cms/ContentProvider';
+import { BroomOrbit, SpellCircle } from './Witchery';
 import { usePriceText } from './cms/usePriceText';
 import { openOrder } from '@/lib/orderBus';
 import { scrollToSection } from '@/lib/scrollToSection';
@@ -83,6 +84,8 @@ export function Hero() {
 
         <div className="relative order-3 lg:order-none lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:self-center">
           <div className="moon moon-hero mx-auto w-[min(78vw,460px)] lg:mx-0 lg:w-[min(46.5vw,72svh,700px)]">
+            <SpellCircle />
+            <BroomOrbit />
             <div data-moon className="absolute inset-0">
               <div className="moon-disc" />
             </div>

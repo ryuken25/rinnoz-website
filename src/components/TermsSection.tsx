@@ -2,6 +2,7 @@
 
 import { useI18n } from '@/i18n/useI18n';
 import { SectionHeading } from './SectionHeading';
+import { Candles } from './Witchery';
 
 /**
  * Terms of Service, worded after the commission Carrd (rinnoz.carrd.co). Each
@@ -16,7 +17,10 @@ export function TermsSection() {
     <section id="terms" className="band band-flip sect">
       <div className="wrap">
         <SectionHeading title={t('terms.title')} intro={t('terms.intro')} />
-        <ol className="mt-12 list-none gap-x-12 p-0 lg:mt-16 lg:columns-2">
+        <div className="relative mt-20 lg:mt-16">
+          <Candles className="absolute bottom-full right-0 w-[104px] sm:right-6 sm:w-[150px] lg:w-[200px]" />
+        </div>
+        <ol className="list-none gap-x-12 p-0 lg:columns-2">
           {rules.map((rule, i) => (
             <li key={i} className="flex break-inside-avoid gap-5 border-t border-border py-4 sm:gap-7 sm:py-5">
               <span aria-hidden="true" className="w-8 flex-none text-[1.2rem] font-bold leading-[1.4] text-accent">

@@ -4,6 +4,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { orderEmail } from '@/content/socials';
 import { openOrder } from '@/lib/orderBus';
 import { SectionHeading } from './SectionHeading';
+import { Cauldron } from './Witchery';
 
 /**
  * The `#order` anchor target. It does not hold the form, `OrderModal` does,
@@ -22,6 +23,7 @@ export function OrderSection() {
           <button type="button" onClick={() => openOrder()} className="btn-spell mt-9 w-full text-[1.1rem] sm:w-auto sm:px-9 sm:py-5">
             {t('order.openForm')}
           </button>
+          <Cauldron className="mx-auto mt-10 w-[210px] lg:mx-0 lg:ml-[14%] lg:w-[270px]" />
         </div>
 
         <div className="lg:col-span-6 lg:pt-3">

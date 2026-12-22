@@ -6,6 +6,7 @@ import { instagramUrl } from '@/content/socials';
 import { useI18n } from '@/i18n/useI18n';
 import { openOrder } from '@/lib/orderBus';
 import { BrandIcon } from './BrandIcon';
+import { Roses } from './Witchery';
 
 /**
  * "About me (social media included)" from the Carrd: the artist under a small
@@ -25,6 +26,7 @@ export function SocialCards() {
             <div className="moon-art">
               <Image src={profile.image.lg} alt={t('socials.avatarAlt')} width={411} height={411} sizes="250px" />
             </div>
+            <Roses className="absolute -bottom-[7%] left-[70%] w-[64%] max-w-none" />
           </div>
           <h2 className="h-display mt-8 text-[clamp(2.7rem,5vw,4.2rem)] text-ink">{t('socials.title')}</h2>
           <p className="mt-5 max-w-[42ch] text-[1.05rem] leading-[1.62] text-muted">{t('socials.intro')}</p>

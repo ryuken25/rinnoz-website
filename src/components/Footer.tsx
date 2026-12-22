@@ -6,6 +6,7 @@ import { useContent } from './cms/ContentProvider';
 import { openOrder } from '@/lib/orderBus';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { Crescent } from './Crescent';
+import { WitchHat } from './Witchery';
 
 export function Footer() {
   const { t } = useI18n();
@@ -53,7 +54,10 @@ export function Footer() {
         </div>
 
         <p className="mt-16 flex items-center gap-[.12em] font-display text-[clamp(5rem,24.5vw,21.5rem)] font-semibold leading-[.8] tracking-[-.03em] lg:mt-20">
-          <Crescent className="h-[.52em] w-[.52em] flex-none text-moon" />
+          <span className="relative flex-none">
+            <Crescent className="h-[.52em] w-[.52em] text-moon" />
+            <WitchHat className="absolute -left-[.05em] bottom-[66%] w-[.5em] max-w-none" />
+          </span>
           <span>RinnOZ</span>
         </p>
 
