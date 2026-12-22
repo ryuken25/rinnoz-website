@@ -64,7 +64,7 @@ export function Hero() {
             <button
               type="button"
               onClick={() => openOrder()}
-              className="btn-spell flex-1 whitespace-nowrap !px-4 text-[1rem] sm:flex-none sm:!px-7"
+              className="btn-spell flex-1 whitespace-nowrap !px-3 text-[.97rem] sm:text-[1rem] sm:flex-none sm:!px-7"
             >
               {t('hero.btnOrder')}
             </button>
@@ -74,7 +74,7 @@ export function Hero() {
                 e.preventDefault();
                 scrollToSection('pricing', 'smooth');
               }}
-              className="btn-quiet flex-1 whitespace-nowrap !px-4 text-[1rem] sm:flex-none sm:!px-7"
+              className="btn-quiet flex-1 whitespace-nowrap !px-3 text-[.97rem] sm:text-[1rem] sm:flex-none sm:!px-7"
             >
               {t('hero.btnPrice')}
             </a>

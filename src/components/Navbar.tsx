@@ -149,7 +149,7 @@ export function Navbar() {
               setOpen(false);
               openOrder();
             }}
-            className="btn-spell !min-h-[44px] flex-none whitespace-nowrap !px-3 !py-2 text-[.95rem] min-[360px]:!px-4 sm:!px-5"
+            className="nav-cta btn-spell !min-h-[44px] flex-none whitespace-nowrap !px-3 !py-2 text-[.95rem] min-[360px]:!px-4 sm:!px-5"
           >
             <span className="hidden sm:inline">{t('nav.cta')}</span>
             <span className="sm:hidden">{t('nav.ctaShort')}</span>

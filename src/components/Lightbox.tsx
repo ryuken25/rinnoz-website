@@ -116,7 +116,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative my-auto flex w-full max-w-[960px] flex-col items-center gap-3.5 outline-none"
+        className="relative my-auto flex w-full max-w-[960px] flex-col items-center gap-3.5"
         onTouchStart={(event) => {
           touchX.current = event.touches[0]?.clientX ?? null;
         }}

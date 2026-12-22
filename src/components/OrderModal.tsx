@@ -213,7 +213,7 @@ export function OrderModal() {
     if (!form.characterDescription.trim()) {
       errors.characterDescription = t('order.errors.description');
     }
-    if (!form.tos) errors.tos = t('order.errors.generic');
+    if (!form.tos) errors.tos = t('order.errors.tos');
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   }
@@ -549,7 +549,7 @@ export function OrderModal() {
                 checked={form.tos}
                 aria-invalid={fieldErrors.tos ? true : undefined}
                 onChange={(e) => update('tos', e.target.checked)}
-                className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--btn)]"
+                className="check mt-0.5 h-5 w-5 shrink-0"
               />
               <span>
                 {t('order.modal.agreePrefix')}{' '}

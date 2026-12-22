@@ -29,6 +29,11 @@ export function FloatingCta() {
     };
   }, []);
 
+  // The navbar button steps aside on phones while this one is up (.nav-cta in globals.css).
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-floating-cta', show);
+  }, [show]);
+
   return (
     <button
       type="button"
