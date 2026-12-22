@@ -42,11 +42,11 @@ Hash aliases live in **one place**: `HASH_ALIASES` in `src/hooks/useHashScrollOf
 
 Night is the default; light is opt-in. `src/theme/ThemeProvider.tsx` owns the state, persists to `localStorage['rinnoz-theme']`, and writes `data-theme` on `documentElement`. An inline script in `layout.tsx` applies the stored theme **before first paint**; without it, every reload flashes night before switching to light.
 
-The visual theme is "witch's garden at night" (Dec 2026): bottle green against peony pink, with a butter-yellow moon as the small third voice. Light mode is milk green with raspberry. Headings use Grenze Gotisch (`--font-gotisch`, `.h-display`/`font-display`), everything else Schibsted Grotesk; small titles (process steps, estimator, menu) stay sans on purpose because blackletter gets hard to read below ~1.5rem. Cormorant (`--font-serif`) is only loaded for admin canvas layers that use it.
+The visual theme is "violet hour" (Dec 2026), taken from the artist's Carrd (rinnozuki.carrd.co): deep purple, the pale lemon of its moon and buttons, orchid pink accents. Light mode is pale lilac. The owner tried a green palette first and asked for purple, so keep it purple; flat colour only, no purple gradients. Headings use Grenze Gotisch (`--font-gotisch`, `.h-display`/`font-display`), everything else Schibsted Grotesk; small titles (process steps, estimator, menu) stay sans on purpose because blackletter gets hard to read below ~1.5rem. Cormorant (`--font-serif`) is only loaded for admin canvas layers that use it.
 
 Colour tokens live in `globals.css`, hex with the OKLCH source next to each value: `:root` for night, `[data-theme="light"]` for light. `tailwind.config.ts` only aliases them. **Change colours in `globals.css`, not in the Tailwind config.**
 
-Sections are full-width colour bands, not cards. A band restates the whole token set on its element, so children use the same class names everywhere: `.band` (canvas), `.band-raised` (FAQ), `.band-flip` (terms and order, always the opposite theme), `.band-peony` (pricing), `.paper` (the milk card inside peony). Shape rule: full circles for moon things, 6px corners for the rest. No gradients, glows or starfield.
+Sections are full-width colour bands, not cards. A band restates the whole token set on its element, so children use the same class names everywhere: `.band` (canvas), `.band-raised` (FAQ), `.band-flip` (terms and order; lemon paper at night, deep purple by day), `.band-lilac` (pricing), `.paper` (the lemon card inside lilac). Shape rule: full circles for moon things, 6px corners for the rest. No gradients, glows or starfield.
 
 **Tailwind alpha modifiers do not work on these tokens.** `bg-soft/50`, `text-ink/70`, `border-accent/40` fail *silently*: the token value is a bare `var(--soft)` rather than the `<alpha-value>` form, so Tailwind drops the alpha and emits it fully opaque. Use a different token. Alpha over real Tailwind palette colours (`text-white/60`) is fine.
 
@@ -88,7 +88,7 @@ Three locales: `id`, `en`, `jp`. **`jp` deliberately covers only `common`, `nav`
 
 `ta<T>(key)` returns **arrays of objects**, not just strings (`gallery.items`, `faq.items`, `terms.blocks`) — the dictionary is a structured content store, not a flat string table.
 
-Copy is written after the artist's own Carrd pages (rinnozuki.carrd.co / rinnoz.carrd.co): Terms of Service, payment methods (Mandiri, DANA, PayPal), revision and refund rules all come from there. Keep the casual first-person voice; avoid generic marketing phrasing.
+Copy is written after the artist's own Carrd pages (rinnozuki.carrd.co / rinnoz.carrd.co): Terms of Service, payment methods (Mandiri, DANA, PayPal), revision and refund rules all come from there. Keep the casual first-person voice; avoid generic marketing phrasing. Headings have no small label above them, each fact is stated once where possible (terms are the source, FAQ and process only repeat what a client needs at that moment), no em or en dashes, no "X: Y" labels.
 
 Structured, non-translatable data (prices, URLs, image paths) lives in `src/content/*`; **all prose** lives in `dictionaries.ts`. Gallery captions and pricing tiers are still paired with `src/content/*` **by index**; process steps are not (the timeline renders whatever `process.steps` holds and numbers it itself).
 

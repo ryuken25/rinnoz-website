@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#07271D',
+  themeColor: '#260F41',
 };
 
 const FALLBACK_SITE_URL = 'https://rinnoz.vercel.app';

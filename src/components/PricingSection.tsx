@@ -89,9 +89,9 @@ export function PricingSection({ onOrder }: Props) {
   const charsLabel = t('pricing.estimator.chars');
 
   return (
-    <section id="pricing" className="band band-peony sect">
+    <section id="pricing" className="band band-lilac sect">
       <div className="wrap">
-        <SectionHeading eyebrow={t('pricing.eyebrow')} title={t('pricing.title')} intro={t('pricing.intro')} />
+        <SectionHeading title={t('pricing.title')} intro={t('pricing.intro')} />
 
         <div className="mt-10 grid gap-x-12 gap-y-10 lg:mt-14 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-7">

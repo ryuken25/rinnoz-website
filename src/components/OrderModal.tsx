@@ -295,7 +295,7 @@ export function OrderModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[rgba(3,26,18,.86)] px-0 py-0 sm:px-4 sm:py-10"
+      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[rgba(18,6,33,.86)] px-0 py-0 sm:px-4 sm:py-10"
       onClick={close}
     >
       <div

@@ -15,7 +15,7 @@ export function TermsSection() {
   return (
     <section id="terms" className="band band-flip sect">
       <div className="wrap">
-        <SectionHeading eyebrow={t('terms.eyebrow')} title={t('terms.title')} intro={t('terms.intro')} />
+        <SectionHeading title={t('terms.title')} intro={t('terms.intro')} />
         <ol className="mt-12 list-none gap-x-12 p-0 lg:mt-16 lg:columns-2">
           {rules.map((rule, i) => (
             <li key={i} className="flex break-inside-avoid gap-5 border-t border-border py-4 sm:gap-7 sm:py-5">

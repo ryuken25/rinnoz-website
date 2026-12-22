@@ -93,7 +93,7 @@ export function Gallery({ onOpenLightbox }: Props) {
   return (
     <section id="gallery" className="band sect">
       <div className="wrap">
-        <SectionHeading eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} intro={t('gallery.intro')} />
+        <SectionHeading title={t('gallery.title')} intro={t('gallery.intro')} />
 
         <div className="mt-12 flex flex-col gap-y-8 lg:mt-16 lg:gap-y-10">
           {rows.map((row, r) => (

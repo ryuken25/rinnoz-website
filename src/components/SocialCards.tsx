@@ -26,8 +26,7 @@ export function SocialCards() {
               <Image src={profile.image.lg} alt={t('socials.avatarAlt')} width={411} height={411} sizes="250px" />
             </div>
           </div>
-          <p className="eyebrow mt-8">{t('socials.eyebrow')}</p>
-          <h2 className="h-display mt-2 text-[clamp(2.7rem,5vw,4.2rem)] text-ink">{t('socials.title')}</h2>
+          <h2 className="h-display mt-8 text-[clamp(2.7rem,5vw,4.2rem)] text-ink">{t('socials.title')}</h2>
           <p className="mt-5 max-w-[42ch] text-[1.05rem] leading-[1.62] text-muted">{t('socials.intro')}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:whitespace-nowrap">
             <button type="button" onClick={() => openOrder()} className="btn-spell">

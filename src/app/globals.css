@@ -3,41 +3,41 @@
 @tailwind utilities;
 
 /* ────────────────────────────────────────────────────────────────────────────
-   DESIGN TOKENS: "witch's garden at night".
-   Complementary pair: bottle green (hue 168) against peony pink (hue 4), with a
-   butter moon as the small third voice. Picked in OKLCH, shipped as hex so older
+   DESIGN TOKENS: "violet hour", after the artist's own Carrd.
+   Purple (hue 300) against its complement, the pale lemon of the Carrd moon and
+   buttons (hue 106), with orchid pink (hue 322) for links and accents. Picked in OKLCH, shipped as hex so older
    phones get the same colours; the OKLCH source is next to every value.
    Night is the default, light is opt-in via [data-theme]. Tailwind only aliases
    these (see tailwind.config.ts); the palette lives here.
-   Rough split: 60 green canvas, 30 milk and raised green, 10 peony.
+   Rough split: 60 violet and lemon paper, 30 lilac, 10 orchid.
    ──────────────────────────────────────────────────────────────────────────── */
 :root,[data-tone="night"]{
-  --bg-solid:#07271D; /* canvas · oklch(0.245 0.042 168) */
-  --card:#0E3126;     /* surface · oklch(0.285 0.046 168) */
-  --card2:#173C2F;    /* elevated surface · oklch(0.325 0.049 168) */
-  --ink:#EBF4E3;      /* primary text · oklch(0.955 0.024 128) */
-  --muted:#C1D4C1;    /* secondary text · oklch(0.85 0.032 145) */
-  --faint:#9DB7A5;    /* muted text · oklch(0.755 0.038 155) */
-  --border:#345949;   /* border · oklch(0.43 0.05 166) */
-  --divider:#224538;  /* hairline · oklch(0.36 0.047 167) */
-  --line:#6C907C;     /* control outline, 3:1 on canvas · oklch(0.62 0.05 160) */
-  --accent:#FFA1B8;   /* brand / links / selection · oklch(0.81 0.118 4) */
-  --accent2:#FEC1CF;  /* accent, hover and active · oklch(0.87 0.082 4) */
-  --btn:#FFA1B8;      /* primary action · oklch(0.81 0.118 4) */
-  --btn-hover:#EFDF91;/* primary action, hover · oklch(0.9 0.1 98) */
-  --on-btn:#032218;   /* text on primary action · oklch(0.225 0.042 168) */
-  --moon:#F0DF8C;     /* the moon: crescent, phases, focus · oklch(0.9 0.105 98) */
-  --soft:#1E4638;     /* selected fill · oklch(0.36 0.052 168) */
-  --chipbg:#16392D;   /* quiet fill, disabled · oklch(0.315 0.047 168) */
-  --footbg:#031A12;   /* footer · oklch(0.195 0.034 168) */
-  --success:#99E89B;  /* success / open · oklch(0.86 0.13 145) */
-  --warning:#F8CE73;  /* warning · oklch(0.87 0.12 85) */
-  --error:#FFA194;    /* error · oklch(0.8 0.12 28) */
+  --bg-solid:#260F41; /* canvas · oklch(0.235 0.09 300) */
+  --card:#311852;     /* surface · oklch(0.28 0.1 300) */
+  --card2:#3C2161;    /* elevated surface · oklch(0.32 0.11 300) */
+  --ink:#F6F7E6;      /* primary text · oklch(0.97 0.022 108) */
+  --muted:#D8CBE3;    /* secondary text · oklch(0.86 0.035 310) */
+  --faint:#C5B1D9;    /* muted text · oklch(0.79 0.06 308) */
+  --border:#634389;   /* border · oklch(0.45 0.115 303) */
+  --divider:#4B2F6D;  /* hairline · oklch(0.37 0.105 302) */
+  --line:#9D7AC1;     /* control outline, 3:1 on canvas · oklch(0.64 0.11 306) */
+  --accent:#EB94F9;   /* brand / links / selection · oklch(0.79 0.165 322) */
+  --accent2:#F4BFFC;  /* accent, hover and active · oklch(0.87 0.1 322) */
+  --btn:#F8F8BE;      /* primary action · oklch(0.965 0.075 108) */
+  --btn-hover:#D9B0FE;/* primary action, hover · oklch(0.82 0.12 308) */
+  --on-btn:#291345;   /* text on primary action · oklch(0.25 0.09 300) */
+  --moon:#F8F5AE;     /* the moon: crescent, phases, focus · oklch(0.955 0.09 106) */
+  --soft:#542C7F;     /* selected fill · oklch(0.39 0.135 303) */
+  --chipbg:#39215A;   /* quiet fill, disabled · oklch(0.31 0.1 300) */
+  --footbg:#18082C;   /* footer · oklch(0.185 0.07 300) */
+  --success:#93ECA6;  /* success / open · oklch(0.87 0.13 150) */
+  --warning:#FECB74;  /* warning · oklch(0.87 0.12 80) */
+  --error:#FE9B98;    /* error · oklch(0.79 0.13 22) */
 }
 :root{
   /* aliases kept so /admin and older markup resolve to the palette above */
   --faint2:var(--faint);--notebg:var(--chipbg);--inputbg:var(--card);--navbg:var(--bg-solid);
-  --shad:0 18px 40px rgba(2,16,11,.42);--shad-sm:0 2px 8px rgba(2,16,11,.3);
+  --shad:0 18px 40px rgba(12,5,26,.42);--shad-sm:0 2px 8px rgba(12,5,26,.3);
 
   /* shape: full circles (the moon) against nearly square paper, nothing between */
   --r-card:6px;--r-input:6px;--r-pill:6px;
@@ -54,29 +54,29 @@
 }
 
 [data-theme="light"]{
-  --bg-solid:#E9F4E3; /* canvas · oklch(0.955 0.026 135) */
-  --card:#F7FCF3;     /* surface · oklch(0.985 0.012 130) */
-  --card2:#F0F8EA;    /* elevated surface · oklch(0.97 0.02 132) */
-  --ink:#072A1F;      /* primary text · oklch(0.255 0.045 168) */
-  --muted:#2F5042;    /* secondary text · oklch(0.4 0.045 166) */
-  --faint:#446455;    /* muted text · oklch(0.475 0.045 164) */
-  --border:#ACC6AC;   /* border · oklch(0.8 0.045 145) */
-  --divider:#C8DAC4;  /* hairline · oklch(0.87 0.036 140) */
-  --line:#608470;     /* control outline, 3:1 on canvas · oklch(0.58 0.05 160) */
-  --accent:#B02B57;   /* brand / links / selection · oklch(0.51 0.17 6) */
-  --accent2:#962048;  /* accent, hover and active · oklch(0.45 0.155 6) */
-  --btn:#B02B57;      /* primary action · oklch(0.51 0.17 6) */
-  --btn-hover:#072A1F;/* primary action, hover · oklch(0.255 0.045 168) */
-  --on-btn:#F7FCF3;   /* text on primary action · oklch(0.985 0.012 130) */
-  --moon:#FE9CB5;     /* the moon: crescent, phases, focus · oklch(0.8 0.13 4) */
-  --soft:#FEDAE1;     /* selected fill · oklch(0.92 0.045 5) */
-  --chipbg:#DCECD7;   /* quiet fill, disabled · oklch(0.925 0.032 138) */
-  --footbg:#D5E8D1;   /* footer · oklch(0.91 0.036 140) */
-  --success:#1D6835;  /* success / open · oklch(0.46 0.11 150) */
-  --warning:#845A0F;  /* warning · oklch(0.5 0.1 75) */
-  --error:#AF2B25;    /* error · oklch(0.5 0.17 28) */
+  --bg-solid:#F3E9FE; /* canvas · oklch(0.948 0.03 308) */
+  --card:#FBF9FE;     /* surface · oklch(0.985 0.01 308) */
+  --card2:#F8F1FE;    /* elevated surface · oklch(0.968 0.02 308) */
+  --ink:#291345;      /* primary text · oklch(0.25 0.09 300) */
+  --muted:#4D336D;    /* secondary text · oklch(0.38 0.1 303) */
+  --faint:#5E437F;    /* muted text · oklch(0.44 0.1 303) */
+  --border:#C6AFDE;   /* border · oklch(0.79 0.07 307) */
+  --divider:#DAC9EB;  /* hairline · oklch(0.86 0.05 308) */
+  --line:#8C6DAC;     /* control outline, 3:1 on canvas · oklch(0.59 0.1 306) */
+  --accent:#7C22A6;   /* brand / links / selection · oklch(0.46 0.2 312) */
+  --accent2:#651D93;  /* accent, hover and active · oklch(0.41 0.18 308) */
+  --btn:#612997;      /* primary action · oklch(0.42 0.17 303) */
+  --btn-hover:#291345;/* primary action, hover · oklch(0.25 0.09 300) */
+  --on-btn:#FBFAE3;   /* text on primary action · oklch(0.98 0.03 106) */
+  --moon:#BA7EF0;     /* the moon: crescent, phases, focus · oklch(0.7 0.17 307) */
+  --soft:#E2C8FB;     /* selected fill · oklch(0.87 0.075 308) */
+  --chipbg:#EBDCF9;   /* quiet fill, disabled · oklch(0.915 0.042 308) */
+  --footbg:#E3CDFA;   /* footer · oklch(0.88 0.065 307) */
+  --success:#0F592E;  /* success / open · oklch(0.41 0.1 152) */
+  --warning:#72480B;  /* warning · oklch(0.44 0.09 70) */
+  --error:#A21924;    /* error · oklch(0.46 0.17 24) */
   --faint2:var(--faint);--notebg:var(--chipbg);--inputbg:var(--card);--navbg:var(--bg-solid);
-  --shad:0 14px 34px rgba(7,42,31,.12);--shad-sm:0 2px 6px rgba(7,42,31,.1);
+  --shad:0 14px 34px rgba(41,19,69,.12);--shad-sm:0 2px 6px rgba(41,19,69,.1);
   color-scheme:light;
 }
 
@@ -85,80 +85,80 @@
    (type, buttons, form controls) recolours without extra classes.
    ──────────────────────────────────────────────────────────────────────────── */
 .band{position:relative;background:var(--bg-solid);color:var(--ink)}
-.band-peony{
-  --bg-solid:#FFA1B8; /* canvas · oklch(0.81 0.118 4) */
-  --card:#E9F4E3;     /* surface · oklch(0.955 0.026 135) */
-  --card2:#E9F4E3;    /* elevated surface · oklch(0.955 0.026 135) */
-  --ink:#032218;      /* primary text · oklch(0.225 0.042 168) */
-  --muted:#193A2E;    /* secondary text · oklch(0.32 0.045 168) */
-  --faint:#26473B;    /* muted text · oklch(0.37 0.045 168) */
-  --border:#B26679;   /* border · oklch(0.6 0.1 4) */
-  --divider:#D17A90;  /* hairline · oklch(0.68 0.11 4) */
-  --line:#7A4150;     /* control outline, 3:1 on canvas · oklch(0.45 0.08 4) */
-  --accent:#032218;   /* brand / links / selection · oklch(0.225 0.042 168) */
-  --accent2:#032218;  /* accent, hover and active · oklch(0.225 0.042 168) */
-  --btn:#07271D;      /* primary action · oklch(0.245 0.042 168) */
-  --btn-hover:#1E4638;/* primary action, hover · oklch(0.36 0.052 168) */
-  --on-btn:#EBF4E3;   /* text on primary action · oklch(0.955 0.024 128) */
-  --moon:#F0DF8C;     /* the moon: crescent, phases, focus · oklch(0.9 0.105 98) */
-  --soft:#07271D;     /* selected fill · oklch(0.245 0.042 168) */
-  --chipbg:#FEC1CF;   /* quiet fill, disabled · oklch(0.87 0.08 4) */
-  --footbg:#FFA1B8;   /* footer · oklch(0.81 0.118 4) */
-  --success:#174825;  /* success / open · oklch(0.36 0.08 150) */
-  --warning:#604008;  /* warning · oklch(0.4 0.08 75) */
-  --error:#861210;    /* error · oklch(0.4 0.15 28) */
+.band-lilac{
+  --bg-solid:#CAA0F5; /* canvas · oklch(0.775 0.125 306) */
+  --card:#FBFAE3;     /* surface · oklch(0.98 0.03 106) */
+  --card2:#FBFAE3;    /* elevated surface · oklch(0.98 0.03 106) */
+  --ink:#1E0D35;      /* primary text · oklch(0.21 0.075 300) */
+  --muted:#341B55;    /* secondary text · oklch(0.29 0.1 300) */
+  --faint:#3C2161;    /* muted text · oklch(0.32 0.11 300) */
+  --border:#8A67B4;   /* border · oklch(0.58 0.12 304) */
+  --divider:#A37ECD;  /* hairline · oklch(0.66 0.12 305) */
+  --line:#623C8C;     /* control outline, 3:1 on canvas · oklch(0.44 0.13 303) */
+  --accent:#1E0D35;   /* brand / links / selection · oklch(0.21 0.075 300) */
+  --accent2:#1E0D35;  /* accent, hover and active · oklch(0.21 0.075 300) */
+  --btn:#221139;      /* primary action · oklch(0.225 0.075 300) */
+  --btn-hover:#4C2278;/* primary action, hover · oklch(0.36 0.14 302) */
+  --on-btn:#F8F9CA;   /* text on primary action · oklch(0.97 0.06 108) */
+  --moon:#F8F5AE;     /* the moon: crescent, phases, focus · oklch(0.955 0.09 106) */
+  --soft:#221139;     /* selected fill · oklch(0.225 0.075 300) */
+  --chipbg:#DEC5F8;   /* quiet fill, disabled · oklch(0.86 0.075 307) */
+  --footbg:#CAA0F5;   /* footer · oklch(0.775 0.125 306) */
+  --success:#094120;  /* success / open · oklch(0.33 0.08 152) */
+  --warning:#5B3106;  /* warning · oklch(0.36 0.08 60) */
+  --error:#7C0012;    /* error · oklch(0.37 0.15 24) */
   --faint2:var(--faint);--notebg:var(--chipbg);--inputbg:var(--card);
 }
-/* the opposite theme's paper: milk at night, bottle green by day */
+/* the contrast band: lemon at night, violet by day */
 .band-flip{
-  --bg-solid:#E9F4E3; /* canvas · oklch(0.955 0.026 135) */
-  --card:#F7FCF3;     /* surface · oklch(0.985 0.012 130) */
-  --card2:#F0F8EA;    /* elevated surface · oklch(0.97 0.02 132) */
-  --ink:#072A1F;      /* primary text · oklch(0.255 0.045 168) */
-  --muted:#2F5042;    /* secondary text · oklch(0.4 0.045 166) */
-  --faint:#446455;    /* muted text · oklch(0.475 0.045 164) */
-  --border:#ACC6AC;   /* border · oklch(0.8 0.045 145) */
-  --divider:#C8DAC4;  /* hairline · oklch(0.87 0.036 140) */
-  --line:#608470;     /* control outline, 3:1 on canvas · oklch(0.58 0.05 160) */
-  --accent:#B02B57;   /* brand / links / selection · oklch(0.51 0.17 6) */
-  --accent2:#962048;  /* accent, hover and active · oklch(0.45 0.155 6) */
-  --btn:#B02B57;      /* primary action · oklch(0.51 0.17 6) */
-  --btn-hover:#072A1F;/* primary action, hover · oklch(0.255 0.045 168) */
-  --on-btn:#F7FCF3;   /* text on primary action · oklch(0.985 0.012 130) */
-  --moon:#FE9CB5;     /* the moon: crescent, phases, focus · oklch(0.8 0.13 4) */
-  --soft:#FEDAE1;     /* selected fill · oklch(0.92 0.045 5) */
-  --chipbg:#DCECD7;   /* quiet fill, disabled · oklch(0.925 0.032 138) */
-  --footbg:#D5E8D1;   /* footer · oklch(0.91 0.036 140) */
-  --success:#1D6835;  /* success / open · oklch(0.46 0.11 150) */
-  --warning:#845A0F;  /* warning · oklch(0.5 0.1 75) */
-  --error:#AF2B25;    /* error · oklch(0.5 0.17 28) */
+  --bg-solid:#F8F8DC; /* canvas · oklch(0.972 0.036 106) */
+  --card:#FDFCF3;     /* surface · oklch(0.99 0.012 106) */
+  --card2:#FBFAEA;    /* elevated surface · oklch(0.982 0.022 106) */
+  --ink:#291345;      /* primary text · oklch(0.25 0.09 300) */
+  --muted:#543D72;    /* secondary text · oklch(0.41 0.09 303) */
+  --faint:#695286;    /* muted text · oklch(0.485 0.085 304) */
+  --border:#C7B5DA;   /* border · oklch(0.8 0.055 308) */
+  --divider:#DDCFEB;  /* hairline · oklch(0.875 0.04 308) */
+  --line:#8C6DAC;     /* control outline, 3:1 on canvas · oklch(0.59 0.1 306) */
+  --accent:#852DB0;   /* brand / links / selection · oklch(0.49 0.2 312) */
+  --accent2:#651D93;  /* accent, hover and active · oklch(0.41 0.18 308) */
+  --btn:#612997;      /* primary action · oklch(0.42 0.17 303) */
+  --btn-hover:#291345;/* primary action, hover · oklch(0.25 0.09 300) */
+  --on-btn:#FBFAE3;   /* text on primary action · oklch(0.98 0.03 106) */
+  --moon:#C69AF5;     /* the moon: crescent, phases, focus · oklch(0.76 0.135 306) */
+  --soft:#E8D5F7;     /* selected fill · oklch(0.9 0.05 310) */
+  --chipbg:#F0E7F9;   /* quiet fill, disabled · oklch(0.94 0.026 310) */
+  --footbg:#ECE1F6;   /* footer · oklch(0.925 0.03 310) */
+  --success:#126635;  /* success / open · oklch(0.45 0.11 152) */
+  --warning:#84550F;  /* warning · oklch(0.49 0.1 70) */
+  --error:#B3222B;    /* error · oklch(0.5 0.18 24) */
   --faint2:var(--faint);--notebg:var(--chipbg);--inputbg:var(--card);
 }
 [data-theme="light"] .band-flip{
-  --bg-solid:#07271D; /* canvas · oklch(0.245 0.042 168) */
-  --card:#0E3126;     /* surface · oklch(0.285 0.046 168) */
-  --card2:#173C2F;    /* elevated surface · oklch(0.325 0.049 168) */
-  --ink:#EBF4E3;      /* primary text · oklch(0.955 0.024 128) */
-  --muted:#C1D4C1;    /* secondary text · oklch(0.85 0.032 145) */
-  --faint:#9DB7A5;    /* muted text · oklch(0.755 0.038 155) */
-  --border:#345949;   /* border · oklch(0.43 0.05 166) */
-  --divider:#224538;  /* hairline · oklch(0.36 0.047 167) */
-  --line:#6C907C;     /* control outline, 3:1 on canvas · oklch(0.62 0.05 160) */
-  --accent:#FFA1B8;   /* brand / links / selection · oklch(0.81 0.118 4) */
-  --accent2:#FEC1CF;  /* accent, hover and active · oklch(0.87 0.082 4) */
-  --btn:#FFA1B8;      /* primary action · oklch(0.81 0.118 4) */
-  --btn-hover:#EFDF91;/* primary action, hover · oklch(0.9 0.1 98) */
-  --on-btn:#032218;   /* text on primary action · oklch(0.225 0.042 168) */
-  --moon:#F0DF8C;     /* the moon: crescent, phases, focus · oklch(0.9 0.105 98) */
-  --soft:#1E4638;     /* selected fill · oklch(0.36 0.052 168) */
-  --chipbg:#16392D;   /* quiet fill, disabled · oklch(0.315 0.047 168) */
-  --footbg:#031A12;   /* footer · oklch(0.195 0.034 168) */
-  --success:#99E89B;  /* success / open · oklch(0.86 0.13 145) */
-  --warning:#F8CE73;  /* warning · oklch(0.87 0.12 85) */
-  --error:#FFA194;    /* error · oklch(0.8 0.12 28) */
+  --bg-solid:#260F41; /* canvas · oklch(0.235 0.09 300) */
+  --card:#311852;     /* surface · oklch(0.28 0.1 300) */
+  --card2:#3C2161;    /* elevated surface · oklch(0.32 0.11 300) */
+  --ink:#F6F7E6;      /* primary text · oklch(0.97 0.022 108) */
+  --muted:#D8CBE3;    /* secondary text · oklch(0.86 0.035 310) */
+  --faint:#C5B1D9;    /* muted text · oklch(0.79 0.06 308) */
+  --border:#634389;   /* border · oklch(0.45 0.115 303) */
+  --divider:#4B2F6D;  /* hairline · oklch(0.37 0.105 302) */
+  --line:#9D7AC1;     /* control outline, 3:1 on canvas · oklch(0.64 0.11 306) */
+  --accent:#EB94F9;   /* brand / links / selection · oklch(0.79 0.165 322) */
+  --accent2:#F4BFFC;  /* accent, hover and active · oklch(0.87 0.1 322) */
+  --btn:#F8F8BE;      /* primary action · oklch(0.965 0.075 108) */
+  --btn-hover:#D9B0FE;/* primary action, hover · oklch(0.82 0.12 308) */
+  --on-btn:#291345;   /* text on primary action · oklch(0.25 0.09 300) */
+  --moon:#F8F5AE;     /* the moon: crescent, phases, focus · oklch(0.955 0.09 106) */
+  --soft:#542C7F;     /* selected fill · oklch(0.39 0.135 303) */
+  --chipbg:#39215A;   /* quiet fill, disabled · oklch(0.31 0.1 300) */
+  --footbg:#18082C;   /* footer · oklch(0.185 0.07 300) */
+  --success:#93ECA6;  /* success / open · oklch(0.87 0.13 150) */
+  --warning:#FECB74;  /* warning · oklch(0.87 0.12 80) */
+  --error:#FE9B98;    /* error · oklch(0.79 0.13 22) */
 }
-/* the milk card inside the peony band keeps green lines */
-.band-peony .paper{--border:#ACC6AC;--line:#608470}
+/* the lemon card inside the lilac band keeps softer lines */
+.band-lilac .paper{--border:#CAB4E4;--line:#8E69B8}
 .band-raised{--bg-solid:var(--card)}
 
 *,*::before,*::after{box-sizing:border-box;min-width:0}
@@ -255,7 +255,7 @@ html[data-theme-switching] .moon-blink{--ecl-x:9%;--ecl-y:-7%;animation:rz-blink
 [data-anim-state="wait"]{opacity:0;transform:translateY(26px);transition:none}
 @media(max-width:767px){html[data-floating-cta] .nav-cta{display:none}}
 .check{appearance:none;border:2px solid var(--line);border-radius:4px;background:var(--inputbg);cursor:pointer}
-.check:checked{border-color:var(--btn);background:var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23032218' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.check:checked{border-color:var(--btn);background:var(--btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23291345' stroke-width='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
 [data-theme="light"] .check:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E")}
 .panel-in{animation:rz-open .24s var(--ease-out)}
 }

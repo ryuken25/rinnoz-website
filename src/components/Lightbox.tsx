@@ -105,7 +105,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
     <div
       // The scrim stays dark in both themes, so the controls on top of it are
       // deliberately hard-coded white rather than themed.
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(3,26,18,.95)] p-4 sm:p-8 md:p-12"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(18,6,33,.95)] p-4 sm:p-8 md:p-12"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

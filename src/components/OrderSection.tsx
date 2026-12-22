@@ -18,7 +18,7 @@ export function OrderSection() {
     <section id="order" className="band band-flip sect">
       <div className="wrap grid gap-x-12 gap-y-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <SectionHeading eyebrow={t('order.eyebrow')} title={t('order.title')} intro={t('order.intro', { email: orderEmail })} />
+          <SectionHeading title={t('order.title')} intro={t('order.intro', { email: orderEmail })} />
           <button type="button" onClick={() => openOrder()} className="btn-spell mt-9 w-full text-[1.1rem] sm:w-auto sm:px-9 sm:py-5">
             {t('order.openForm')}
           </button>

@@ -24,7 +24,7 @@ export function FaqSection() {
     <section id="faq" className="band band-raised sect">
       <div className="wrap grid gap-x-12 gap-y-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionHeading eyebrow={t('faq.eyebrow')} title={t('faq.title')} intro={t('faq.intro')} />
+          <SectionHeading title={t('faq.title')} intro={t('faq.intro')} />
         </div>
 
         <div className="border-b border-border lg:col-span-7">

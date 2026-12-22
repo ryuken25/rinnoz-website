@@ -774,7 +774,7 @@ const COPY_LABEL: Record<string, string> = {
   'pricing.estimator.simple': 'Pilihan background sederhana', 'pricing.estimator.complex': 'Pilihan background kompleks',
   'pricing.estimator.complexNote': 'Tulisan kecil di bawah pilihan background', 'pricing.estimator.complexHint': 'Catatan saat pilih background Kompleks',
   'pricing.estimator.base': 'Label perkiraan harga', 'pricing.estimator.orderThis': 'Tombol pesan tier', 'pricing.sheetLink': 'Link gambar price list',
-  'process.steps': 'Langkah-langkah', 'process.note': 'Catatan di bawah alur',
+  'process.steps': 'Langkah-langkah',
   'faq.items': 'Pertanyaan dan jawaban',
   'order.cardTitle': 'Judul kartu "yang perlu disiapin"', 'order.fields': 'Daftar yang perlu disiapin', 'order.cardBody': 'Teks di kartu', 'order.openForm': 'Tombol buka form',
   'socials.avatarAlt': 'Deskripsi foto profil', 'socials.ctaOrder': 'Tombol order', 'socials.ctaDm': 'Tombol DM',
@@ -782,7 +782,7 @@ const COPY_LABEL: Record<string, string> = {
   'nav.top': 'Beranda', 'nav.gallery': 'Galeri', 'nav.pricing': 'Harga', 'nav.process': 'Proses', 'nav.faq': 'FAQ', 'nav.order': 'Order', 'nav.terms': 'Ketentuan', 'nav.socials': 'Kontak',
   'nav.cta': 'Tombol pesan (layar lebar)', 'nav.ctaShort': 'Tombol pesan (HP)', 'nav.menu': 'Tombol menu', 'nav.themeToLight': 'Ganti ke mode terang', 'nav.themeToNight': 'Ganti ke mode malam', 'nav.language': 'Bahasa',
 };
-const LAST_LABEL: Record<string, string> = { eyebrow: 'Tulisan kecil di atas judul', title: 'Judul', intro: 'Teks pengantar' };
+const LAST_LABEL: Record<string, string> = { title: 'Judul', intro: 'Teks pengantar' };
 const ITEM_LABEL: Record<string, string> = { q: 'Pertanyaan', a: 'Jawaban', title: 'Judul', body: 'Isi' };
 const TOKEN_HINT: Record<string, string> = {
   from: '{from} = harga termurah dari price list',

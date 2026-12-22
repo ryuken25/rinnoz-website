@@ -39,7 +39,7 @@ export function ProcessTimeline() {
   return (
     <section id="process" className="band sect">
       <div className="wrap">
-        <SectionHeading eyebrow={t('process.eyebrow')} title={t('process.title')} intro={t('process.intro')} />
+        <SectionHeading title={t('process.title')} />
 
         <ol
           ref={list}
@@ -65,7 +65,6 @@ export function ProcessTimeline() {
           ))}
         </ol>
 
-        <p className="mt-14 max-w-[60ch] border-t border-border pt-5 text-[1.05rem] leading-[1.6] text-ink lg:mt-20">{t('process.note')}</p>
       </div>
     </section>
   );
