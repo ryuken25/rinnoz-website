@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Schibsted_Grotesk } from 'next/font/google';
+import { Cormorant_Garamond, Grenze_Gotisch, Schibsted_Grotesk } from 'next/font/google';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { ThemeProvider, THEME_STORAGE_KEY, DEFAULT_THEME } from '@/theme/ThemeProvider';
 import './globals.css';
@@ -11,23 +11,33 @@ const sans = Schibsted_Grotesk({
   display: 'swap',
 });
 
-/** Display serif for headings — the witchy, bookish half of the pairing. */
+/** Display face: half blackletter, half roman. The witchy, storybook half of the pairing. */
+const gotisch = Grenze_Gotisch({
+  subsets: ['latin'],
+  weight: '600',
+  variable: '--font-gotisch',
+  display: 'swap',
+});
+
+/**
+ * Only for text layers on admin canvas sections (`font: 'serif'` in CanvasView),
+ * whose layouts were drawn with this face. Not preloaded: pages without such a
+ * section never download it.
+ */
 const serif = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['500', '600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-serif',
   display: 'swap',
+  preload: false,
 });
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0E0B16' },
-    { media: '(prefers-color-scheme: light)', color: '#F6EFE3' },
-  ],
+  themeColor: '#07271D',
 };
 
 const FALLBACK_SITE_URL = 'https://rinnoz.vercel.app';
@@ -83,7 +93,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-theme={DEFAULT_THEME} className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="id" data-theme={DEFAULT_THEME} className={`${sans.variable} ${gotisch.variable} ${serif.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: noFlashThemeScript }} />
         <ThemeProvider>

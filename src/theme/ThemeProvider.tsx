@@ -56,7 +56,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Cross-fade colours only while switching — see `[data-theme-switching]` in globals.css.
     root.setAttribute('data-theme-switching', '');
     root.setAttribute(THEME_ATTRIBUTE, theme);
-    const id = window.setTimeout(() => root.removeAttribute('data-theme-switching'), 450);
+    const id = window.setTimeout(() => root.removeAttribute('data-theme-switching'), 650);
     return () => {
       window.clearTimeout(id);
       root.removeAttribute('data-theme-switching');

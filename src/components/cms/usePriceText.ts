@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback } from 'react';
-import { idrLabel, usdLabel } from '@/lib/cms/types';
+import { idrLabel, usdLabel } from '@/lib/cms/content';
 import { useContent } from './ContentProvider';
 
 /**

@@ -75,7 +75,7 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
             type="button"
             onClick={() => go(-1)}
             aria-label={prevLabel}
-            className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
           >
             <span aria-hidden="true">←</span>
           </button>
@@ -83,11 +83,11 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
             type="button"
             onClick={() => go(1)}
             aria-label={nextLabel}
-            className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
           >
             <span aria-hidden="true">→</span>
           </button>
-          <div className="absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5">
+          <div className="absolute inset-x-0 bottom-0 flex justify-center">
             {images.map((_, i) => (
               <button
                 key={i}
@@ -95,8 +95,13 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
                 onClick={() => setIndex(i)}
                 aria-label={`${i + 1} / ${count}`}
                 aria-current={i === index ? 'true' : undefined}
-                className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'}`}
-              />
+                className="group/dot grid h-8 w-7 place-items-center max-md:h-11 max-md:!min-w-[28px]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-2 w-2 rounded-full shadow-[0_0_0_1.5px_rgba(0,0,0,.45)] ${i === index ? 'bg-white' : 'bg-white/45 group-hover/dot:bg-white/80'}`}
+                />
+              </button>
             ))}
           </div>
         </>

@@ -8,82 +8,63 @@ import { openOrder } from '@/lib/orderBus';
 import { BrandIcon } from './BrandIcon';
 
 /**
- * "About me (social media included)" from the Carrd, laid out as a calling card
- * on the left and a wall of official links on the right. Brands without a
- * simple-icons entry (VGen, Carrd, SociaBuzz) get a letter monogram instead of
- * a substitute logo.
+ * "About me (social media included)" from the Carrd: the artist under a small
+ * crescent on the left, every official account as a plain list on the right.
+ * Links without an icon get their first letter instead of a substitute logo.
  */
 export function SocialCards() {
   const { t } = useI18n();
   const { profile, socials } = useContent();
 
   return (
-    <section id="socials" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-8">
-        {/* calling card */}
-        <div data-anim="up" className="grimoire relative overflow-hidden px-6 pb-8 pt-10 text-center sm:px-9">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full blur-[40px]" style={{ background: 'var(--glow)' }} />
-          <span aria-hidden="true" className="absolute left-5 top-4 font-display text-[22px] text-accent">☾</span>
-          <span aria-hidden="true" className="absolute right-5 top-4 font-display text-[22px] text-accent">☽</span>
-
-          <div className="relative mx-auto w-40">
-            <div className="hero-frame">
-              <div className="hero-frame-inner">
-                <Image src={profile.image.lg} alt={t('socials.avatarAlt')} width={240} height={240} sizes="160px" className="block aspect-square w-full object-cover" />
-              </div>
+    <section id="socials" className="band sect">
+      <div className="wrap grid gap-x-12 gap-y-14 lg:grid-cols-12">
+        <div data-anim="up" className="lg:col-span-5">
+          <div className="moon w-[min(58vw,250px)]">
+            <div className="moon-disc" />
+            <div className="moon-art">
+              <Image src={profile.image.lg} alt={t('socials.avatarAlt')} width={411} height={411} sizes="250px" />
             </div>
           </div>
-
-          <p className="ornament relative mt-7">{t('socials.eyebrow')}</p>
-          <h2 className="h-display relative mt-2 text-[44px] text-ink">RinnOZ</h2>
-          <p className="relative mt-1 font-display text-[18px] italic text-accent2">{t('socials.title')}</p>
-          <p className="relative mx-auto mt-4 max-w-[30ch] text-[14.5px] leading-[1.7] text-muted">{t('socials.intro')}</p>
-
-          <div className="relative mt-5 flex justify-center">
-            <span className="status-pill">
-              <i aria-hidden="true" />
-              {t('hero.status')}
-            </span>
-          </div>
-
-          <div className="relative mx-auto mt-7 flex max-w-[300px] flex-col gap-2.5">
-            <button type="button" onClick={() => openOrder()} className="btn-spell text-[14px]">
-              <span aria-hidden="true">✦</span>
+          <p className="eyebrow mt-8">{t('socials.eyebrow')}</p>
+          <h2 className="h-display mt-2 text-[clamp(2.7rem,5vw,4.2rem)] text-ink">{t('socials.title')}</h2>
+          <p className="mt-5 max-w-[42ch] text-[1.05rem] leading-[1.62] text-muted">{t('socials.intro')}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:whitespace-nowrap">
+            <button type="button" onClick={() => openOrder()} className="btn-spell">
               {t('socials.ctaOrder')}
             </button>
-            <a href={instagramUrl} target="_blank" rel="noreferrer" className="btn-quiet text-[14px]">
-              <BrandIcon name="instagram" size={15} />
+            <a href={instagramUrl} target="_blank" rel="noreferrer" className="btn-quiet">
+              <BrandIcon name="instagram" size={17} />
               {t('socials.ctaDm')}
             </a>
           </div>
         </div>
 
-        {/* link wall */}
-        <ul data-anim="stagger" className="grid list-none grid-cols-1 gap-2.5 p-0 min-[420px]:grid-cols-2 xl:grid-cols-2">
+        <ul className="grid list-none content-start gap-x-10 p-0 sm:grid-cols-2 lg:col-span-7">
           {socials.map((social) => (
-            <li key={social.id}>
+            <li key={social.id} className="border-t border-border">
               <a
                 href={social.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex h-full min-h-[76px] items-center gap-4 rounded-[16px] border border-border bg-card px-4 py-3.5 transition duration-300 hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_14px_30px_rgba(4,2,10,.35)]"
+                className="group flex min-h-[84px] items-center gap-4 py-4 text-ink transition-colors duration-150 hover:text-accent"
               >
-                <span className="grid h-11 w-11 flex-none place-items-center rounded-full border border-border bg-chipbg text-accent transition-colors duration-300 group-hover:border-accent group-hover:text-accent2">
+                <span className="grid w-9 flex-none place-items-center">
                   {social.icon ? (
                     // Fiverr's official mark is a wordmark, so it needs more width to stay readable.
-                    <BrandIcon name={social.icon} size={social.icon === 'fiverr' ? 28 : 20} />
+                    <BrandIcon name={social.icon} size={social.icon === 'fiverr' ? 36 : 24} />
                   ) : (
-                    <span aria-hidden="true" className="font-display text-[19px] font-semibold">
+                    <span aria-hidden="true" className="font-display text-[1.6rem] font-semibold leading-none">
                       {social.label.charAt(0)}
                     </span>
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-[19px] font-semibold leading-tight text-ink">{social.label}</span>
-                  <span className="block truncate text-[12.5px] text-faint">{social.handle}</span>
+                  <span className="block text-[1.1rem] font-semibold leading-tight">{social.label}</span>
+                  <span className="mt-0.5 block truncate text-[.95rem] text-muted">{social.handle}</span>
                 </span>
-                <span aria-hidden="true" className="text-faint2 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent">
-                  ↗
+                <span aria-hidden="true" className="text-[1.1rem] text-faint transition duration-200 group-hover:translate-x-1 group-hover:text-accent">
+                  →
                 </span>
               </a>
             </li>

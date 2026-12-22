@@ -3,10 +3,10 @@
 import { useI18n } from '@/i18n/useI18n';
 import { orderEmail } from '@/content/socials';
 import { openOrder } from '@/lib/orderBus';
-import { SectionShell } from './SectionShell';
+import { SectionHeading } from './SectionHeading';
 
 /**
- * The `#order` anchor target. It does not hold the form — `OrderModal` does —
+ * The `#order` anchor target. It does not hold the form, `OrderModal` does,
  * so that every CTA on the page opens the same single instance rather than
  * duplicating form state inline.
  */
@@ -15,36 +15,27 @@ export function OrderSection() {
   const fields = ta<string>('order.fields');
 
   return (
-    <SectionShell
-      id="order"
-      eyebrow={t('order.eyebrow')}
-      title={t('order.title')}
-      intro={t('order.intro', { email: orderEmail })}
-      align="center"
-    >
-      <div
-        data-anim="up"
-        className="grimoire mx-auto max-w-[860px] px-6 py-8 sm:px-10 sm:py-10"
-      >
-        <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <p className="font-display text-[26px] font-semibold leading-tight text-ink">{t('order.cardTitle')}</p>
-            <ul className="mt-4 grid list-none gap-2 p-0 text-[14px] text-muted sm:grid-cols-2">
-              {fields.map((f) => (
-                <li key={f} className="flex gap-2">
-                  <span aria-hidden="true" className="text-accent">✧</span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <button type="button" onClick={() => openOrder()} className="btn-spell shrink-0 text-[15px]">
-            <span aria-hidden="true">✦</span>
+    <section id="order" className="band band-flip sect">
+      <div className="wrap grid gap-x-12 gap-y-12 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <SectionHeading eyebrow={t('order.eyebrow')} title={t('order.title')} intro={t('order.intro', { email: orderEmail })} />
+          <button type="button" onClick={() => openOrder()} className="btn-spell mt-9 w-full text-[1.1rem] sm:w-auto sm:px-9 sm:py-5">
             {t('order.openForm')}
           </button>
         </div>
-        <p className="mt-7 border-t border-divider pt-5 text-[13px] leading-relaxed text-faint">{t('order.cardBody')}</p>
+
+        <div className="lg:col-span-6 lg:pt-3">
+          <h3 className="font-display text-[2rem] font-semibold leading-none text-ink">{t('order.cardTitle')}</h3>
+          <ul className="mt-5 list-none border-b border-border p-0">
+            {fields.map((f, i) => (
+              <li key={i} className="border-t border-border py-3.5 text-[1.03rem] leading-snug text-ink">
+                {f}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 max-w-[60ch] text-[.95rem] leading-[1.6] text-muted">{t('order.cardBody')}</p>
+        </div>
       </div>
-    </SectionShell>
+    </section>
   );
 }

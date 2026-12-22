@@ -1,42 +1,28 @@
 "use client";
 import { useTheme } from '@/theme/useTheme';
+import { Crescent } from './Crescent';
 
-/**
- * Icon + label describe the theme you switch TO, matching the design canvas
- * (night → "☀ Light", light → "☾ Night").
- */
-export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+/** The icon shows the theme you switch TO: the sun for day, the crescent for night. */
+export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
   const isLight = theme === 'light';
-  const icon = isLight ? '☾' : '☀';
-  const label = isLight ? 'Night' : 'Light';
-
-  if (compact) {
-    return (
-      <button
-        type="button"
-        onClick={toggleTheme}
-        title="Ganti tema"
-        aria-label={`Ganti ke tema ${label}`}
-        className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-full bg-chipbg text-[13px] text-accent transition-colors hover:bg-soft"
-      >
-        <span aria-hidden="true">{icon}</span>
-      </button>
-    );
-  }
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
       title="Ganti tema"
-      aria-label={`Ganti ke tema ${label}`}
-      className="inline-flex items-center gap-[7px] rounded-full bg-chipbg py-1.5 pl-2.5 pr-3.5 text-[12.5px] font-semibold text-accent2 transition-colors hover:bg-soft"
+      aria-label={`Ganti ke tema ${isLight ? 'Night' : 'Light'}`}
+      className="grid h-11 w-11 flex-none place-items-center text-ink transition-colors duration-150 hover:text-accent"
     >
-      <span aria-hidden="true" className="text-sm text-accent">
-        {icon}
-      </span>
-      {label}
+      {isLight ? (
+        <Crescent className="h-[18px] w-[18px]" />
+      ) : (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none" />
+          <path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M19.2 4.8l-1.7 1.7M6.5 17.5l-1.7 1.7" />
+        </svg>
+      )}
     </button>
   );
 }

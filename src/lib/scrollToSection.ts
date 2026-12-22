@@ -6,21 +6,12 @@ function readCssPx(name: string, fallback: number) {
 }
 
 export function getNavOffsetPx() {
-  return readCssPx('--nav-height', 76);
+  return readCssPx('--nav-height', 68);
 }
 
 /** Mirrors the `--anchor-gap` used by html{scroll-padding-top} / [id]{scroll-margin-top}. */
 export function getAnchorGapPx() {
-  return readCssPx('--anchor-gap', 36);
-}
-
-export function scrollExtraForId(id: string) {
-  // Per-ID overrides below must stay in sync with the #artworks* rules in globals.css.
-  if (id === 'artworks') return 36;
-  // Sticky already sits at nav + story-top-gap — keep hash landing tight.
-  if (id === 'artworks-story-stage') return 4;
-  if (id === 'artworks-browse') return 28;
-  return getAnchorGapPx();
+  return readCssPx('--anchor-gap', 0);
 }
 
 export function scrollToSection(id: string, behavior: ScrollBehavior = 'smooth') {
@@ -29,7 +20,7 @@ export function scrollToSection(id: string, behavior: ScrollBehavior = 'smooth')
   if (!target) return;
 
   const navHeight = getNavOffsetPx();
-  const extra = scrollExtraForId(cleanId);
+  const extra = getAnchorGapPx();
   const y = target.getBoundingClientRect().top + window.scrollY - navHeight - extra;
 
   window.history.pushState(null, '', `#${cleanId}`);

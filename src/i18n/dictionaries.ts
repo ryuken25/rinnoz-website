@@ -55,6 +55,7 @@ const id: Dict = {
     eyebrow: 'Galeri',
     title: 'Karya',
     intro: 'Sebagian commission, cover, dan karya pribadi. Klik gambarnya buat lihat lebih besar.',
+    more: 'Lihat semua {total} karya',
     items: [
       { title: 'Dry Flower', meta: 'Cover · anime, half body' },
       { title: 'Night Song', meta: 'Ilustrasi · anime, pakai background' },
@@ -280,6 +281,7 @@ const en: Dict = {
     eyebrow: 'Gallery',
     title: 'Artworks',
     intro: 'Some commissions, covers, and personal pieces. Click one to see it bigger.',
+    more: 'See all {total} pieces',
     items: [
       { title: 'Dry Flower', meta: 'Cover · anime, half body' },
       { title: 'Night Song', meta: 'Illustration · anime, with background' },

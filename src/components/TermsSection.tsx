@@ -13,21 +13,22 @@ export function TermsSection() {
   const rules = ta<string>('terms.rules');
 
   return (
-    <section id="terms" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-      <SectionHeading eyebrow={t('terms.eyebrow')} title={t('terms.title')} intro={t('terms.intro')} />
-
-      <div data-anim="up" className="grimoire mt-10 px-5 py-6 sm:px-8 sm:py-8 lg:mt-14 lg:px-10 lg:py-10">
-        <ol className="grid list-none gap-x-10 gap-y-5 p-0 md:grid-cols-2">
+    <section id="terms" className="band band-flip sect">
+      <div className="wrap">
+        <SectionHeading eyebrow={t('terms.eyebrow')} title={t('terms.title')} intro={t('terms.intro')} />
+        <ol className="mt-12 list-none gap-x-12 p-0 lg:mt-16 lg:columns-2">
           {rules.map((rule, i) => (
-            <li key={rule} className="flex gap-4">
-              <span aria-hidden="true" className="w-7 flex-none pt-0.5 text-right font-display text-[20px] font-semibold leading-none text-accent">
-                {i + 1}.
+            <li key={i} className="flex break-inside-avoid gap-5 border-t border-border py-4 sm:gap-7 sm:py-5">
+              <span aria-hidden="true" className="w-8 flex-none text-[1.2rem] font-bold leading-[1.4] text-accent">
+                {i + 1}
               </span>
-              <p className="min-w-0 text-[14.5px] leading-[1.65] text-muted">{rule}</p>
+              <p className="max-w-[60ch] text-[1.03rem] leading-[1.6] text-ink">{rule}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-8 border-t border-divider pt-5 text-[13.5px] italic text-faint">{t('terms.agree')}</p>
+        <div className="border-t-2 border-ink pt-5 lg:mt-6">
+          <p className="max-w-[72ch] text-[1.05rem] font-medium leading-[1.6] text-ink">{t('terms.agree')}</p>
+        </div>
       </div>
     </section>
   );

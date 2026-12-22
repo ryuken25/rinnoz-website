@@ -1,6 +1,5 @@
 'use client';
 
-import { Decor } from '@/components/Decor';
 import { useHashScrollOffset } from '@/hooks/useHashScrollOffset';
 import { useNavHeight } from '@/hooks/useNavHeight';
 import { useReveal } from '@/hooks/useReveal';
@@ -11,10 +10,5 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   useHashScrollOffset();
   useReveal();
   useScrollFx();
-  return (
-    <>
-      <Decor fixed />
-      {children}
-    </>
-  );
+  return <>{children}</>;
 }

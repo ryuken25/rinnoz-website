@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useMemo } from 'react';
 import { I18nContext } from '@/i18n/I18nProvider';
-import { defaultContent, type CmsCopy, type SiteContent } from '@/lib/cms/types';
+import { defaultContent } from '@/lib/cms/content';
+import type { CmsCopy, SiteContent } from '@/lib/cms/types';
 
 /**
  * Carries the admin-editable content from the server (`page.tsx` reads it from

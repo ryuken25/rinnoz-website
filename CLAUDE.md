@@ -34,19 +34,21 @@ Two `next build` processes sharing one `.next` directory corrupt each other's ou
 
 Canonical section IDs, in default render order: `top` (`Hero`), `gallery` (`GalleryWithLightbox`), `terms`, `pricing` (`PricingWithOrder`), `process`, `faq`, `order` (`OrderSection`), `socials`. The hero is always first; the rest render in the order stored in CMS section `layout` (`SECTION_IDS` / `layoutSchema` in `cms/types.ts`, admin tab "Urutan section"), via the `SECTIONS` map in `page.tsx`. The default puts the ToS before the price list.
 
-Navbar links and footer page links are derived from `content.layout.order` (navbar drops `socials`, footer drops `order`), so they always match the page. Most sections wrap themselves; `SectionShell` provides the shared divider/heading stack but `Hero`, `Gallery` and `PricingSection` deliberately bypass it for full-bleed layout.
+Navbar links and footer page links are derived from `content.layout.order` (navbar drops `socials`, footer drops `order`), so they always match the page. Each section owns its band class and uses `.wrap` + `SectionHeading`.
 
 Hash aliases live in **one place**: `HASH_ALIASES` in `src/hooks/useHashScrollOffset.ts`, applied on cold load *and* on every `hashchange`, via `replaceState` so the Back button does not collect redirect entries. It covers both the pre-redesign ids (`#home` → `#top`, `#artworks`/`#artworks-browse`/`#artworks-story-stage` → `#gallery`) and the older Carrd ones (`#termsofservice` → `#terms`, `#form` → `#order`, `#pricelist` → `#pricing`). There is deliberately no inline redirect script in `page.tsx` any more — the old one ran only at parse time and pushed a history entry per rewrite.
 
 ### Theme system
 
-Night is the default; light is opt-in. `src/theme/ThemeProvider.tsx` owns the state, persists to `localStorage['rinnoz-theme']`, and writes `data-theme` on `documentElement`. An inline script in `layout.tsx` applies the stored theme **before first paint** — without it, every reload flashes night before switching to light.
+Night is the default; light is opt-in. `src/theme/ThemeProvider.tsx` owns the state, persists to `localStorage['rinnoz-theme']`, and writes `data-theme` on `documentElement`. An inline script in `layout.tsx` applies the stored theme **before first paint**; without it, every reload flashes night before switching to light.
 
-The visual theme is "witch's study": ink-plum night, candle-gold accent, amethyst buttons; light mode is parchment. Headings use Cormorant Garamond (`--font-serif`, `.h-display`/`font-display`), body stays Schibsted Grotesk. Shared heading stack is `SectionHeading.tsx`; theme primitives (`.grimoire`, `.btn-spell`, `.btn-quiet`, `.ornament`, `.tile`) live in an `@layer components` block at the end of `globals.css` so Tailwind utilities can still override them.
+The visual theme is "witch's garden at night" (Dec 2026): bottle green against peony pink, with a butter-yellow moon as the small third voice. Light mode is milk green with raspberry. Headings use Grenze Gotisch (`--font-gotisch`, `.h-display`/`font-display`), everything else Schibsted Grotesk; small titles (process steps, estimator, menu) stay sans on purpose because blackletter gets hard to read below ~1.5rem. Cormorant (`--font-serif`) is only loaded for admin canvas layers that use it.
 
-Colour tokens live in `globals.css`: `:root` for night, `[data-theme="light"]` for light. `tailwind.config.ts` only aliases them (`card: 'var(--card)'`, …). **Change colours in `globals.css`, not in the Tailwind config.**
+Colour tokens live in `globals.css`, hex with the OKLCH source next to each value: `:root` for night, `[data-theme="light"]` for light. `tailwind.config.ts` only aliases them. **Change colours in `globals.css`, not in the Tailwind config.**
 
-**Tailwind alpha modifiers do not work on these tokens.** `bg-soft/50`, `text-ink/70`, `border-accent/40` fail *silently*: the token value is a bare `var(--soft)` rather than the `<alpha-value>` form, so Tailwind cannot parse the colour, drops the alpha, and emits it fully opaque. Use a different token, or layer opacity another way. Alpha over real Tailwind palette colours (`text-white/60`) is fine. Making it work permanently would mean restating the tokens as `rgb(var(--soft-rgb) / <alpha-value>)`.
+Sections are full-width colour bands, not cards. A band restates the whole token set on its element, so children use the same class names everywhere: `.band` (canvas), `.band-raised` (FAQ), `.band-flip` (terms and order, always the opposite theme), `.band-peony` (pricing), `.paper` (the milk card inside peony). Shape rule: full circles for moon things, 6px corners for the rest. No gradients, glows or starfield.
+
+**Tailwind alpha modifiers do not work on these tokens.** `bg-soft/50`, `text-ink/70`, `border-accent/40` fail *silently*: the token value is a bare `var(--soft)` rather than the `<alpha-value>` form, so Tailwind drops the alpha and emits it fully opaque. Use a different token. Alpha over real Tailwind palette colours (`text-white/60`) is fine.
 
 ### Scroll offset: three overlapping systems
 
@@ -64,27 +66,19 @@ Both hooks mount exactly once, in `SiteShell`.
 
 ### Animation
 
-`useReveal()` (mounted once in `SiteShell`) drives everything through `data-anim` attributes: `hero` (staggered mount), `up` (tween the element itself), `stagger` (tween its direct children), `float`, `moon`, `twinkle`. It has a 6-second fail-safe that forces everything visible, and honours `prefers-reduced-motion` by skipping animation entirely.
+The signature is the moon. In the hero, the artwork eclipses a flat disc and leaves a crescent; each motion sits on its own node so no two write the same transform:
 
-**GSAP's inline `transform` beats Tailwind's `hover:` utilities.** After a `stagger` tween settles, each direct child carries an inline `transform: translate(0,0)`, so `hover:-translate-y-1` on that same element does nothing — silently, and only after the reveal has run. Put the animated element and the hovered element at different levels:
+- `.moon-pass`: entrance, plain CSS (`rz-eclipse`), so it starts at first paint.
+- `[data-moon]`: `useScrollFx()` scrubs the disc out as the hero leaves the screen.
+- `.moon-blink`: a short eclipse while `html[data-theme-switching]` is set by the theme toggle.
 
-```tsx
-<ul data-anim="stagger">
-  <li>                                        {/* GSAP writes here */}
-    <button className="hover:-translate-y-1"> {/* hover is safe here */}
-```
+The process section draws its steps as moon phases (`.phase`, `--lit`).
 
-`data-anim="up"` tweens the element itself, so its children are unaffected.
+`useReveal()` handles scroll reveals without GSAP: `[data-anim="up"]` blocks still below the screen get `data-anim-state="wait"` and rise once (CSS transition in `globals.css`). Blocks already on screen, visitors without JS and reduced motion never get a hidden state, and a 6-second fail-safe shows everything.
 
-`useScrollFx()` (also mounted once in `SiteShell`) adds GSAP ScrollTrigger effects through `data-parallax` (desktop only), `data-rule` (gold heading underline) and `data-rail` (process timeline fill). It owns transforms on different nodes than `useReveal`, so the two never fight.
+`ScrollBroom.tsx` (inside the navbar, absolutely positioned so the measured nav height does not change) is the reading-progress line with a small broom on its tip. Reduced motion keeps the line only.
 
-`ScrollBroom.tsx` (inside the navbar, absolutely positioned so the measured nav height does not change) is the reading-progress line: a ScrollTrigger over the whole page scrubs a gold fill, a small broom rides its tip and flies off to the right with sparks at the end of the page, coming back when the visitor scrolls up. Reduced motion keeps the line only.
-
-`WitchScene.tsx` is the hero's Three.js layer (fireflies + spell circle). `three` is dynamically imported after `requestIdleCallback`, skipped for reduced motion / Save-Data / no WebGL / phones (≤767px, or coarse pointer under 1024px) / weak devices (`deviceMemory` < 4 or ≤ 2 cores), paused when the hero is offscreen or the tab hidden, and disposed on unmount. The CSS starfield in `Decor` is the fallback, so the site looks complete without it.
-
-Decorative layers (`Decor.tsx` + the `.rz-*` classes) are all `pointer-events:none` and `aria-hidden`; light mode dims or disables several of them.
-
-**Never animate `background-position` (or anything else that repaints) on these full-viewport layers.** The starfield drift used to do that on the fixed `.rz-sky` layer and it repainted ~35 gradients every frame: about 3 fps scrolling on a mid-range phone. It now moves the oversized layer with `transform` (the second star tile is exactly half the first, so the loop is seamless), and `.rz-sky2`/`.rz-aura` animate only `opacity` with `will-change`. Measure with CPU throttling before adding any always-running effect.
+GSAP drives only the hero scrub and the broom, and loads on the first scroll through `src/lib/loadGsap.ts`. Do not import `gsap` statically in a public component. Never add an always-running effect that repaints a large layer: the old starfield did, and phones dropped to about 3 fps.
 
 ### i18n
 
@@ -108,7 +102,7 @@ Because `useI18n()` throws outside the provider and nearly every component calls
 
 ### Images
 
-`next.config.mjs` sets `images: { unoptimized: true }`, so `next/image` emits **no `srcset`** and passes `src` straight through. To keep phones from pulling 2 MB JPEGs, `src/content/gallery.ts` points at pre-generated WebP variants in `public/rinnozuki/opt/` (`-sm` ≤720px for tiles, `-lg` ≤1800px for the lightbox); the original JPEGs stay for the lightbox's "full size" link. Generate new variants offline (e.g. with `sharp` outside the repo) rather than adding `sharp` as a dependency. The `sizes` props throughout the codebase are therefore inert today — correct, and ready for the day the optimizer is enabled, but currently worth zero bytes. Mobile pulls full-size JPEGs (some ~2 MB). Fixing that means enabling the optimizer *and* installing `sharp`, which `vercel.json`'s `installCommand: "npm install --ignore-scripts"` currently blocks. Those two files have to change together or not at all.
+`next.config.mjs` sets `images: { unoptimized: true }`, so `next/image` emits **no `srcset`** and passes `src` straight through. To keep phones from pulling 2 MB JPEGs, `src/content/gallery.ts` points at pre-generated WebP variants in `public/rinnozuki/opt/` (`-sm` ≤720px for tiles, `-lg` ≤1800px for the lightbox); the original JPEGs stay for the lightbox's "full size" link. The gallery shows art uncropped: `Gallery.tsx` packs rows by each image's ratio (`ratio` saved on admin upload, `bundledRatio()` for the bundled ones) and phones see two rows plus a "see all" button. The hero and the featured tile use a `<picture>` so phones get a smaller file; the hero crop (`heroImageSquare`) only applies while the CMS still uses the bundled hero. Generate new variants offline (e.g. with `sharp` outside the repo) rather than adding `sharp` as a dependency. The `sizes` props throughout the codebase are therefore inert today — correct, and ready for the day the optimizer is enabled, but currently worth zero bytes. Mobile pulls full-size JPEGs (some ~2 MB). Fixing that means enabling the optimizer *and* installing `sharp`, which `vercel.json`'s `installCommand: "npm install --ignore-scripts"` currently blocks. Those two files have to change together or not at all.
 
 ## Order pipeline
 
@@ -163,20 +157,14 @@ Vercel, project `rinnoz`. Functions run in `iad1` (Washington DC, per the Vercel
 
 `vercel.json` pins `installCommand: "npm install --ignore-scripts"`, so **postinstall scripts never run in production**. Do not add dependencies that rely on postinstall (`sharp`, `prisma generate`, Playwright browser downloads) — they will silently no-op.
 
-The documented deploy path is the prebuilt CLI, **not** git-push:
-
-```bash
-vercel pull --yes --environment=production
-vercel build --prod
-vercel deploy --yes --prebuilt --prod
-```
+Vercel's git integration deploys `main` automatically. Vercel refuses commits authored by an account without team access, so commit as the repository owner.
 
 ## Admin and CMS
 
 `/admin` (login at `/admin/login`) edits the price list, tier slideshow images, gallery (add/delete/reorder, optional caption, "Unggulan" = 2×2 tile), hero and profile images, and free-form "Section custom" blocks placed between sections. It also lists orders.
 
 - **Auth**: `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (scrypt, `scripts/hash-admin-password.mjs`, colon-separated so `.env` expansion does not eat it) and `ADMIN_SESSION_SECRET` (≥32 chars). The session is an HMAC-signed cookie `rz_admin` (`src/lib/adminSession.ts`, WebCrypto so it runs in middleware). `src/middleware.ts` gates `/admin*`, `/api/admin/*` and `GET /api/orders`; only `/admin/login`, `/api/admin/login` and `/api/admin/session` are open. The password is never in the repo.
-- **Storage**: `src/lib/cms/store.ts` keeps one JSONB row per section in Neon table `cms_content` (auto-created; DDL also in `db/neon/`). Schemas and defaults are in `src/lib/cms/types.ts`; defaults are built from `src/content/*`, so with `DATABASE_URL` unset or Neon down the site renders the bundled content. Reads never throw; writes do. Orders are in the same Neon database (see Database).
+- **Storage**: `src/lib/cms/store.ts` keeps one JSONB row per section in Neon table `cms_content` (auto-created; DDL also in `db/neon/`). Schemas are in `src/lib/cms/types.ts`, defaults and price helpers in `src/lib/cms/content.ts` (zod-free: public components must import values from there, and only *types* from `types.ts`, or visitors download zod); defaults are built from `src/content/*`, so with `DATABASE_URL` unset or Neon down the site renders the bundled content. Reads never throw; writes do. Orders are in the same Neon database (see Database).
 - **Images**: cropped in the browser (`src/components/admin/ImageTools.tsx`) into WebP sm ≤720px / lg ≤1800px (JPEG fallback), uploaded to `/api/admin/upload`, stored under a content hash and served by `/media/[key]` with immutable caching. Backend order in `cms/media.ts`: Vercel Blob (`BLOB_READ_WRITE_TOKEN`, public store `rinnoz-media` connected to project `rinnoz`, objects under `media/`; this is what production uses, free on Hobby), then R2 (`R2_*`, unused: R2 is not enabled on the Cloudflare account), then `.data/media/` in local dev. GIFs skip the cropper and are stored once (≤4 MB, Vercel's body limit is ~4.5 MB).
 - **Public side**: `page.tsx` is async, calls `getContent()`, and passes it through `ContentProvider`; components read it with `useContent()`. `revalidate = 3600`, and every save calls `revalidatePath('/')`, so changes appear on the next load. `AdminBar` sits inside the navbar's `[data-site-navbar]` (so anchor offsets still measure right) and asks `/api/admin/session` after load, which keeps the page static.
 - **Prices**: `estimate()` takes a `RateTable`; the order API re-derives the quote with `ratesFrom(content.pricing)`. Prices inside prose use `{from}`, `{bg}`, `{bgUsd}` tokens filled by `usePriceText()`; never hardcode a price in `dictionaries.ts`. Tier order and crop names are fixed (the order schema depends on them); the content API rejects a reorder.
@@ -195,7 +183,7 @@ Rate limiting on `/api/order` and `/api/admin/login` is per-instance and in-memo
 
 ## Conventions
 
-- Components are client-side by default (`"use client"`); only `page.tsx`, `layout.tsx`, `admin/page.tsx`, `SectionShell.tsx` and the route handlers are server code.
+- Components are client-side by default (`"use client"`); only `page.tsx`, `layout.tsx`, `admin/page.tsx` and the route handlers are server code.
 - Every module under `src/lib/` that touches env, the database or storage imports `server-only` (`server-env.ts`, `db.ts`, `cms-orders.ts`, `mailer.ts`, `adminAuth.ts`, `cms/store.ts`, `cms/media.ts`, …), which makes leaking them into a client bundle a build error.
 - Brand icons are official marks, self-hosted under `public/logos/` and inlined in `BrandIcon.tsx` so they inherit `currentColor` (the contact cards tint them with `text-accent`). Most are simple-icons paths; VGen (SVG glyph) and SociaBuzz (PNG drawn as a CSS mask) come from the brands' own sites, see the header of `BrandIcon.tsx`. `BrandIcon` returns `null` for brands with no official asset (QRIS, DANA, GoPay, Mandiri); callers render a text wordmark. **Do not draw substitutes** — hand-drawn approximations are what this replaced.
 - Interactive elements are real `<button>`s with the matching ARIA (`aria-expanded`/`aria-controls` on the FAQ, `role="tablist"` on the pricing tabs, `role="spinbutton"` on the character stepper). The source design used `<span onClick>` throughout; that was not copied.

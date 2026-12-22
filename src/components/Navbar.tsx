@@ -6,6 +6,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { LOCALES, LOCALE_LABELS } from '@/i18n/config';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { openOrder } from '@/lib/orderBus';
+import { Crescent } from './Crescent';
 import { ThemeToggle } from './ThemeToggle';
 import { AdminBar } from './cms/AdminBar';
 import { useContent } from './cms/ContentProvider';
@@ -25,7 +26,7 @@ export function Navbar() {
   const [active, setActive] = useState('top');
   const [scrolled, setScrolled] = useState(false);
 
-  // Transparent over the hero, solid once the page moves.
+  // The hairline under the bar only shows once the page moves.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -82,29 +83,24 @@ export function Navbar() {
   return (
     <nav
       data-site-navbar
-      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 ${scrolled || open ? 'border-border bg-navbg backdrop-blur-lg' : 'border-transparent bg-transparent'}`}
+      className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 bg-navbg ${scrolled || open ? 'border-border' : 'border-transparent'}`}
     >
       <AdminBar />
       <ScrollBroom />
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+      <div className="wrap flex items-center justify-between gap-3 py-2">
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             go('top');
           }}
-          className="flex shrink-0 items-center gap-1.5 font-display text-[23px] font-semibold tracking-tight text-ink"
+          className="flex shrink-0 items-center gap-1.5 font-display text-[1.95rem] font-semibold leading-none text-ink"
         >
-          <span aria-hidden="true" className="text-[18px] text-accent">
-            ☾
-          </span>
+          <Crescent className="h-[19px] w-[19px] text-moon" />
           RinnOZ
-          <span aria-hidden="true" className="hidden text-[18px] text-accent sm:inline">
-            ☽
-          </span>
         </a>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-1 lg:flex xl:gap-2">
           {LINK_IDS.map((id) => (
             <a
               key={id}
@@ -114,8 +110,8 @@ export function Navbar() {
                 go(id);
               }}
               aria-current={active === id ? 'true' : undefined}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                active === id ? 'text-accent2' : 'text-muted hover:text-accent2'
+              className={`relative px-3 py-2.5 text-[.98rem] font-medium transition-colors duration-150 after:absolute after:inset-x-3 after:bottom-1.5 after:h-[2px] after:origin-left after:bg-accent after:transition-transform after:duration-300 ${
+                active === id ? 'text-ink after:scale-x-100' : 'text-muted after:scale-x-0 hover:text-ink'
               }`}
             >
               {t(`nav.${id}`)}
@@ -123,11 +119,11 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 min-[360px]:gap-2">
           <div
             role="group"
             aria-label={t('nav.language')}
-            className="hidden items-center rounded-full bg-chipbg p-[3px] sm:flex"
+            className="hidden items-center sm:flex"
           >
             {LOCALES.map((code) => (
               <button
@@ -135,8 +131,8 @@ export function Navbar() {
                 type="button"
                 onClick={() => setLocale(code)}
                 aria-pressed={locale === code}
-                className={`rounded-full px-2.5 py-1 text-[11.5px] font-bold transition ${
-                  locale === code ? 'bg-card text-accent2 shadow-sm' : 'text-faint hover:text-accent2'
+                className={`min-h-[40px] px-2 text-[.88rem] font-semibold transition-colors duration-150 ${
+                  locale === code ? 'text-ink underline decoration-accent decoration-2 underline-offset-4' : 'text-faint hover:text-ink'
                 }`}
               >
                 {LOCALE_LABELS[code]}
@@ -144,7 +140,7 @@ export function Navbar() {
             ))}
           </div>
 
-          <ThemeToggle compact />
+          <ThemeToggle />
 
           <a
             href="#order"
@@ -153,7 +149,7 @@ export function Navbar() {
               setOpen(false);
               openOrder();
             }}
-            className="btn-spell min-h-[40px] px-4 py-2 text-[13px] sm:px-[18px] sm:text-[13.5px]"
+            className="btn-spell !min-h-[44px] flex-none whitespace-nowrap !px-3 !py-2 text-[.95rem] min-[360px]:!px-4 sm:!px-5"
           >
             <span className="hidden sm:inline">{t('nav.cta')}</span>
             <span className="sm:hidden">{t('nav.ctaShort')}</span>
@@ -165,17 +161,18 @@ export function Navbar() {
             aria-expanded={open}
             aria-controls="nav-mobile-menu"
             aria-label={t('nav.menu')}
-            className="flex flex-col gap-1 p-1.5 lg:hidden"
+            className="-mr-2 grid h-11 w-11 place-items-center lg:hidden"
           >
-            <span aria-hidden="true" className="h-0.5 w-[18px] rounded bg-ink" />
-            <span aria-hidden="true" className="h-0.5 w-[18px] rounded bg-ink" />
-            <span aria-hidden="true" className="h-0.5 w-3 rounded bg-ink" />
+            <span aria-hidden="true" className="relative block h-[14px] w-[22px]">
+              <span className={`absolute left-0 h-[2px] w-full bg-ink transition-transform duration-200 ${open ? 'top-[6px] rotate-45' : 'top-[2px]'}`} />
+              <span className={`absolute left-0 h-[2px] w-full bg-ink transition-transform duration-200 ${open ? 'top-[6px] -rotate-45' : 'top-[10px]'}`} />
+            </span>
           </button>
         </div>
       </div>
 
       {open ? (
-        <div id="nav-mobile-menu" className="border-t border-border bg-navbg px-4 py-3 lg:hidden">
+        <div id="nav-mobile-menu" className="panel-in max-h-[calc(100svh-68px)] overflow-y-auto border-t border-border bg-navbg px-[clamp(1.25rem,4.5vw,4rem)] pb-6 pt-3 lg:hidden">
           <div className="flex flex-col">
             {LINK_IDS.map((id) => (
               <a
@@ -185,22 +182,22 @@ export function Navbar() {
                   e.preventDefault();
                   go(id);
                 }}
-                className="rounded-lg px-2 py-2.5 text-[15px] font-medium text-muted transition hover:bg-soft hover:text-accent2"
+                className="flex items-center border-b border-divider py-2 text-[1.3rem] font-semibold leading-none text-ink transition-colors duration-150 hover:text-accent"
               >
                 {t(`nav.${id}`)}
               </a>
             ))}
           </div>
           {/* On phones the language switch lives here instead of the bar. */}
-          <div role="group" aria-label={t('nav.language')} className="mt-2 flex gap-2 border-t border-border pt-3 sm:hidden">
+          <div role="group" aria-label={t('nav.language')} className="mt-5 flex gap-6 sm:hidden">
             {LOCALES.map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setLocale(code)}
                 aria-pressed={locale === code}
-                className={`min-h-[40px] flex-1 rounded-full text-[13px] font-bold transition ${
-                  locale === code ? 'bg-soft text-accent2' : 'bg-chipbg text-faint'
+                className={`text-left text-[1.05rem] font-semibold ${
+                  locale === code ? 'text-ink underline decoration-accent decoration-2 underline-offset-4' : 'text-faint'
                 }`}
               >
                 {LOCALE_LABELS[code]}

@@ -105,7 +105,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
     <div
       // The scrim stays dark in both themes, so the controls on top of it are
       // deliberately hard-coded white rather than themed.
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(12,10,20,.82)] p-4 backdrop-blur-md sm:p-8 md:p-12"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(3,26,18,.95)] p-4 sm:p-8 md:p-12"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -130,20 +130,20 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
         }}
       >
         <div className="flex w-full items-center justify-between gap-3">
-          <span className="text-xs text-white/60">
+          <span className="text-[.95rem] text-white/75">
             {t('gallery.lightbox.counter', { current: index + 1, total })}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-pill px-2 py-1 text-[13px] text-white/70 transition hover:text-white"
+            className="rounded-pill px-2 py-1 text-[1rem] text-white/85 transition hover:text-white"
           >
             {t('gallery.lightbox.close')} ✕
           </button>
         </div>
 
         <div
-          className="relative h-[min(420px,56vh)] w-full rounded-[14px] bg-contain bg-center bg-no-repeat md:h-[min(680px,70vh)]"
+          className="relative h-[min(420px,56vh)] w-full bg-contain bg-center bg-no-repeat md:h-[min(680px,62vh)]"
           // The small WebP is already cached from the grid, so it shows instantly
           // while the large one loads on top of it.
           style={{ backgroundImage: `url(${item.image.sm})` }}
@@ -154,7 +154,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             alt={title}
             fill
             sizes="(min-width: 768px) 720px, 100vw"
-            className="rounded-[14px] object-contain"
+            className="object-contain"
             priority
           />
         </div>
@@ -164,18 +164,18 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             type="button"
             onClick={() => step(-1)}
             aria-label={t('common.prev')}
-            className="flex h-10 w-10 flex-none items-center justify-center rounded-pill border border-white/20 bg-white/10 text-base text-white transition hover:bg-white/20"
+            className="flex h-12 w-12 flex-none items-center justify-center rounded-full border border-white/40 text-[1.15rem] text-white transition hover:bg-white/20"
           >
             <span aria-hidden="true">←</span>
           </button>
           <div className="min-w-0 text-center">
-            <p className="font-display text-[22px] font-semibold leading-tight text-white">{title}</p>
-            {meta && <p className="mt-0.5 text-xs text-white/60">{meta}</p>}
+            <p className="font-display text-[1.9rem] font-semibold leading-none text-white">{title}</p>
+            {meta && <p className="mt-1.5 text-[.97rem] text-white/75">{meta}</p>}
             <a
               href={full}
               target="_blank"
               rel="noreferrer"
-              className="mt-1 inline-block text-[11.5px] text-white/50 underline-offset-2 hover:text-white hover:underline"
+              className="mt-1 inline-flex items-center text-[.93rem] text-white/75 underline-offset-2 hover:text-white hover:underline"
             >
               {t('gallery.lightbox.full')} ↗
             </a>
@@ -184,7 +184,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             type="button"
             onClick={() => step(1)}
             aria-label={t('common.next')}
-            className="flex h-10 w-10 flex-none items-center justify-center rounded-pill border border-white/20 bg-white/10 text-base text-white transition hover:bg-white/20"
+            className="flex h-12 w-12 flex-none items-center justify-center rounded-full border border-white/40 text-[1.15rem] text-white transition hover:bg-white/20"
           >
             <span aria-hidden="true">→</span>
           </button>

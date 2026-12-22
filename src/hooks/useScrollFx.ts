@@ -1,80 +1,33 @@
 'use client';
 
 import { useEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { onFirstScroll } from '@/lib/loadGsap';
 
 /**
- * Scroll-linked effects, all opt-in through data attributes:
+ * Scroll-linked motion. There is one: the hero moon (`data-moon`) slides out
+ * from behind the artwork while the hero leaves the screen, so the crescent
+ * waxes as you read on. Transform only, scrubbed, nothing is pinned.
  *
- *   data-parallax="-60"  drift this many px over the element's time on screen
- *   data-rule            gold underline draws in (scaleX 0 → 1) on enter
- *   data-rail            process rail fills as its section scrolls past
- *
- * Mount once (SiteShell). Skipped for `prefers-reduced-motion`, which leaves
- * rules and rails at their static CSS state (rules visible, rails empty → shown
- * full via the fallback below).
- *
- * Kept separate from `useReveal` on purpose: reveal tweens own `transform` on
- * `[data-anim]` children, these own `transform` on different nodes, so the two
- * never fight over the same inline style.
+ * Mount once (SiteShell). Skipped for `prefers-reduced-motion`.
  */
 export function useScrollFx() {
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const rails = Array.from(document.querySelectorAll<HTMLElement>('[data-rail]'));
+    const moon = document.querySelector<HTMLElement>('[data-moon]');
+    if (!moon || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    if (reduce) {
-      rails.forEach((el) => (el.style.transform = 'none'));
-      return;
-    }
-
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      // Parallax only where there is a pointer and room: on phones it mostly
-      // reads as layout jitter.
-      const mm = gsap.matchMedia();
-      mm.add('(min-width: 1024px)', () => {
-        document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
-          const dist = Number(el.dataset.parallax) || 0;
-          gsap.to(el, {
-            y: dist,
-            ease: 'none',
-            scrollTrigger: { trigger: el.closest('section,header') ?? el, start: 'top top', end: 'bottom top', scrub: 0.6 },
-          });
-        });
+    return onFirstScroll(({ gsap }) => {
+      const tween = gsap.to(moon, {
+        xPercent: -13,
+        yPercent: 11,
+        ease: 'none',
+        scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom top', scrub: 0.4 },
       });
 
-      document.querySelectorAll<HTMLElement>('[data-rule]').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { scaleX: 0 },
-          { scaleX: 1, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } },
-        );
-      });
-
-      rails.forEach((el) => {
-        const horizontal = window.matchMedia('(min-width: 1024px)').matches;
-        gsap.fromTo(
-          el,
-          horizontal ? { scaleX: 0 } : { scaleY: 0 },
-          {
-            ...(horizontal ? { scaleX: 1 } : { scaleY: 1 }),
-            ease: 'none',
-            scrollTrigger: { trigger: el.parentElement, start: 'top 75%', end: 'bottom 55%', scrub: 0.5 },
-          },
-        );
-      });
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(moon, { clearProps: 'transform' });
+      };
     });
-
-    // Late layout shifts (fonts, images) move trigger positions.
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener('load', refresh);
-    document.fonts?.ready.then(refresh).catch(() => {});
-
-    return () => {
-      window.removeEventListener('load', refresh);
-      ctx.revert();
-    };
   }, []);
 }

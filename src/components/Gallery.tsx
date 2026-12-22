@@ -1,28 +1,51 @@
 'use client';
 
 import Image from 'next/image';
-import { useGalleryItems } from './cms/useGalleryItems';
+import { useState } from 'react';
+import { bundledRatio } from '@/content/gallery';
 import { useI18n } from '@/i18n/useI18n';
+import { useGalleryItems, type GalleryView } from './cms/useGalleryItems';
 import { SectionHeading } from './SectionHeading';
 
+type Placed = { item: GalleryView; index: number; ratio: number };
+type Row = { lead?: Placed; items: Placed[]; ratio: number };
+
+/** Sum of width/height a desktop row aims for: two landscape covers, or three to four squares. */
+const ROW_TARGET = 3;
+/** Rows a phone shows before "see everything"; larger screens always show all of them. */
+const PHONE_ROWS = 2;
+
+const ratioOf = ({ image }: GalleryView) => image.ratio ?? bundledRatio[image.lg] ?? 4 / 3;
+/** Ratio of a stack of pictures that share one width. */
+const stacked = (items: Placed[]) => 1 / items.reduce((sum, p) => sum + 1 / p.ratio, 0);
+
 /**
- * Featured pieces are 2×2. The rest are single cells, except that the last few
- * are widened just enough to close the final row, so any mix of featured and
- * regular items lands with no holes: on phones (2 columns) and md+ (4 columns).
+ * Splits the gallery into rows whose pictures share one height, so nothing is
+ * cropped. "Unggulan" pieces lead their own row, large, with the next two
+ * pieces stacked beside them.
  */
-function spans(featured: boolean[]): string[] {
-  const regular = featured.map((f, i) => (f ? -1 : i)).filter((i) => i >= 0);
-  const cells = featured.length * 1 + featured.filter(Boolean).length * 3;
-  const md = (4 - (cells % 4)) % 4;
-  const sm = regular.length % 2;
-  return featured.map((f, i) => {
-    if (f) return 'col-span-2 row-span-2';
-    const fromEnd = regular.length - 1 - regular.indexOf(i);
-    const cls: string[] = [];
-    if (sm && fromEnd === 0) cls.push('max-md:col-span-2');
-    if (fromEnd < md) cls.push('md:col-span-2');
-    return cls.join(' ');
-  });
+function toRows(items: GalleryView[]): Row[] {
+  const rows: Row[] = [];
+  const queue = items.map((item, index) => ({ item, index, ratio: ratioOf(item) }));
+  let row: Placed[] = [];
+  const flush = () => {
+    if (row.length) rows.push({ items: row, ratio: row.reduce((s, p) => s + p.ratio, 0) });
+    row = [];
+  };
+  while (queue.length) {
+    const next = queue.shift()!;
+    if (next.item.featured) {
+      flush();
+      const side: Placed[] = [];
+      while (side.length < 2 && queue.length && !queue[0].item.featured) side.push(queue.shift()!);
+      rows.push({ lead: next, items: side, ratio: next.ratio + (side.length ? stacked(side) : 0) });
+      continue;
+    }
+    row.push(next);
+    if (row.reduce((s, p) => s + p.ratio, 0) >= ROW_TARGET) flush();
+  }
+  flush();
+  return rows;
 }
 
 type Props = {
@@ -33,44 +56,84 @@ type Props = {
 export function Gallery({ onOpenLightbox }: Props) {
   const { t } = useI18n();
   const items = useGalleryItems();
-  const layout = spans(items.map((i) => i.featured));
+  const rows = toRows(items);
+  const [all, setAll] = useState(false);
+
+  const art = ({ item, index, ratio }: Placed, large: boolean, fill = false) => (
+    <button
+      type="button"
+      onClick={() => onOpenLightbox(index)}
+      className={`art-item flex w-full flex-col text-left ${fill ? 'md:flex-1' : ''}`}
+    >
+      <span className={`art ${fill ? 'md:!aspect-auto md:flex-1' : ''}`} style={{ aspectRatio: ratio }}>
+        <picture>
+          {/* The optimizer is off, so phones are pointed at the small file by hand. */}
+          {large ? <source media="(max-width: 767px)" srcSet={item.image.sm} /> : null}
+          <Image
+            src={large ? item.image.lg : item.image.sm}
+            alt=""
+            fill
+            unoptimized={item.image.gif}
+            loading="lazy"
+            sizes={large ? '(min-width: 768px) 55vw, 100vw' : '(min-width: 768px) 40vw, 100vw'}
+            className="object-cover"
+          />
+        </picture>
+      </span>
+      <span className="block pt-2.5">
+        <span className="art-title block text-[1.02rem] font-semibold leading-tight text-ink transition-colors duration-150">{item.title}</span>
+        {item.meta && <span className="mt-0.5 block text-[.93rem] leading-snug text-muted">{item.meta}</span>}
+      </span>
+    </button>
+  );
+
+  /** Squarish sheets sit two by two on phones; landscape pieces get the full width. */
+  const phoneBasis = (p: Placed) => (p.ratio <= 1.25 ? 'basis-0 max-md:basis-[calc(50%-.5rem)]' : 'basis-0 max-md:basis-full');
 
   return (
-    <section id="gallery" className="relative mx-auto max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-      <SectionHeading eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} intro={t('gallery.intro')} />
+    <section id="gallery" className="band sect">
+      <div className="wrap">
+        <SectionHeading eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} intro={t('gallery.intro')} />
 
-      <div
-        data-anim="stagger"
-        className="mt-10 grid grid-flow-dense auto-rows-[44vw] grid-cols-2 gap-2.5 sm:auto-rows-[210px] md:grid-cols-4 md:gap-3.5 lg:mt-14 lg:auto-rows-[230px]"
-      >
-        {items.map((item, i) => {
-          const { title, meta } = item;
-          return (
-            // GSAP owns this wrapper's transform (direct child of the stagger);
-            // hover motion lives on the inner `.tile`.
-            <div key={item.id} className={layout[i]}>
-              <button
-                type="button"
-                onClick={() => onOpenLightbox(i)}
-                className="tile h-full w-full cursor-zoom-in"
-                aria-label={meta ? `${title}. ${meta}` : title}
-              >
-                <Image
-                  src={item.featured ? item.image.lg : item.image.sm}
-                  alt=""
-                  fill
-                  loading={i < 3 ? 'eager' : 'lazy'}
-                  sizes={item.featured ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 25vw, 50vw'}
-                  className="object-cover"
-                />
-                <span className="tile-cap">
-                  <span className="block font-display text-[19px] font-semibold leading-tight">{title}</span>
-                  {meta && <span className="mt-0.5 block text-[11.5px] text-white/70">{meta}</span>}
-                </span>
-              </button>
+        <div className="mt-12 flex flex-col gap-y-8 lg:mt-16 lg:gap-y-10">
+          {rows.map((row, r) => (
+            <div
+              key={(row.lead ?? row.items[0]).item.id}
+              data-anim="up"
+              className={`${r >= PHONE_ROWS && !all ? 'max-md:hidden' : ''} flex flex-wrap gap-x-4 gap-y-8 md:w-[var(--w)] md:flex-nowrap lg:gap-x-6`}
+              // A short last row keeps the scale of the others instead of blowing up.
+              style={{ '--w': `${Math.min(100, (row.ratio / ROW_TARGET) * (row.lead ? 200 : 118))}%` } as React.CSSProperties}
+            >
+              {row.lead ? (
+                <>
+                  <div className="basis-0 max-md:basis-full" style={{ flexGrow: row.lead.ratio }}>
+                    {art(row.lead, true)}
+                  </div>
+                  {row.items.length ? (
+                    <div className="flex basis-0 flex-col gap-y-8 max-md:basis-full md:gap-y-6" style={{ flexGrow: stacked(row.items) }}>
+                      {row.items.map((p) => (
+                        <div key={p.item.id} className="flex md:flex-1">
+                          {art(p, false, true)}
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                row.items.map((p) => (
+                  <div key={p.item.id} className={phoneBasis(p)} style={{ flexGrow: p.ratio }}>
+                    {art(p, false)}
+                  </div>
+                ))
+              )}
             </div>
-          );
-        })}
+          ))}
+        </div>
+        {rows.length > PHONE_ROWS && !all ? (
+          <button type="button" onClick={() => setAll(true)} className="btn-quiet mt-8 w-full md:hidden">
+            {t('gallery.more', { total: items.length })}
+          </button>
+        ) : null}
       </div>
     </section>
   );

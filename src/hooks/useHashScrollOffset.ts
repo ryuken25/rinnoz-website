@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { getNavOffsetPx, scrollExtraForId } from '@/lib/scrollToSection';
+import { getNavOffsetPx, getAnchorGapPx } from '@/lib/scrollToSection';
 
 /**
  * Old anchors that must keep working — shared links, bookmarks and the pre-
@@ -42,8 +42,7 @@ function rewriteLegacyHash(): string {
 
 /**
  * Safety net for anchor landing. Native hash navigation resolves before the
- * navbar is measured, fonts settle and the desktop story stage injects its
- * height, so the position is re-corrected on a timer ladder.
+ * navbar is measured and fonts settle, so the position is re-corrected on a timer ladder.
  *
  * Deliberately mounted with no dependencies: re-running it on locale or theme
  * change would yank a reading user back to whatever hash is still in the URL.
@@ -59,7 +58,7 @@ export function useHashScrollOffset() {
       if (!target) return;
 
       const navHeight = getNavOffsetPx();
-      const extra = scrollExtraForId(hash);
+      const extra = getAnchorGapPx();
       const y = target.getBoundingClientRect().top + window.scrollY - navHeight - extra;
 
       // 'instant', not 'auto': 'auto' defers to :root{scroll-behavior:smooth},

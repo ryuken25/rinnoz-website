@@ -149,7 +149,7 @@ function Cropper({ src, aspects, onCancel, onDone }: CropperProps) {
       const rect = [Math.max(0, sx / scale), Math.max(0, sy / scale), Math.min(natural.w, sw), Math.min(natural.h, sh)] as const;
       const [lg, sm] = await Promise.all([render(img, ...rect, 1800), render(img, ...rect, 720)]);
       if (lg.size + sm.size > 4 * 1024 * 1024) throw new Error('Hasil crop masih terlalu besar. Coba gambar yang lebih kecil.');
-      onDone(await upload({ sm, lg }));
+      onDone({ ...(await upload({ sm, lg })), ratio: Number((rect[2] / rect[3]).toFixed(3)) });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan.');
       setBusy(false);

@@ -86,7 +86,7 @@ export function AnnouncementPopup() {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6" role="presentation">
-      <button type="button" aria-label="Tutup pengumuman" tabIndex={-1} onClick={close} className="rz-announce-backdrop absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <button type="button" aria-label="Tutup pengumuman" tabIndex={-1} onClick={close} className="rz-announce-backdrop absolute inset-0 bg-black/70" />
       <div
         ref={panel}
         role="dialog"
@@ -104,13 +104,13 @@ export function AnnouncementPopup() {
         >
           ✕
         </button>
-        <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-accent">✦ Pengumuman</p>
+        <p className="eyebrow">Pengumuman</p>
         {a.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.image.lg} alt="" className="mt-4 w-full rounded-[14px] border border-border object-cover" />
+          <img src={a.image.lg} alt="" className="mt-4 w-full rounded-card object-cover" />
         ) : null}
         {a.title?.trim() ? (
-          <h2 id="rz-announce-title" className="mt-3 pr-8 font-display text-[28px] font-semibold leading-tight text-ink">
+          <h2 id="rz-announce-title" className="mt-3 pr-8 font-display text-[34px] font-semibold leading-tight text-ink">
             {a.title}
           </h2>
         ) : null}

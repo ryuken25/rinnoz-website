@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import { orderEmail } from '@/content/socials';
@@ -11,7 +12,7 @@ import {
   type BackgroundKey,
   type StyleKey,
 } from '@/content/pricing';
-import { idrLabel, ratesFrom, usdLabel } from '@/lib/cms/types';
+import { idrLabel, ratesFrom, usdLabel } from '@/lib/cms/content';
 import { useContent } from './cms/ContentProvider';
 import { Slideshow } from './cms/Slideshow';
 import { usePriceText } from './cms/usePriceText';
@@ -76,17 +77,8 @@ const INITIAL: FormState = {
   website: '',
 };
 
-function pillClass(active: boolean) {
-  return [
-    'inline-flex items-center gap-1.5 rounded-full border-[1.5px] px-4 py-2 text-[13.5px] font-semibold transition',
-    active
-      ? 'border-accent bg-soft text-accent2'
-      : 'border-border bg-inputbg text-muted hover:border-accent',
-  ].join(' ');
-}
-
 const inputClass =
-  'w-full rounded-[10px] border-[1.5px] border-border bg-inputbg px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-faint2 focus:border-accent';
+  'w-full rounded-input border border-line bg-inputbg px-3.5 py-3 text-[1rem] text-ink transition-colors placeholder:text-faint focus:border-accent';
 
 export function OrderModal() {
   const { t, ta, locale } = useI18n();
@@ -230,7 +222,11 @@ export function OrderModal() {
     e.preventDefault();
     if (phase === 'sending') return;
     setBanner(null);
-    if (!validate()) return;
+    if (!validate()) {
+      // Take the visitor to the first problem; on phones it is usually off screen.
+      window.setTimeout(() => dialogRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
+      return;
+    }
 
     const payload: OrderRequestPayload = {
       name: form.name.trim(),
@@ -299,7 +295,7 @@ export function OrderModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/75 px-4 py-8 backdrop-blur-sm sm:py-10"
+      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[rgba(3,26,18,.86)] px-0 py-0 sm:px-4 sm:py-10"
       onClick={close}
     >
       <div
@@ -308,14 +304,14 @@ export function OrderModal() {
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full rounded-[18px] border border-border bg-card p-6 shadow-[0_30px_70px_rgba(0,0,0,.5)] sm:p-8 ${done ? 'max-w-[640px]' : 'max-w-[640px] lg:max-w-[1040px]'}`}
+        className={`w-full rz-announce-panel min-h-full bg-card p-5 shadow-shad sm:min-h-0 sm:rounded-card sm:p-9 ${done ? 'max-w-[640px]' : 'max-w-[640px] lg:max-w-[1040px]'}`}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="text-[19px] font-extrabold text-ink">
+            <h2 id={titleId} className="font-display text-[2.6rem] font-semibold leading-none text-ink">
               {t('order.modal.title')}
             </h2>
-            <p className="mt-1 text-[13px] text-muted">
+            <p className="mt-2 text-[1rem] text-muted">
               {t('order.modal.sentTo', { email: orderEmail })}
             </p>
           </div>
@@ -324,7 +320,7 @@ export function OrderModal() {
             type="button"
             onClick={close}
             aria-label={t('common.close')}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-chipbg text-sm text-muted transition hover:text-ink"
+            className="grid h-11 w-11 shrink-0 place-items-center text-[1.2rem] text-ink transition-colors hover:text-accent"
           >
             ✕
           </button>
@@ -332,22 +328,22 @@ export function OrderModal() {
 
         {done ? (
           <div className="flex flex-col gap-3 py-2">
-            <p className="text-base font-bold text-ink">{t('order.modal.sent')}</p>
-            <p className="text-sm leading-relaxed text-muted">{t('order.modal.sentBody')}</p>
+            <p className="font-display text-[2rem] font-semibold leading-none text-ink">{t('order.modal.sent')}</p>
+            <p className="text-[1.03rem] leading-relaxed text-muted">{t('order.modal.sentBody')}</p>
             {publicId ? (
-              <p className="font-mono text-[12.5px] text-faint">
+              <p className="text-[1rem] text-faint">
                 {t('order.modal.sentRef', { id: publicId })}
               </p>
             ) : null}
             {phase === 'stored' ? (
-              <p className="rounded-xl bg-notebg px-4 py-3 text-[13px] leading-relaxed text-muted">
+              <p className="rounded-card bg-notebg px-4 py-3 text-[1rem] leading-relaxed text-muted">
                 {t('order.modal.savedNotEmailed')}
               </p>
             ) : null}
             <button
               type="button"
               onClick={close}
-              className="mt-1 self-start rounded-full bg-btn px-6 py-2.5 text-sm font-bold text-white"
+              className="btn-spell mt-2 self-start"
             >
               {t('common.close')}
             </button>
@@ -355,30 +351,32 @@ export function OrderModal() {
         ) : (
           <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
           <aside className="lg:sticky lg:top-6 lg:order-last" aria-label={tierName}>
-            <div className="grimoire p-2">
+            <div className="flex items-center overflow-hidden rounded-card bg-chipbg lg:block">
+              {/* phones get a thumbnail, so the form itself starts on the first screen */}
+              <Image src={tier.images[0].sm} alt="" width={96} height={96} className="h-[84px] w-[84px] flex-none object-cover lg:hidden" />
               <Slideshow
                 images={tier.images}
                 alt={`${form.commissionStyle} ${tierName}`}
-                sizes="(min-width: 1024px) 340px, 90vw"
-                className="aspect-[4/3] w-full rounded-[10px] lg:aspect-[4/5]"
+                sizes="340px"
+                className="hidden aspect-[4/5] w-full lg:block"
                 prevLabel={t('common.prev')}
                 nextLabel={t('common.next')}
               />
-              <div className="flex items-baseline justify-between gap-3 px-1.5 pb-1 pt-3">
+              <div className="flex flex-1 items-baseline justify-between gap-3 px-4 py-4">
                 <span className="min-w-0">
-                  <span className="block text-[11.5px] uppercase tracking-[.14em] text-faint">{form.commissionStyle}</span>
-                  <span className="block font-display text-[21px] font-semibold leading-tight text-ink">{tierName}</span>
+                  <span className="block text-[.95rem] text-muted">{form.commissionStyle}</span>
+                  <span className="block text-[1.2rem] font-bold leading-tight text-ink">{tierName}</span>
                 </span>
                 <span className="flex-none text-right">
-                  <span className="block font-display text-[22px] font-bold leading-none text-accent2">{usdLabel(tier.usd)}</span>
-                  <span className="text-[11.5px] text-faint">{idrLabel(tier.idrK)} / {t('pricing.estimator.perChar')}</span>
+                  <span className="block text-[1.2rem] font-bold leading-tight text-ink">{usdLabel(tier.usd)}</span>
+                  <span className="text-[.93rem] text-muted">{idrLabel(tier.idrK)} / {t('pricing.estimator.perChar')}</span>
                 </span>
               </div>
             </div>
           </aside>
-          <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+          <form onSubmit={submit} noValidate className="flex flex-col gap-7">
             {banner ? (
-              <p role="alert" className="rounded-xl bg-notebg px-4 py-3 text-[13px] text-ink">
+              <p role="alert" className="rounded-card border border-error px-4 py-3 text-[1rem] text-ink">
                 {banner}
               </p>
             ) : null}
@@ -391,7 +389,7 @@ export function OrderModal() {
                     type="button"
                     aria-pressed={form.preferredContact === c.value}
                     onClick={() => update('preferredContact', c.value)}
-                    className={pillClass(form.preferredContact === c.value)}
+                    className="choice"
                   >
                     {c.icon ? <BrandIcon name={c.icon} size={15} /> : null}
                     {c.value}
@@ -411,7 +409,7 @@ export function OrderModal() {
                       update('commissionStyle', style);
                       update('type', pricing[style][0].type);
                     }}
-                    className={pillClass(form.commissionStyle === style)}
+                    className="choice"
                   >
                     {style}
                   </button>
@@ -427,7 +425,7 @@ export function OrderModal() {
                     type="button"
                     aria-pressed={form.type === crop}
                     onClick={() => update('type', crop)}
-                    className={pillClass(form.type === crop)}
+                    className="choice"
                   >
                     {crop}
                   </button>
@@ -442,7 +440,7 @@ export function OrderModal() {
                   disabled={form.characterCount <= MIN_CHARACTERS}
                   onClick={() => update('characterCount', form.characterCount - 1)}
                 />
-                <span className="min-w-5 text-center text-sm font-bold text-ink">
+                <span className="min-w-6 text-center text-[1.2rem] font-bold text-ink">
                   {form.characterCount}
                 </span>
                 <StepButton
@@ -459,7 +457,7 @@ export function OrderModal() {
                   type="button"
                   aria-pressed={form.background === 'Simple'}
                   onClick={() => update('background', 'Simple')}
-                  className={pillClass(form.background === 'Simple')}
+                  className="choice"
                 >
                   {t('order.modal.backgroundSimple')}
                 </button>
@@ -467,10 +465,10 @@ export function OrderModal() {
                   type="button"
                   aria-pressed={form.background === 'Complex'}
                   onClick={() => update('background', 'Complex')}
-                  className={pillClass(form.background === 'Complex')}
+                  className="choice"
                 >
                   {t('order.modal.backgroundComplex')}
-                  <span className="text-[11.5px] font-semibold text-faint2">
+                  <span className="text-[.9rem] font-medium opacity-80">
                     {price(t('pricing.estimator.complexNote'))}
                   </span>
                 </button>
@@ -485,12 +483,12 @@ export function OrderModal() {
                     type="button"
                     aria-pressed={form.paymentMethod === p.value}
                     onClick={() => update('paymentMethod', p.value)}
-                    className={pillClass(form.paymentMethod === p.value)}
+                    className="choice"
                   >
                     {p.icon ? <BrandIcon name={p.icon} size={15} /> : null}
                     {p.value}
                     {p.value === 'PayPal' ? (
-                      <span className="text-[11.5px] font-semibold text-faint2">
+                      <span className="text-[.9rem] font-medium opacity-80">
                         {t('order.modal.paypalNote')}
                       </span>
                     ) : null}
@@ -499,12 +497,12 @@ export function OrderModal() {
               </div>
             </Field>
 
-            <div className="flex items-baseline justify-between gap-3 rounded-xl bg-notebg px-4 py-3">
-              <span className="text-[12.5px] text-muted">{t('order.modal.estimate')}</span>
-              <span className="text-[15px] font-extrabold text-accent2">{est.label}</span>
+            <div className="flex items-baseline justify-between gap-3 border-y border-border py-4">
+              <span className="text-[1rem] text-muted">{t('order.modal.estimate')}</span>
+              <span className="text-[1.4rem] font-bold leading-none text-ink">{est.label}</span>
             </div>
             {form.background === 'Complex' ? (
-              <p className="-mt-2 px-1 text-[12px] leading-snug text-muted">{price(t('pricing.estimator.complexHint'))}</p>
+              <p className="-mt-3 text-[.95rem] leading-snug text-muted">{price(t('pricing.estimator.complexHint'))}</p>
             ) : null}
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -545,23 +543,24 @@ export function OrderModal() {
               onChange={(v) => update('references', v)}
             />
 
-            <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted">
+            <label className="flex items-start gap-3 text-[1rem] font-normal leading-relaxed text-muted">
               <input
                 type="checkbox"
                 checked={form.tos}
+                aria-invalid={fieldErrors.tos ? true : undefined}
                 onChange={(e) => update('tos', e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--btn)]"
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--btn)]"
               />
               <span>
                 {t('order.modal.agreePrefix')}{' '}
-                <a href="#terms" onClick={close} className="text-accent underline">
+                <a href="#terms" onClick={close} className="link text-ink">
                   {t('order.modal.termsLink')}
                 </a>{' '}
                 {t('order.modal.agreeSuffix')}
               </span>
             </label>
             {fieldErrors.tos ? (
-              <p className="-mt-3 text-[12.5px] text-rose-400">{fieldErrors.tos}</p>
+              <p className="-mt-4 text-[.95rem] text-error">{fieldErrors.tos}</p>
             ) : null}
 
             {/* Honeypot — hidden from people and assistive tech alike. */}
@@ -580,19 +579,19 @@ export function OrderModal() {
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full rounded-full bg-btn px-6 py-3.5 text-[15px] font-bold text-white transition enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
+                className="btn-spell w-full text-[1.08rem]"
               >
                 {sending ? t('order.modal.sending') : t('order.modal.submit')}
               </button>
 
               {phase === 'failed' ? (
-                <div className="mt-3 flex flex-col gap-2 rounded-xl bg-notebg px-4 py-3">
-                  <p className="text-[13px] font-bold text-ink">{t('order.modal.failed')}</p>
-                  <p className="text-[13px] leading-relaxed text-muted">
+                <div className="mt-3 flex flex-col gap-2 rounded-card border border-error px-4 py-3">
+                  <p className="text-[1rem] font-bold text-ink">{t('order.modal.failed')}</p>
+                  <p className="text-[1rem] leading-relaxed text-muted">
                     {banner ?? t('order.modal.failedBody')}
                   </p>
                   {mailtoUrl ? (
-                    <a href={mailtoUrl} className="text-[13px] font-bold text-accent2 underline">
+                    <a href={mailtoUrl} className="link text-[1rem] font-semibold text-ink">
                       {t('order.modal.emailInstead')}
                     </a>
                   ) : null}
@@ -620,10 +619,10 @@ function Field({
 }) {
   return (
     <fieldset className="border-0 p-0">
-      <legend className="mb-2.5 flex items-center gap-2 p-0 text-sm font-semibold text-ink">
+      <legend className="mb-2.5 flex items-baseline gap-2 p-0 text-[1rem] font-semibold text-ink">
         {label}
         {required && requiredText ? (
-          <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-bold text-accent2">
+          <span className="text-[.88rem] font-normal text-faint">
             {requiredText}
           </span>
         ) : null}
@@ -648,7 +647,7 @@ function StepButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label === '+' ? 'increase' : 'decrease'}
-      className="flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-border bg-inputbg text-sm font-bold text-muted transition enabled:hover:border-accent disabled:opacity-40"
+      className="stepper"
     >
       {label}
     </button>
@@ -679,15 +678,15 @@ function TextField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="flex items-center gap-2 text-sm font-semibold text-ink">
+      <label htmlFor={id} className="flex items-baseline gap-2 text-[1rem] font-semibold text-ink">
         {label}
         {requiredText ? (
-          <span className="rounded-full bg-soft px-2 py-0.5 text-[11px] font-bold text-accent2">
+          <span className="text-[.88rem] font-normal text-faint">
             {requiredText}
           </span>
         ) : null}
         {optionalText ? (
-          <span className="rounded-full bg-chipbg px-2 py-0.5 text-[11px] font-bold text-faint">
+          <span className="text-[.88rem] font-normal text-faint">
             {optionalText}
           </span>
         ) : null}
@@ -716,7 +715,7 @@ function TextField({
         />
       )}
       {error ? (
-        <p id={errorId} className="text-[12.5px] text-rose-400">
+        <p id={errorId} className="text-[.95rem] text-error">
           {error}
         </p>
       ) : null}
