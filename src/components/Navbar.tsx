@@ -7,6 +7,7 @@ import { LOCALES, LOCALE_LABELS } from '@/i18n/config';
 import { scrollToSection } from '@/lib/scrollToSection';
 import { openOrder } from '@/lib/orderBus';
 import { Crescent } from './Crescent';
+import { WitchHat } from './Witchery';
 import { ThemeToggle } from './ThemeToggle';
 import { AdminBar } from './cms/AdminBar';
 import { useContent } from './cms/ContentProvider';
@@ -98,9 +99,12 @@ export function Navbar() {
             e.preventDefault();
             go('top');
           }}
-          className="flex shrink-0 items-center gap-1.5 font-display text-[1.95rem] font-semibold leading-none text-ink"
+          className="flex shrink-0 items-center gap-1.5 font-display text-[1.8rem] min-[360px]:text-[1.95rem] font-semibold leading-none text-ink"
         >
-          <Crescent className="h-[19px] w-[19px] text-moon" />
+          <span className="relative mt-1.5 flex-none">
+            <Crescent className="h-[21px] w-[21px] text-moon" />
+            <WitchHat className="absolute -left-[3px] bottom-[60%] w-[21px] max-w-none" />
+          </span>
           RinnOZ
         </a>
 
@@ -114,7 +118,7 @@ export function Navbar() {
                 go(id);
               }}
               aria-current={active === id ? 'true' : undefined}
-              className={`relative px-3 py-2.5 text-[.98rem] font-medium transition-colors duration-150 after:absolute after:inset-x-3 after:bottom-1.5 after:h-[2px] after:origin-left after:bg-accent after:transition-transform after:duration-300 ${
+              className={`relative whitespace-nowrap px-2 py-2.5 text-[.98rem] xl:px-3 font-medium transition-colors duration-150 after:absolute after:inset-x-2 xl:after:inset-x-3 after:bottom-1.5 after:h-[2px] after:origin-left after:bg-accent after:transition-transform after:duration-300 ${
                 active === id ? 'text-ink after:scale-x-100' : 'text-muted after:scale-x-0 hover:text-ink'
               }`}
             >
@@ -155,8 +159,8 @@ export function Navbar() {
             }}
             className="nav-cta btn-spell !min-h-[44px] flex-none whitespace-nowrap !px-3 !py-2 text-[.95rem] min-[360px]:!px-4 sm:!px-5"
           >
-            <span className="hidden sm:inline">{t('nav.cta')}</span>
-            <span className="sm:hidden">{t('nav.ctaShort')}</span>
+            <span className="hidden sm:inline lg:hidden xl:inline">{t('nav.cta')}</span>
+            <span className="sm:hidden lg:inline xl:hidden">{t('nav.ctaShort')}</span>
           </a>
 
           <button
@@ -164,13 +168,9 @@ export function Navbar() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="nav-mobile-menu"
-            aria-label={t('nav.menu')}
-            className="-mr-2 grid h-11 w-11 place-items-center lg:hidden"
+            className={`flex min-h-[44px] flex-none items-center justify-center whitespace-nowrap font-semibold leading-none text-ink lg:hidden ${locale === 'jp' ? 'text-[.95rem]' : 'font-display text-[1.45rem]'}`}
           >
-            <span aria-hidden="true" className="relative block h-[14px] w-[22px]">
-              <span className={`absolute left-0 h-[2px] w-full bg-ink transition-transform duration-200 ${open ? 'top-[6px] rotate-45' : 'top-[2px]'}`} />
-              <span className={`absolute left-0 h-[2px] w-full bg-ink transition-transform duration-200 ${open ? 'top-[6px] -rotate-45' : 'top-[10px]'}`} />
-            </span>
+            {open ? t('common.close') : t('nav.menu')}
           </button>
         </div>
       </div>
@@ -186,7 +186,7 @@ export function Navbar() {
                   e.preventDefault();
                   go(id);
                 }}
-                className="flex items-center border-b border-divider py-2 text-[1.3rem] font-semibold leading-none text-ink transition-colors duration-150 hover:text-accent"
+                className="flex items-center border-b border-divider py-2 font-display text-[2rem] font-semibold leading-none text-ink transition-colors duration-150 hover:text-accent"
               >
                 {t(`nav.${id}`)}
               </a>
