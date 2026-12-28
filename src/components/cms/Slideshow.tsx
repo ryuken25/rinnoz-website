@@ -13,38 +13,64 @@ type Props = {
   className?: string;
   prevLabel?: string;
   nextLabel?: string;
+  pauseLabel?: string;
+  playLabel?: string;
 };
 
 /**
  * Cross-fading slideshow used for the tier previews (pricing card and order
  * form). Loops forever, advancing every 5 s; pressing prev/next or a dot
  * restarts the countdown, so a visitor who is looking at one image gets a full
- * 5 s on it. Reduced motion turns autoplay off. Swipe on touch screens.
+ * 5 s on it. The pause button (WCAG 2.2.2) and reduced motion stop autoplay, and
+ * it rests while off screen. Only the current picture and the next one are
+ * fetched, so a phone never downloads slides nobody reaches. Swipe on touch screens.
  */
-export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', className = '', prevLabel = 'Previous', nextLabel = 'Next' }: Props) {
+export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', className = '', prevLabel = 'Previous', nextLabel = 'Next', pauseLabel = 'Pause', playLabel = 'Play' }: Props) {
+  const root = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set([0]));
   const [index, setIndex] = useState(0);
   const touchX = useRef<number | null>(null);
   const count = images.length;
   const key = images.map((i) => i.sm).join('|');
 
   // New set of images (another tier): start from the first.
-  useEffect(() => setIndex(0), [key]);
+  useEffect(() => {
+    setIndex(0);
+    setSeen(new Set([0]));
+  }, [key]);
+
+  useEffect(() => {
+    setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    if (root.current) io.observe(root.current);
+    return () => io.disconnect();
+  }, []);
+
+  // Fetch the current slide and the one after it, once the slideshow is on screen.
+  useEffect(() => {
+    if (visible) setSeen((prev) => new Set(prev).add(index).add((index + 1) % Math.max(1, count)));
+  }, [visible, index, count]);
 
   const go = useCallback((d: number) => setIndex((i) => (i + d + count) % count), [count]);
 
   useEffect(() => {
-    if (count < 2) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (count < 2 || paused || reduced || !visible) return;
     const id = window.setInterval(() => {
       if (!document.hidden) go(1);
     }, intervalMs);
     return () => window.clearInterval(id);
-  }, [count, intervalMs, go, index]);
+  }, [count, intervalMs, go, index, paused, reduced, visible]);
 
   if (!count) return null;
 
   return (
     <div
+      ref={root}
+      role="group"
+      aria-label={alt}
       className={`group relative overflow-hidden bg-chipbg ${className}`}
       onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
       onTouchEnd={(e) => {
@@ -55,7 +81,7 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
       }}
       aria-roledescription="carousel"
     >
-      {images.map((img, i) => (
+      {images.map((img, i) => (i === index || seen.has(i)) && (
         <Image
           key={`${img.sm}-${i}`}
           src={img.gif ? img.lg : img.sm}
@@ -64,7 +90,7 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
           fill
           sizes={sizes}
           unoptimized={img.gif}
-          loading={i === 0 ? 'eager' : 'lazy'}
+          loading="lazy"
           className={`object-cover transition-opacity duration-700 ${i === index ? 'opacity-100' : 'opacity-0'}`}
         />
       ))}
@@ -87,6 +113,18 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
           >
             <span aria-hidden="true">→</span>
           </button>
+          {reduced ? null : (
+            <button
+              type="button"
+              onClick={() => setPaused((v) => !v)}
+              aria-label={paused ? playLabel : pauseLabel}
+              className="absolute bottom-1 right-2 grid h-9 w-9 place-items-center rounded-full bg-black/65 text-white transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5" fill="currentColor">
+                {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
+              </svg>
+            </button>
+          )}
           <div className="absolute inset-x-0 bottom-0 flex justify-center">
             {images.map((_, i) => (
               <button

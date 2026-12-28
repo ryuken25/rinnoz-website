@@ -168,6 +168,8 @@ export function PricingSection({ onOrder }: Props) {
                   className="aspect-square w-full"
                   prevLabel={t('common.prev')}
                   nextLabel={t('common.next')}
+                pauseLabel={t('common.pause')}
+                playLabel={t('common.play')}
                 />
               </div>
 

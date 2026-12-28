@@ -130,7 +130,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
         }}
       >
         <div className="flex w-full items-center justify-between gap-3">
-          <span className="text-[.95rem] text-white/75">
+          <span aria-live="polite" className="text-[.95rem] text-white/75">
             {t('gallery.lightbox.counter', { current: index + 1, total })}
           </span>
           <button
@@ -138,7 +138,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             onClick={onClose}
             className="rounded-pill px-2 py-1 text-[1rem] text-white/85 transition hover:text-white"
           >
-            {t('gallery.lightbox.close')} ✕
+            {t('gallery.lightbox.close')} <span aria-hidden="true">✕</span>
           </button>
         </div>
 
@@ -148,15 +148,14 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
           // while the large one loads on top of it.
           style={{ backgroundImage: `url(${item.image.sm})` }}
         >
-          <Image
-            key={item.image.lg}
-            src={item.image.lg}
-            alt={title}
-            fill
-            sizes="(min-width: 768px) 720px, 100vw"
-            className="object-contain"
-            priority
-          />
+          <picture key={item.image.lg}>
+            {/* Phones get a 1080px file for the bundled art, about half the bytes. */}
+            {item.image.lg.startsWith('/rinnozuki/opt/') ? (
+              <source media="(max-width: 767px)" srcSet={item.image.lg.replace('-lg.webp', '-md.webp')} />
+            ) : null}
+            {/* Not `priority`: its preload ignores the phone source and would fetch both files. */}
+            <Image src={item.image.lg} alt={title} fill loading="eager" fetchPriority="high" sizes="(min-width: 768px) 720px, 100vw" className="object-contain" />
+          </picture>
         </div>
 
         <div className="flex w-full items-center justify-between gap-4">
@@ -168,7 +167,7 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
           >
             <span aria-hidden="true">←</span>
           </button>
-          <div className="min-w-0 text-center">
+          <div aria-live="polite" className="min-w-0 text-center">
             <p className="font-display text-[1.9rem] font-semibold leading-none text-white">{title}</p>
             {meta && <p className="mt-1.5 text-[.97rem] text-white/75">{meta}</p>}
             <a
