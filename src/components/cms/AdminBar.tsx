@@ -52,7 +52,7 @@ export function AdminBar() {
             type="button"
             onClick={logout}
             disabled={busy}
-            className="rounded-full px-3 py-1 font-semibold text-white/75 transition hover:bg-white/10 hover:text-white disabled:opacity-60"
+            className="rounded-[3px] px-3 py-1 font-semibold text-white/75 transition hover:bg-white/10 hover:text-white disabled:opacity-60"
           >
             {busy ? 'Keluar…' : 'Logout'}
           </button>

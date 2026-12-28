@@ -30,13 +30,11 @@ export function LoginForm() {
     setBusy(false);
   };
 
-  const input =
-    'w-full rounded-[10px] border-[1.5px] border-border bg-inputbg px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-faint2 focus:border-accent';
+  const input = 'field';
 
   return (
     <form onSubmit={submit} className="grimoire w-full max-w-[380px] px-6 py-8 sm:px-8">
-      <p className="ornament">Ruang kerja</p>
-      <h1 className="h-display mt-2 text-[40px] text-ink">Masuk admin</h1>
+      <h1 className="h-display text-[40px] text-ink">Masuk admin</h1>
       <p className="mt-1 text-[13.5px] text-muted">Khusus Rinn. Tamu bisa balik ke <a href="/" className="text-accent2 underline">halaman utama</a>.</p>
 
       <label className="mt-6 block text-[13px] font-semibold text-muted">
@@ -49,7 +47,7 @@ export function LoginForm() {
       </label>
 
       {error ? (
-        <p role="alert" className="mt-4 rounded-[10px] bg-notebg px-3.5 py-2.5 text-[13px] text-ink">
+        <p role="alert" className="mt-4 bg-notebg px-3.5 py-2.5 text-[13px] text-ink">
           {error}
         </p>
       ) : null}

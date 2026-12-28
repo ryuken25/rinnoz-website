@@ -105,14 +105,13 @@ export function AnnouncementPopup() {
           type="button"
           onClick={close}
           aria-label={t('common.close')}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-[18px] text-muted transition hover:bg-chipbg hover:text-ink"
+          className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center text-[18px] text-ink transition hover:text-accent"
         >
           ✕
         </button>
-        <p className="eyebrow">{t('common.announcement')}</p>
         {a.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.image.lg} alt="" className="mt-4 w-full rounded-card object-cover" />
+          <img src={a.image.lg} alt="" className="mt-8 w-full object-cover" />
         ) : null}
         {a.title?.trim() ? (
           <h2 id="rz-announce-title" className="mt-3 pr-8 font-display text-[34px] font-semibold leading-tight text-ink">

@@ -423,7 +423,7 @@ export function CanvasEditor({ value, onChange, onClose, title }: { value: CmsCa
         <span className="mx-1 h-5 w-px bg-[var(--divider)]" />
         <div className="flex rounded-full border border-border p-0.5 text-[12px]" role="group" aria-label="Pratinjau layar">
           {(['desktop', 'phone'] as const).map((d) => (
-            <button key={d} type="button" onClick={() => setDevice(d)} aria-pressed={device === d} className={`rounded-full px-2.5 py-0.5 font-semibold ${device === d ? 'bg-soft text-accent2' : 'text-muted'}`}>
+            <button key={d} type="button" onClick={() => setDevice(d)} aria-pressed={device === d} className={`rounded-[3px] px-2.5 py-0.5 font-semibold ${device === d ? 'bg-soft text-accent2' : 'text-muted'}`}>
               {d === 'desktop' ? 'Desktop' : 'HP'}
             </button>
           ))}
@@ -534,7 +534,7 @@ export function CanvasEditor({ value, onChange, onClose, title }: { value: CmsCa
                     tabIndex={0}
                     onClick={() => setSelected(l.id)}
                     onKeyDown={(e) => e.key === 'Enter' && setSelected(l.id)}
-                    className={`flex items-center gap-2 rounded-[10px] px-2 py-1.5 text-[12.5px] ${l.id === selected ? 'bg-soft text-ink' : 'text-muted hover:bg-chipbg'}`}
+                    className={`flex items-center gap-2 rounded-card px-2 py-1.5 text-[12.5px] ${l.id === selected ? 'bg-soft text-ink' : 'text-muted hover:bg-chipbg'}`}
                   >
                     <LayerIcon layer={l} />
                     <span className={`min-w-0 flex-1 truncate ${l.hidden ? 'line-through opacity-60' : ''}`}>{l.name || (l.type === 'text' ? l.text?.slice(0, 24) : l.type)}</span>
@@ -588,7 +588,7 @@ export function CanvasEditor({ value, onChange, onClose, title }: { value: CmsCa
                     <input type="color" aria-label="Warna teks" value={layer.color ?? '#f6efe2'} onChange={(e) => updateLayer(layer.id, { color: e.target.value }, 'color')} className="h-8 !w-10 flex-none cursor-pointer rounded-[6px] border border-border bg-transparent p-0.5" />
                     <div className="flex rounded-full border border-border p-0.5" role="group" aria-label="Rata teks">
                       {(['left', 'center', 'right'] as const).map((a) => (
-                        <button key={a} type="button" aria-pressed={(layer.align ?? 'left') === a} onClick={() => updateLayer(layer.id, { align: a })} className={`rounded-full px-2.5 py-0.5 text-[12px] ${(layer.align ?? 'left') === a ? 'bg-soft text-accent2' : 'text-muted'}`}>
+                        <button key={a} type="button" aria-pressed={(layer.align ?? 'left') === a} onClick={() => updateLayer(layer.id, { align: a })} className={`rounded-[3px] px-2.5 py-0.5 text-[12px] ${(layer.align ?? 'left') === a ? 'bg-soft text-accent2' : 'text-muted'}`}>
                           {a === 'left' ? 'Kiri' : a === 'center' ? 'Tengah' : 'Kanan'}
                         </button>
                       ))}
@@ -685,7 +685,7 @@ function layerStyleCursor(l: CmsLayer): React.CSSProperties {
 
 function ToolButton({ onClick, icon, label: text }: { onClick: () => void; icon: string; label: string }) {
   return (
-    <button type="button" onClick={onClick} className="flex flex-none items-center gap-2 rounded-[10px] border border-border bg-inputbg px-3 py-2 text-left text-[12.5px] font-semibold text-muted transition hover:border-accent hover:text-ink lg:w-full">
+    <button type="button" onClick={onClick} className="flex flex-none items-center gap-2 rounded-card border border-border bg-inputbg px-3 py-2 text-left text-[12.5px] font-semibold text-muted transition hover:border-accent hover:text-ink lg:w-full">
       <span aria-hidden="true" className="grid h-6 w-6 place-items-center rounded-[6px] bg-chipbg font-display text-[14px] text-accent2">{icon}</span>
       {text}
     </button>

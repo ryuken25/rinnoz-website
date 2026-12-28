@@ -82,14 +82,14 @@ function PageMap({ blocks, order, onAdd, onPick, readOnly }: { blocks: CmsBlock[
   const slot = (placement: BlockPlacement) => {
     const here = blocks.filter((b) => b.placement === placement);
     return (
-      <li key={placement} className="flex flex-wrap items-center gap-1.5 rounded-[10px] border border-dashed border-border px-3 py-2">
+      <li key={placement} className="flex flex-wrap items-center gap-1.5 rounded-card border border-dashed border-border px-3 py-2">
         {here.map((b) => (
           <button
             key={b.id}
             type="button"
             onClick={() => onPick?.(b.id)}
             disabled={readOnly}
-            className={`rounded-full px-3 py-1 text-[12.5px] font-semibold ${b.visible ? 'bg-soft text-accent2' : 'bg-chipbg text-faint line-through'}`}
+            className={`rounded-[3px] px-3 py-1 text-[12.5px] font-semibold ${b.visible ? 'bg-soft text-accent2' : 'bg-chipbg text-faint line-through'}`}
           >
             {b.title?.trim() || 'Tanpa judul'}
           </button>
@@ -97,14 +97,14 @@ function PageMap({ blocks, order, onAdd, onPick, readOnly }: { blocks: CmsBlock[
         {readOnly ? (
           here.length ? null : <span className="px-1 text-[12px] text-faint2">kosong</span>
         ) : (
-          <button type="button" onClick={() => onAdd?.(placement)} className="rounded-full px-2.5 py-1 text-[12px] font-semibold text-faint hover:text-ink" aria-label={`Tambah kanvas: ${PLACEMENT_LABEL[placement]}`}>
+          <button type="button" onClick={() => onAdd?.(placement)} className="rounded-[3px] px-2.5 py-1 text-[12px] font-semibold text-faint hover:text-ink" aria-label={`Tambah kanvas: ${PLACEMENT_LABEL[placement]}`}>
             + taruh di sini
           </button>
         )}
       </li>
     );
   };
-  const fixed = (label: string) => <li className="rounded-[10px] bg-chipbg px-3 py-2 text-[13px] font-semibold text-muted">{label}</li>;
+  const fixed = (label: string) => <li className="rounded-card bg-chipbg px-3 py-2 text-[13px] font-semibold text-muted">{label}</li>;
   return (
     <Card
       title="Peta halaman"
@@ -137,7 +137,7 @@ function LayoutTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
       <Card title="Urutan section" sub="Atur mana yang di atas, mana yang di bawah. Hero selalu paling atas. Menu navigasi dan daftar halaman di footer ikut urutan ini. Section custom ikut pindah bersama section di atasnya. Jangan lupa Simpan.">
         <ol className="flex list-none flex-col gap-2 p-0">
-          <li className="flex items-center gap-3 rounded-[12px] border border-border bg-chipbg px-4 py-3 opacity-80">
+          <li className="flex items-center gap-3 rounded-card border border-border bg-chipbg px-4 py-3 opacity-80">
             <span className="w-6 text-center font-display text-[18px] font-semibold text-faint">1</span>
             <span>
               <span className="block text-[15px] font-semibold text-ink">Hero</span>
@@ -145,7 +145,7 @@ function LayoutTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
             </span>
           </li>
           {order.map((id, i) => (
-            <li key={id} className="flex items-center gap-3 rounded-[12px] border border-border bg-inputbg px-4 py-3">
+            <li key={id} className="flex items-center gap-3 rounded-card border border-border bg-inputbg px-4 py-3">
               <span className="w-6 text-center font-display text-[18px] font-semibold text-accent">{i + 2}</span>
               <span className="min-w-0">
                 <span className="block text-[15px] font-semibold text-ink">{SECTION_INFO[id].label}</span>
@@ -186,10 +186,10 @@ function move<T>(list: T[], from: number, to: number): T[] {
 }
 
 const inputCls =
-  'w-full rounded-[10px] border-[1.5px] border-border bg-inputbg px-3 py-2 text-[14px] text-ink outline-none transition placeholder:text-faint2 focus:border-accent';
+  'field !text-[15px]';
 const labelCls = 'block text-[12.5px] font-semibold text-muted';
 const iconBtn =
-  'grid h-8 w-8 place-items-center rounded-full border border-border bg-inputbg text-[13px] text-muted transition hover:border-accent hover:text-ink disabled:opacity-30';
+  'grid h-8 w-8 place-items-center rounded-full bg-chipbg text-[14px] text-ink transition hover:bg-soft disabled:opacity-30';
 
 /* ------------------------------------------------------------------------ */
 /*  Dashboard                                                                */
@@ -310,9 +310,9 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
   const current = TABS.find((t) => t.id === tab)!;
 
   return (
-    <div className="min-h-[100svh]">
+    <div className="admin-desk min-h-[100svh]">
       {/* top bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-navbg backdrop-blur-lg">
+      <header className="sticky top-0 z-40 border-b border-border bg-navbg">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <a href="/admin" className="font-display text-[22px] font-semibold text-ink">
             Rinn<span className="text-accent">OZ</span> <span className="text-[15px] italic text-faint">admin</span>
@@ -326,7 +326,7 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
             <a href="/" target="_blank" rel="noreferrer" className="btn-quiet !px-4 !py-1.5 text-[13px]">
               Lihat situs ↗
             </a>
-            <button type="button" onClick={logout} className="rounded-full px-3 py-1.5 text-[13px] font-semibold text-muted hover:text-ink">
+            <button type="button" onClick={logout} className="rounded-[3px] px-3 py-1.5 text-[13px] font-semibold text-muted hover:text-ink">
               Logout
             </button>
           </div>
@@ -340,7 +340,7 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
                 type="button"
                 onClick={() => setTab(t.id)}
                 aria-current={tab === t.id ? 'page' : undefined}
-                className={`relative flex-none rounded-full px-4 py-1.5 text-[13.5px] font-semibold transition ${tab === t.id ? 'bg-soft text-accent2' : 'text-muted hover:text-ink'}`}
+                className={`relative flex-none border-b-[3px] px-3.5 py-2 text-[14.5px] font-semibold transition ${tab === t.id ? 'border-moon text-ink' : 'border-transparent text-muted hover:text-ink'}`}
               >
                 {t.label}
                 {dirty ? <span aria-label="belum disimpan" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent" /> : null}
@@ -389,7 +389,7 @@ export function AdminDashboard({ orders, ordersError, health }: { orders: OrderR
       </main>
 
       {toast ? (
-        <div role="status" className={`fixed bottom-5 left-1/2 z-[95] w-[min(92vw,520px)] -translate-x-1/2 rounded-[14px] border px-4 py-3 text-[13.5px] shadow-shad ${toast.kind === 'ok' ? 'border-accent bg-card text-ink' : 'border-rose-400 bg-card text-ink'}`}>
+        <div role="status" className={`fixed bottom-5 left-1/2 z-[95] w-[min(92vw,520px)] -translate-x-1/2 rounded-card border px-4 py-3 text-[13.5px] shadow-shad ${toast.kind === 'ok' ? 'border-accent bg-card text-ink' : 'border-rose-400 bg-card text-ink'}`}>
           {toast.text}
         </div>
       ) : null}
@@ -401,7 +401,7 @@ type SetFn = <K extends ContentSection>(key: K, value: SiteContent[K] | ((prev: 
 
 function Pill({ ok, on, off }: { ok: boolean; on: string; off: string }) {
   return (
-    <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${ok ? 'border-border text-muted' : 'border-accent text-accent2'}`}>
+    <span className={`flex items-center gap-1.5 font-semibold ${ok ? 'text-muted' : 'text-accent2'}`}>
       <i className={`h-1.5 w-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}`} aria-hidden="true" />
       {ok ? on : off}
     </span>
@@ -409,27 +409,27 @@ function Pill({ ok, on, off }: { ok: boolean; on: string; off: string }) {
 }
 
 function Note({ children }: { children: React.ReactNode }) {
-  return <p className="mb-4 rounded-[12px] border border-dashed border-border bg-notebg px-4 py-3 text-[13.5px] text-muted">{children}</p>;
+  return <p className="mb-4 rounded-card border border-dashed border-border bg-notebg px-4 py-3 text-[13.5px] text-muted">{children}</p>;
 }
 
 function SaveBar({ dirty, saving, onSave, onRevert, onReset }: { dirty: boolean; saving: boolean; onSave: () => void; onRevert: () => void; onReset: () => void }) {
   const [confirmReset, setConfirmReset] = useState(false);
   return (
-    <div className="sticky top-[108px] z-30 mb-6 flex flex-wrap items-center gap-2 rounded-[14px] border border-border bg-card px-4 py-2.5 shadow-shad">
+    <div className="sticky top-[108px] z-30 mb-6 flex flex-wrap items-center gap-2 border-b border-border bg-canvas px-0 py-2.5">
       <span className={`text-[13px] font-semibold ${dirty ? 'text-accent2' : 'text-faint'}`}>{dirty ? 'Ada perubahan yang belum disimpan' : 'Semua tersimpan'}</span>
       <span className="ml-auto flex flex-wrap items-center gap-2">
         {confirmReset ? (
           <>
             <span className="text-[12.5px] text-muted">Kembalikan ke isi bawaan?</span>
-            <button type="button" onClick={() => { setConfirmReset(false); onReset(); }} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-rose-400 hover:bg-chipbg">
+            <button type="button" onClick={() => { setConfirmReset(false); onReset(); }} className="rounded-[3px] px-3 py-1.5 text-[12.5px] font-semibold text-rose-400 hover:bg-chipbg">
               Ya, reset
             </button>
-            <button type="button" onClick={() => setConfirmReset(false)} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-chipbg">
+            <button type="button" onClick={() => setConfirmReset(false)} className="rounded-[3px] px-3 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-chipbg">
               Tidak
             </button>
           </>
         ) : (
-          <button type="button" onClick={() => setConfirmReset(true)} className="rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-faint hover:text-ink">
+          <button type="button" onClick={() => setConfirmReset(true)} className="rounded-[3px] px-3 py-1.5 text-[12.5px] font-semibold text-faint hover:text-ink">
             Reset ke bawaan
           </button>
         )}
@@ -466,7 +466,7 @@ function useTierNames(style: StyleKey) {
 function NumberInput({ value, onChange, prefix, suffix, changed, was }: { value: number; onChange: (n: number) => void; prefix?: string; suffix?: string; changed: boolean; was: string }) {
   return (
     <div>
-      <div className={`flex items-center rounded-[10px] border-[1.5px] bg-inputbg px-2.5 ${changed ? 'border-accent' : 'border-border'} focus-within:border-accent`}>
+      <div className={`flex items-center border-b-2 px-0.5 ${changed ? 'border-accent' : 'border-line'} focus-within:border-accent`}>
         {prefix ? <span className="text-[13px] text-faint">{prefix}</span> : null}
         <input
           type="number"
@@ -565,7 +565,7 @@ function PricePreview({ pricing }: { pricing: SiteContent['pricing'] }) {
     <Card title="Pratinjau" sub="Begini price list tampil di situs setelah disimpan.">
       {STYLE_KEYS.map((style) => (
         <div key={style} className="mb-5 last:mb-0">
-          <p className="ornament">{style}</p>
+          <p className="text-[14px] font-semibold text-accent">{style}</p>
           {pricing[style].map((t, i) => (
             <div key={t.type} className="flex items-center justify-between gap-3 border-t border-divider py-2.5 first:border-t-0">
               <span className="min-w-0">
@@ -616,7 +616,7 @@ function TierStyle({ style, draft, set }: { style: StyleKey; draft: SiteContent;
             <div>
               <p className="font-display text-[20px] font-semibold text-ink">{names[i]?.name ?? tier.type}</p>
               <p className="mb-2 text-[11.5px] text-faint">{tier.images.length} gambar</p>
-              <Slideshow images={tier.images} alt="" sizes="180px" className="aspect-square w-full max-w-[180px] rounded-[10px]" />
+              <Slideshow images={tier.images} alt="" sizes="180px" className="aspect-square w-full max-w-[180px] rounded-card" />
             </div>
             <ImageStrip images={tier.images} onChange={(fn) => setImages(i, fn)} max={12} aspects={TIER_ASPECTS} />
           </div>
@@ -641,9 +641,9 @@ function ImageStrip({ images, onChange, max, aspects }: { images: CmsImage[]; on
         {images.map((img, i) => (
           <li key={`${img.sm}-${i}`} className="w-[132px]">
             <div className="relative">
-              <Thumb image={img} className="aspect-square w-full rounded-[10px] border border-border" />
-              {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10.5px] font-bold text-white">Sampul</span> : null}
-              {img.gif ? <span className="absolute right-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10.5px] font-bold text-white">GIF</span> : null}
+              <Thumb image={img} className="aspect-square w-full rounded-card border border-border" />
+              {i === 0 ? <span className="absolute left-1.5 top-1.5 rounded-[3px] bg-black/60 px-2 py-0.5 text-[10.5px] font-bold text-white">Sampul</span> : null}
+              {img.gif ? <span className="absolute right-1.5 top-1.5 rounded-[3px] bg-black/60 px-2 py-0.5 text-[10.5px] font-bold text-white">GIF</span> : null}
             </div>
             <div className="mt-1.5 flex items-center justify-between">
               <button type="button" className={iconBtn} aria-label="Geser ke kiri" disabled={i === 0} onClick={() => onChange((l) => move(l, i, i - 1))}>←</button>
@@ -657,7 +657,7 @@ function ImageStrip({ images, onChange, max, aspects }: { images: CmsImage[]; on
         ))}
         {images.length < max ? (
           <li>
-            <button type="button" onClick={() => { setReplacing(null); adder.pick(); }} className="grid aspect-square w-[132px] place-items-center rounded-[10px] border-[1.5px] border-dashed border-border text-[13px] font-semibold text-muted transition hover:border-accent hover:text-accent2">
+            <button type="button" onClick={() => { setReplacing(null); adder.pick(); }} className="grid aspect-square w-[132px] place-items-center rounded-card border-[1.5px] border-dashed border-border text-[13px] font-semibold text-muted transition hover:border-accent hover:text-accent2">
               + Tambah
             </button>
           </li>
@@ -691,9 +691,9 @@ function GalleryTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
       </div>
       {adder.elements}
 
-      <ul className="grid list-none gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid list-none gap-x-8 gap-y-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((item, i) => (
-          <li key={item.id} className={`grimoire flex flex-col gap-3 p-4 ${item.featured ? 'ring-1 ring-[var(--accent)]' : ''}`}>
+          <li key={item.id} className={`grimoire flex flex-col gap-3 p-4 ${item.featured ? '!border-moon' : ''}`}>
             <ImageField image={item.image} aspects={GALLERY_ASPECTS} thumbClass="h-36 w-28" onChange={(image) => image && update(i, { image })} />
             <label className={labelCls}>
               Judul
@@ -705,7 +705,7 @@ function GalleryTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
             </label>
             <div className="mt-auto flex items-center gap-2">
               <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-muted">
-                <input type="checkbox" checked={item.featured} onChange={(e) => update(i, { featured: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+                <input type="checkbox" checked={item.featured} onChange={(e) => update(i, { featured: e.target.checked })} className="check h-5 w-5 flex-none" />
                 Unggulan
               </label>
               <span className="ml-auto flex gap-1.5">
@@ -835,7 +835,7 @@ function CopyTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <span className="text-[13px] font-semibold text-muted">Bahasa:</span>
         {(['id', 'en'] as const).map((l) => (
-          <button key={l} type="button" onClick={() => setLang(l)} className={`rounded-full px-4 py-1.5 text-[13px] font-semibold ${lang === l ? 'bg-soft text-accent2' : 'text-muted hover:text-ink'}`}>
+          <button key={l} type="button" onClick={() => setLang(l)} className={`border-b-[3px] px-3 py-1.5 text-[14px] font-semibold ${lang === l ? 'border-moon text-ink' : 'border-transparent text-muted hover:text-ink'}`}>
             {l === 'id' ? 'Indonesia' : 'English (juga dipakai versi JP)'}
           </button>
         ))}
@@ -851,7 +851,7 @@ function CopyTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
             <details key={g.prefix} open={Boolean(q)} className="grimoire group p-0">
               <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4">
                 <span className="font-display text-[21px] font-semibold text-ink">{g.title}</span>
-                {changed ? <span className="rounded-full bg-soft px-2.5 py-0.5 text-[11.5px] font-bold text-accent2">{changed} diubah</span> : null}
+                {changed ? <span className="rounded-[3px] bg-soft px-2.5 py-0.5 text-[11.5px] font-bold text-accent2">{changed} diubah</span> : null}
                 <span aria-hidden="true" className="ml-auto text-faint transition group-open:rotate-180">▾</span>
               </summary>
               <div className="flex flex-col gap-5 border-t border-border px-5 pb-5 pt-4">
@@ -919,7 +919,7 @@ function ItemsEditor({ fields, items, onChange }: { fields: string[]; items: Ite
   return (
     <div className="flex flex-col gap-3">
       {items.map((item, i) => (
-        <div key={i} className="rounded-[12px] border border-border p-3">
+        <div key={i} className="rounded-card border border-border p-3">
           <div className="mb-2 flex items-center gap-1.5">
             <span className="text-[12px] font-bold text-accent">#{i + 1}</span>
             <span className="ml-auto flex gap-1.5">
@@ -966,7 +966,7 @@ function SocialsTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
         <p className="basis-full text-[13px] text-faint">Kartu di bagian Kontak dan ikon di footer. Hapus, tambah, ganti link, atau atur urutannya, lalu Simpan.</p>
       </div>
       {!list.length ? <Note>Belum ada link kontak.</Note> : null}
-      <ul className="grid list-none gap-3 p-0 md:grid-cols-2">
+      <ul className="grid list-none gap-x-10 gap-y-6 p-0 md:grid-cols-2">
         {list.map((x, i) => (
           <li key={x.id} className="grimoire p-4">
             <div className="mb-3 flex items-center gap-2">
@@ -1023,7 +1023,7 @@ function AnnouncementTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
       <Card title="Pengumuman" sub="Pop-up yang muncul waktu orang buka situs. Nyalakan, tulis isinya, lalu Simpan.">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-ink sm:col-span-2">
-            <input type="checkbox" checked={a.enabled} onChange={(e) => patch({ enabled: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+            <input type="checkbox" checked={a.enabled} onChange={(e) => patch({ enabled: e.target.checked })} className="check h-5 w-5 flex-none" />
             Pengumuman aktif
           </label>
           {a.enabled && empty ? <p className="text-[12.5px] font-semibold text-amber-400 sm:col-span-2">Isi judul, teks atau gambar dulu, pengumuman kosong tidak ditampilkan.</p> : null}
@@ -1062,8 +1062,7 @@ function AnnouncementTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
         </div>
       </Card>
       <Card title="Pratinjau" sub={a.enabled ? 'Begini kira-kira tampilannya.' : 'Lagi mati, tidak muncul di situs.'}>
-        <div className={`grimoire p-5 ${a.enabled ? '' : 'opacity-60'}`}>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">✦ Pengumuman</p>
+        <div className={`grimoire p-5 ${a.enabled ? '' : 'hidden'}`}>
           {a.image ? <Thumb image={a.image} className="mt-3 h-32 w-full" /> : null}
           {a.title?.trim() ? <p className="mt-2 font-display text-[22px] font-semibold leading-tight text-ink">{a.title}</p> : null}
           {a.body?.trim() ? <p className="mt-2 whitespace-pre-line text-[13.5px] text-muted">{a.body}</p> : null}
@@ -1128,7 +1127,7 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
             <li key={block.id} id={`block-${block.id}`} className={`grimoire scroll-mt-48 p-5 ${block.visible ? '' : 'opacity-70'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-[20px] font-semibold text-ink">{block.title?.trim() || 'Tanpa judul'}</span>
-                {!block.visible ? <span className="rounded-full bg-chipbg px-2 py-0.5 text-[11px] font-bold text-muted">Disembunyikan</span> : null}
+                {!block.visible ? <span className="rounded-[3px] bg-chipbg px-2 py-0.5 text-[11px] font-bold text-muted">Disembunyikan</span> : null}
                 <span className="ml-auto flex gap-1.5">
                   <button type="button" className={iconBtn} aria-label="Naikkan" disabled={i === 0} onClick={() => set('blocks', (l) => move(l, i, i - 1))}>↑</button>
                   <button type="button" className={iconBtn} aria-label="Turunkan" disabled={i === blocks.length - 1} onClick={() => set('blocks', (l) => move(l, i, i + 1))}>↓</button>
@@ -1140,7 +1139,7 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
                 <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
                   <div>
                     {block.canvas ? (
-                      <button type="button" onClick={() => setEditing(block.id)} className="block w-full overflow-hidden rounded-[12px] border border-border text-left transition hover:border-accent" aria-label="Buka editor kanvas">
+                      <button type="button" onClick={() => setEditing(block.id)} className="block w-full overflow-hidden rounded-card border border-border text-left transition hover:border-accent" aria-label="Buka editor kanvas">
                         <CanvasView canvas={block.canvas} />
                       </button>
                     ) : null}
@@ -1171,7 +1170,7 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
                       </select>
                     </label>
                     <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-muted">
-                      <input type="checkbox" checked={block.visible} onChange={(e) => update(i, { visible: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+                      <input type="checkbox" checked={block.visible} onChange={(e) => update(i, { visible: e.target.checked })} className="check h-5 w-5 flex-none" />
                       Tampilkan di situs
                     </label>
                   </div>
@@ -1219,7 +1218,7 @@ function BlocksTab({ draft, set }: { draft: SiteContent; set: SetFn }) {
                     <input className={`${inputCls} mt-1`} maxLength={300} placeholder="https://… atau #pricing" value={block.buttonHref ?? ''} onChange={(e) => update(i, { buttonHref: e.target.value || undefined })} />
                   </label>
                   <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-muted sm:col-span-2">
-                    <input type="checkbox" checked={block.visible} onChange={(e) => update(i, { visible: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
+                    <input type="checkbox" checked={block.visible} onChange={(e) => update(i, { visible: e.target.checked })} className="check h-5 w-5 flex-none" />
                     Tampilkan di situs
                   </label>
                 </div>
@@ -1284,7 +1283,7 @@ function OrdersTab({ orders, error, health }: { orders: OrderRow[]; error?: stri
                     <td className="px-2 py-2 font-mono text-[12px]">{o.public_id}</td>
                     <td className="px-2 py-2">{o.client_name}</td>
                     <td className="px-2 py-2 text-muted">{o.package_slug ?? '-'}</td>
-                    <td className="px-2 py-2"><span className="rounded-full bg-chipbg px-2 py-0.5 text-[11.5px] font-semibold">{o.status}</span></td>
+                    <td className="px-2 py-2"><span className="rounded-[3px] bg-chipbg px-2 py-0.5 text-[11.5px] font-semibold">{o.status}</span></td>
                     <td className="px-2 py-2 text-muted">{new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</td>
                   </tr>
                 ))}

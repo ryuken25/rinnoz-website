@@ -158,10 +158,10 @@ function Cropper({ src, aspects, onCancel, onDone }: CropperProps) {
 
   return (
     <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm sm:p-8" role="dialog" aria-modal="true" aria-label="Crop gambar">
-      <div className="w-full max-w-[640px] rounded-[18px] border border-border bg-card p-5 shadow-shad sm:p-6">
+      <div className="w-full max-w-[640px] rounded-card border border-border bg-card p-5 shadow-shad sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <h3 className="font-display text-[24px] font-semibold text-ink">Atur potongan</h3>
-          <button type="button" onClick={onCancel} className="rounded-full px-3 py-1 text-[13px] text-muted hover:text-ink">
+          <button type="button" onClick={onCancel} className="rounded-[3px] px-3 py-1 text-[13px] text-muted hover:text-ink">
             Batal ✕
           </button>
         </div>
@@ -188,7 +188,7 @@ function Cropper({ src, aspects, onCancel, onDone }: CropperProps) {
 
         <div ref={boxRef} className="mt-4 flex w-full justify-center">
           <div
-            className="relative cursor-grab touch-none select-none overflow-hidden rounded-[10px] bg-chipbg active:cursor-grabbing"
+            className="relative cursor-grab touch-none select-none overflow-hidden rounded-card bg-chipbg active:cursor-grabbing"
             style={{ width: fw, height: fh }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -226,7 +226,7 @@ function Cropper({ src, aspects, onCancel, onDone }: CropperProps) {
           <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="flex-1 accent-[var(--accent)]" />
         </label>
 
-        {error ? <p className="mt-3 rounded-[10px] bg-notebg px-3 py-2 text-[13px] text-ink">{error}</p> : null}
+        {error ? <p className="mt-3 rounded-card bg-notebg px-3 py-2 text-[13px] text-ink">{error}</p> : null}
 
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onCancel} className="btn-quiet text-[13.5px]">
@@ -349,7 +349,7 @@ export function ImageField({
   const picker = useImagePicker(aspects, onChange, allowGif);
   return (
     <div className="flex items-start gap-4">
-      {image ? <Thumb image={image} className={`rounded-[10px] border border-border ${thumbClass}`} /> : <div className={`grid place-items-center rounded-[10px] border border-dashed border-border text-[12px] text-faint ${thumbClass}`}>Kosong</div>}
+      {image ? <Thumb image={image} className={`rounded-card border border-border ${thumbClass}`} /> : <div className={`grid place-items-center rounded-card border border-dashed border-border text-[12px] text-faint ${thumbClass}`}>Kosong</div>}
       <div className="flex flex-col items-start gap-2">
         <button type="button" onClick={picker.pick} className="btn-quiet text-[13px]">
           {image ? 'Ganti gambar' : 'Pilih gambar'}
@@ -359,7 +359,7 @@ export function ImageField({
             Crop ulang
           </button>
         ) : null}
-        {image?.gif ? <span className="rounded-full bg-chipbg px-2 py-0.5 text-[11px] font-bold text-muted">GIF</span> : null}
+        {image?.gif ? <span className="rounded-[3px] bg-chipbg px-2 py-0.5 text-[11px] font-bold text-muted">GIF</span> : null}
         {hint ? <p className="max-w-[26ch] text-[12px] text-faint">{hint}</p> : null}
         {picker.elements}
       </div>
