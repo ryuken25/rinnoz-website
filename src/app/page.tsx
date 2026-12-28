@@ -54,7 +54,7 @@ export default async function Page() {
     <ContentProvider content={content}>
       <SiteShell>
         <Navbar />
-        <main>
+        <main id="main" tabIndex={-1} className="outline-none">
           <CustomBlocks placement="top" />
           <Hero />
           <CustomBlocks placement="afterHero" />

@@ -81,6 +81,10 @@ export function Navbar() {
   }
 
   return (
+    <>
+    <a href="#main" className="skip-link">
+      {t('common.skip')}
+    </a>
     <nav
       data-site-navbar
       className={`fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300 bg-navbg ${scrolled || open ? 'border-border' : 'border-transparent'}`}
@@ -207,5 +211,6 @@ export function Navbar() {
         </div>
       ) : null}
     </nav>
+    </>
   );
 }

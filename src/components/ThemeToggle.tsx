@@ -1,19 +1,22 @@
 "use client";
 import { useTheme } from '@/theme/useTheme';
+import { useI18n } from '@/i18n/useI18n';
 import { Crescent } from './Crescent';
 
 /** The icon shows the theme you switch TO: the sun for day, the crescent for night. */
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
+  const { t } = useI18n();
   const isLight = theme === 'light';
+  const label = t(isLight ? 'nav.themeToNight' : 'nav.themeToLight');
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
       data-theme-toggle
-      title="Ganti tema"
-      aria-label={`Ganti ke tema ${isLight ? 'Night' : 'Light'}`}
+      title={label}
+      aria-label={label}
       className="grid h-11 w-11 flex-none place-items-center text-ink transition-colors duration-150 hover:text-accent"
     >
       {isLight ? (

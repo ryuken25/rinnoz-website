@@ -88,8 +88,11 @@ export const metadata: Metadata = {
     title: "RinnOZ's Art Commission",
     description: 'Anime & chibi commissions by RinnOZ. Commission status: OPEN.',
     url: '/',
-    images: ['/rinnozuki/opt/x-1962047085425139989-1-sm.webp'],
+    type: 'website',
+    siteName: "RinnOZ's Art Commission",
+    images: [{ url: '/rinnozuki/og.jpg', width: 1200, height: 630, alt: 'Illustration by RinnOZ: a blue-haired girl walking through a night forest lit by fireflies' }],
   },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

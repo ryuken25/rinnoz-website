@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/i18n/useI18n';
 import { useContent } from './ContentProvider';
 
 const SEEN_KEY = 'rinnoz-announcement-seen';
@@ -20,6 +21,7 @@ function fingerprint(parts: (string | undefined)[]) {
  */
 export function AnnouncementPopup() {
   const { announcement: a } = useContent();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -35,8 +37,11 @@ export function AnnouncementPopup() {
         /* storage blocked: just show it */
       }
     }
-    const t = window.setTimeout(() => setOpen(true), 700);
-    return () => window.clearTimeout(t);
+    // Someone who already opened the order form or an artwork is not interrupted.
+    const timer = window.setTimeout(() => {
+      if (!document.querySelector('[role="dialog"]')) setOpen(true);
+    }, 700);
+    return () => window.clearTimeout(timer);
   }, [a.enabled, a.frequency, hasContent, id]);
 
   useEffect(() => {
@@ -86,25 +91,25 @@ export function AnnouncementPopup() {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6" role="presentation">
-      <button type="button" aria-label="Tutup pengumuman" tabIndex={-1} onClick={close} className="rz-announce-backdrop absolute inset-0 bg-black/70" />
+      <button type="button" aria-hidden="true" tabIndex={-1} onClick={close} className="rz-announce-backdrop absolute inset-0 bg-black/70" />
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={a.title?.trim() ? 'rz-announce-title' : undefined}
-        aria-label={a.title?.trim() ? undefined : 'Pengumuman'}
+        aria-label={a.title?.trim() ? undefined : t('common.announcement')}
         className="rz-announce-panel grimoire relative max-h-[88svh] w-full max-w-[460px] overflow-y-auto p-6 sm:p-7"
       >
         <button
           ref={closeBtn}
           type="button"
           onClick={close}
-          aria-label="Tutup"
+          aria-label={t('common.close')}
           className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-[18px] text-muted transition hover:bg-chipbg hover:text-ink"
         >
           ✕
         </button>
-        <p className="eyebrow">Pengumuman</p>
+        <p className="eyebrow">{t('common.announcement')}</p>
         {a.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={a.image.lg} alt="" className="mt-4 w-full rounded-card object-cover" />
@@ -131,7 +136,7 @@ export function AnnouncementPopup() {
             </a>
           ) : null}
           <button type="button" onClick={close} className="btn-quiet text-[14.5px]">
-            Oke, tutup
+            {t('common.okClose')}
           </button>
         </div>
       </div>

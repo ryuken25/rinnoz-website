@@ -216,11 +216,13 @@ label{display:block;font-weight:600;color:var(--muted);font-size:.92rem}
 .btn-spell:disabled{opacity:.55;cursor:not-allowed}
 .link{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.22em;text-decoration-color:var(--accent);transition:color .16s ease}
 .link:hover{color:var(--accent)}
+.skip-link{position:fixed;left:1rem;top:.75rem;z-index:50;padding:.75rem 1.1rem;border-radius:var(--r-pill);background:var(--btn);color:var(--on-btn);font-weight:700;transform:translateY(-200%)}
+.skip-link:focus{transform:none}
 .status{display:inline-flex;align-items:center;gap:.6rem;font-size:.95rem;font-weight:600;color:var(--success)}
 .status i{width:.62rem;height:.62rem;border-radius:50%;background:currentColor}
 
 /* the chosen price row: filled with the band's opposite */
-.row-on{--ink:#EBF4E3;--muted:#C1D4C1;--faint:#C1D4C1;background:var(--soft);color:var(--ink)}
+.row-on{--ink:#F8F9CA;--muted:#D8CBE3;--faint:#D8CBE3;background:var(--soft);color:var(--ink)}
 .stepper{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;font-size:1.2rem;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);transition:background-color .15s ease,color .15s ease}
 .stepper:not(:disabled):hover{background:var(--btn);color:var(--on-btn)}
 .stepper:disabled{opacity:.4;cursor:not-allowed}
