@@ -18,6 +18,7 @@ import { Slideshow } from './cms/Slideshow';
 import { usePriceText } from './cms/usePriceText';
 import { onOpenOrder, type OrderPrefill } from '@/lib/orderBus';
 import { BrandIcon, type BrandIconName } from './BrandIcon';
+import { ORDER_LIMITS } from '@/lib/orderValidation';
 import type {
   OrderApiResponse,
   OrderCrop,
@@ -77,6 +78,34 @@ const INITIAL: FormState = {
   website: '',
 };
 
+/** Answers survive a reload or a discarded phone tab, but not the end of the visit. */
+const DRAFT_KEY = 'rinnoz-order-draft';
+
+function readDraft(): Partial<FormState> {
+  try {
+    const raw: unknown = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null');
+    if (!raw || typeof raw !== 'object') return {};
+    const { name, contactLink, email, characterDescription, references, preferredContact } = raw as Record<string, unknown>;
+    const texts = Object.fromEntries(
+      Object.entries({ name, contactLink, email, characterDescription, references }).filter(([, v]) => typeof v === 'string'),
+    );
+    const method = CONTACT_METHODS.find((c) => c.value === preferredContact);
+    return { ...texts, ...(method ? { preferredContact: method.value } : {}) };
+  } catch {
+    return {};
+  }
+}
+
+function writeDraft(form: FormState | null) {
+  try {
+    if (!form) return sessionStorage.removeItem(DRAFT_KEY);
+    const { name, contactLink, email, characterDescription, references, preferredContact } = form;
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ name, contactLink, email, characterDescription, references, preferredContact }));
+  } catch {
+    /* storage blocked: the form still works */
+  }
+}
+
 const inputClass =
   'w-full rounded-input border border-line bg-inputbg px-3.5 py-3 text-[1rem] text-ink transition-colors placeholder:text-faint focus:border-accent';
 
@@ -97,6 +126,9 @@ export function OrderModal() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const sentRef = useRef<HTMLParagraphElement>(null);
+  const pressedBackdrop = useRef(false);
+  const touched = useRef(false);
 
   const crops = useMemo(
     () => pricing[form.commissionStyle].map((tier) => tier.type),
@@ -116,6 +148,7 @@ export function OrderModal() {
   const tierName = ta<{ name: string }>(`pricing.tiers.${form.commissionStyle.toLowerCase()}`)[tierIndex]?.name ?? form.type;
 
   const update = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
+    touched.current = true;
     setForm((prev) => ({ ...prev, [key]: value }));
     setFieldErrors((prev) => {
       if (!prev[key as string]) return prev;
@@ -125,11 +158,31 @@ export function OrderModal() {
     });
   }, []);
 
+  const done = phase === 'sent' || phase === 'stored';
+
   const close = useCallback(() => {
     setOpen(false);
+    // Leaving mid-send must not unlock a second submit; reopening shows the answer.
+    if (phase === 'sending') return;
     setPhase('idle');
     setBanner(null);
+    // A finished order leaves only who you are, so the next one is not sent twice by accident.
+    if (done) setForm((prev) => ({ ...prev, characterDescription: '', references: '', tos: false }));
+  }, [phase, done]);
+
+  useEffect(() => {
+    const draft = readDraft();
+    if (Object.keys(draft).length) setForm((prev) => ({ ...prev, ...draft }));
   }, []);
+
+  useEffect(() => {
+    if (touched.current) writeDraft(done ? null : form);
+  }, [form, done]);
+
+  // The form is gone after a send, so focus moves to the confirmation.
+  useEffect(() => {
+    if (done) sentRef.current?.focus();
+  }, [done]);
 
   // Opened by the order bus (CTAs, pricing card, lightbox) or a `#order` hash.
   useEffect(() => {
@@ -138,7 +191,8 @@ export function OrderModal() {
       setForm((prev) => {
         const style = (prefill.commissionStyle as StyleKey) ?? prev.commissionStyle;
         const valid = pricing[style].map((tier) => tier.type);
-        const crop = prefill.type && valid.includes(prefill.type) ? prefill.type : valid[0];
+        // A plain "order" button keeps the size already picked, e.g. after a detour to the terms.
+        const crop = [prefill.type, prev.type].find((type) => type && valid.includes(type)) ?? valid[0];
         return {
           ...prev,
           commissionStyle: style,
@@ -165,6 +219,8 @@ export function OrderModal() {
 
   // Escape to dismiss, focus into the dialog, and a scroll lock that restores
   // whatever `overflow` the body already had rather than blanking it.
+  const closeLatest = useRef(close);
+  closeLatest.current = close;
   useEffect(() => {
     if (!open) return;
 
@@ -174,7 +230,7 @@ export function OrderModal() {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        close();
+        closeLatest.current();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -199,9 +255,9 @@ export function OrderModal() {
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = previousOverflow;
-      restoreFocusRef.current?.focus();
+      restoreFocusRef.current?.focus({ preventScroll: true });
     };
-  }, [open, close]);
+  }, [open]);
 
   function validate(): boolean {
     const errors: Record<string, string> = {};
@@ -210,12 +266,22 @@ export function OrderModal() {
     if (form.preferredContact === 'Email' && !EMAIL_RE.test(form.contactLink.trim())) {
       errors.contactLink = t('order.errors.contactValueEmail');
     }
+    if (form.preferredContact !== 'Email' && form.email.trim() && !EMAIL_RE.test(form.email.trim())) {
+      errors.email = t('order.errors.contactValueEmail');
+    }
     if (!form.characterDescription.trim()) {
       errors.characterDescription = t('order.errors.description');
     }
+    (['name', 'contactLink', 'email', 'characterDescription', 'references'] as const).forEach((key) => {
+      if (form[key].trim().length > ORDER_LIMITS[key]) errors[key] = t('order.errors.tooLong');
+    });
     if (!form.tos) errors.tos = t('order.errors.tos');
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
+  }
+
+  function focusFirstError() {
+    window.setTimeout(() => dialogRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
   }
 
   async function submit(e: React.FormEvent) {
@@ -224,7 +290,7 @@ export function OrderModal() {
     setBanner(null);
     if (!validate()) {
       // Take the visitor to the first problem; on phones it is usually off screen.
-      window.setTimeout(() => dialogRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
+      focusFirstError();
       return;
     }
 
@@ -241,9 +307,10 @@ export function OrderModal() {
       references: form.references.trim() || undefined,
       tos: true,
       language: locale === 'jp' ? 'jp' : locale,
-      source: window.location.href,
+      // Links shared from Instagram or Facebook carry long tracking codes; the server caps this field.
+      source: window.location.href.slice(0, ORDER_LIMITS.source),
       website: form.website,
-      ...(form.preferredContact === 'Email' ? { email: form.contactLink.trim() } : {}),
+      email: (form.preferredContact === 'Email' ? form.contactLink : form.email).trim() || undefined,
     };
 
     setPhase('sending');
@@ -267,11 +334,14 @@ export function OrderModal() {
       if (data.status === 'invalid') {
         const next: Record<string, string> = {};
         data.errors.forEach((err) => {
-          next[err.field] = err.message;
+          // The server names the checkbox `terms`; an email-first contact has no separate email field.
+          const field = err.field === 'terms' ? 'tos' : err.field === 'email' && form.preferredContact === 'Email' ? 'contactLink' : err.field;
+          next[field] ??= err.message;
         });
         setFieldErrors(next);
         setPhase('idle');
-        setBanner(data.message || t('order.errors.generic'));
+        setBanner(t('order.errors.generic'));
+        focusFirstError();
         return;
       }
 
@@ -291,19 +361,22 @@ export function OrderModal() {
   if (!open) return null;
 
   const sending = phase === 'sending';
-  const done = phase === 'sent' || phase === 'stored';
+  const byEmail = form.preferredContact === 'Email';
 
   return (
     <div
       className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-[rgba(18,6,33,.86)] px-0 py-0 sm:px-4 sm:py-10"
-      onClick={close}
+      // Only a press that starts and ends on the backdrop closes it, not a text selection dragged out of a field.
+      onMouseDown={(e) => (pressedBackdrop.current = e.target === e.currentTarget)}
+      onClick={(e) => {
+        if (pressedBackdrop.current && e.target === e.currentTarget) close();
+      }}
     >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        onClick={(e) => e.stopPropagation()}
         className={`w-full rz-announce-panel min-h-full bg-card p-5 shadow-shad sm:min-h-0 sm:rounded-card sm:p-9 ${done ? 'max-w-[640px]' : 'max-w-[640px] lg:max-w-[1040px]'}`}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
@@ -322,13 +395,13 @@ export function OrderModal() {
             aria-label={t('common.close')}
             className="grid h-11 w-11 shrink-0 place-items-center text-[1.2rem] text-ink transition-colors hover:text-accent"
           >
-            ✕
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
 
         {done ? (
           <div className="flex flex-col gap-3 py-2">
-            <p className="font-display text-[2rem] font-semibold leading-none text-ink">{t('order.modal.sent')}</p>
+            <p ref={sentRef} tabIndex={-1} className="font-display text-[2rem] font-semibold leading-none text-ink outline-none">{t('order.modal.sent')}</p>
             <p className="text-[1.03rem] leading-relaxed text-muted">{t('order.modal.sentBody')}</p>
             {publicId ? (
               <p className="text-[1rem] text-faint">
@@ -361,6 +434,8 @@ export function OrderModal() {
                 className="hidden aspect-[4/5] w-full lg:block"
                 prevLabel={t('common.prev')}
                 nextLabel={t('common.next')}
+                pauseLabel={t('common.pause')}
+                playLabel={t('common.play')}
               />
               <div className="flex flex-1 items-baseline justify-between gap-3 px-4 py-4">
                 <span className="min-w-0">
@@ -375,28 +450,11 @@ export function OrderModal() {
             </div>
           </aside>
           <form onSubmit={submit} noValidate className="flex flex-col gap-7">
-            {banner ? (
+            {banner && phase === 'idle' ? (
               <p role="alert" className="rounded-card border border-error px-4 py-3 text-[1rem] text-ink">
                 {banner}
               </p>
             ) : null}
-
-            <Field label={t('order.modal.contactLabel')} required requiredText={t('common.required')}>
-              <div className="flex flex-wrap gap-2">
-                {CONTACT_METHODS.map((c) => (
-                  <button
-                    key={c.value}
-                    type="button"
-                    aria-pressed={form.preferredContact === c.value}
-                    onClick={() => update('preferredContact', c.value)}
-                    className="choice"
-                  >
-                    {c.icon ? <BrandIcon name={c.icon} size={15} /> : null}
-                    {c.value}
-                  </button>
-                ))}
-              </div>
-            </Field>
 
             <Field label={t('order.modal.styleLabel')} required requiredText={t('common.required')}>
               <div className="flex flex-wrap gap-2">
@@ -437,14 +495,16 @@ export function OrderModal() {
               <div className="flex items-center gap-3">
                 <StepButton
                   label="−"
+                  name={`${t('common.less')}, ${t('order.modal.charsLabel')}`}
                   disabled={form.characterCount <= MIN_CHARACTERS}
                   onClick={() => update('characterCount', form.characterCount - 1)}
                 />
-                <span className="min-w-6 text-center text-[1.2rem] font-bold text-ink">
+                <span aria-live="polite" className="min-w-6 text-center text-[1.2rem] font-bold text-ink">
                   {form.characterCount}
                 </span>
                 <StepButton
                   label="+"
+                  name={`${t('common.more')}, ${t('order.modal.charsLabel')}`}
                   disabled={form.characterCount >= MAX_CHARACTERS}
                   onClick={() => update('characterCount', form.characterCount + 1)}
                 />
@@ -497,13 +557,30 @@ export function OrderModal() {
               </div>
             </Field>
 
-            <div className="flex items-baseline justify-between gap-3 border-y border-border py-4">
+            <div aria-live="polite" className="flex items-baseline justify-between gap-3 border-y border-border py-4">
               <span className="text-[1rem] text-muted">{t('order.modal.estimate')}</span>
               <span className="text-[1.4rem] font-bold leading-none text-ink">{est.label}</span>
             </div>
             {form.background === 'Complex' ? (
               <p className="-mt-3 text-[.95rem] leading-snug text-muted">{price(t('pricing.estimator.complexHint'))}</p>
             ) : null}
+
+            <Field label={t('order.modal.contactLabel')} required requiredText={t('common.required')}>
+              <div className="flex flex-wrap gap-2">
+                {CONTACT_METHODS.map((c) => (
+                  <button
+                    key={c.value}
+                    type="button"
+                    aria-pressed={form.preferredContact === c.value}
+                    onClick={() => update('preferredContact', c.value)}
+                    className="choice"
+                  >
+                    {c.icon ? <BrandIcon name={c.icon} size={15} /> : null}
+                    {c.value}
+                  </button>
+                ))}
+              </div>
+            </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
@@ -512,16 +589,33 @@ export function OrderModal() {
                 placeholder={t('order.modal.namePlaceholder')}
                 value={form.name}
                 error={fieldErrors.name}
+                autoComplete="nickname"
                 onChange={(v) => update('name', v)}
               />
               <TextField
                 label={t('order.modal.contactValueLabel')}
                 requiredText={t('common.required')}
-                placeholder={t('order.modal.contactValuePlaceholder')}
+                placeholder={t(byEmail ? 'order.modal.contactEmailPlaceholder' : 'order.modal.contactValuePlaceholder')}
                 value={form.contactLink}
-                error={fieldErrors.contactLink ?? fieldErrors.email}
+                error={fieldErrors.contactLink}
+                email={byEmail}
+                autoComplete={byEmail ? 'email' : 'off'}
                 onChange={(v) => update('contactLink', v)}
               />
+              {byEmail ? null : (
+                <div className="sm:col-span-2">
+                  <TextField
+                    label={t('order.modal.emailLabel')}
+                    optionalText={t('common.optional')}
+                    placeholder={t('order.modal.contactEmailPlaceholder')}
+                    value={form.email}
+                    error={fieldErrors.email}
+                    email
+                    autoComplete="email"
+                    onChange={(v) => update('email', v)}
+                  />
+                </div>
+              )}
             </div>
 
             <TextField
@@ -547,7 +641,9 @@ export function OrderModal() {
               <input
                 type="checkbox"
                 checked={form.tos}
+                aria-required="true"
                 aria-invalid={fieldErrors.tos ? true : undefined}
+                aria-describedby={fieldErrors.tos ? `${titleId}-tos` : undefined}
                 onChange={(e) => update('tos', e.target.checked)}
                 className="check mt-0.5 h-5 w-5 shrink-0"
               />
@@ -560,7 +656,7 @@ export function OrderModal() {
               </span>
             </label>
             {fieldErrors.tos ? (
-              <p className="-mt-4 text-[.95rem] text-error">{fieldErrors.tos}</p>
+              <p id={`${titleId}-tos`} className="-mt-4 text-[.95rem] text-error">{fieldErrors.tos}</p>
             ) : null}
 
             {/* Honeypot — hidden from people and assistive tech alike. */}
@@ -585,7 +681,7 @@ export function OrderModal() {
               </button>
 
               {phase === 'failed' ? (
-                <div className="mt-3 flex flex-col gap-2 rounded-card border border-error px-4 py-3">
+                <div role="alert" className="mt-3 flex flex-col gap-2 rounded-card border border-error px-4 py-3">
                   <p className="text-[1rem] font-bold text-ink">{t('order.modal.failed')}</p>
                   <p className="text-[1rem] leading-relaxed text-muted">
                     {banner ?? t('order.modal.failedBody')}
@@ -634,10 +730,12 @@ function Field({
 
 function StepButton({
   label,
+  name,
   disabled,
   onClick,
 }: {
   label: string;
+  name: string;
   disabled: boolean;
   onClick: () => void;
 }) {
@@ -646,7 +744,7 @@ function StepButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={label === '+' ? 'increase' : 'decrease'}
+      aria-label={name}
       className="stepper"
     >
       {label}
@@ -663,6 +761,8 @@ function TextField({
   error,
   onChange,
   multiline,
+  email,
+  autoComplete,
 }: {
   label: string;
   requiredText?: string;
@@ -672,6 +772,9 @@ function TextField({
   error?: string;
   onChange: (value: string) => void;
   multiline?: boolean;
+  /** Email keyboard on phones. Validation stays ours, so the message is in the visitor's language. */
+  email?: boolean;
+  autoComplete?: string;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -698,6 +801,7 @@ function TextField({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          aria-required={requiredText ? true : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={`${inputClass} resize-y`}
@@ -706,9 +810,14 @@ function TextField({
         <input
           id={id}
           type="text"
+          inputMode={email ? 'email' : undefined}
+          autoComplete={autoComplete}
+          autoCapitalize={email || autoComplete === 'off' ? 'none' : undefined}
+          spellCheck={email || autoComplete === 'off' ? false : undefined}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          aria-required={requiredText ? true : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={inputClass}

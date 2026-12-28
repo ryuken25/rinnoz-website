@@ -126,7 +126,8 @@ export function normalizeRawOrder(raw: unknown): OrderSchemaInput {
     references: str(source.references),
     notes: str(source.notes),
     language: toLocale(source.language),
-    source: str(source.source),
+    // Informational only: a long tracking link must not reject an order.
+    source: str(source.source).slice(0, ORDER_LIMITS.source),
     tos: bool(source.tos),
     website: str(source.website),
   };
