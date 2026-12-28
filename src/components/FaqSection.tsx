@@ -45,10 +45,9 @@ export function FaqSection() {
                     className={`group flex min-h-[64px] w-full items-center gap-5 py-4 text-left transition-colors duration-150 hover:text-accent ${isOpen ? 'text-accent' : 'text-ink'}`}
                   >
                     <span className="flex-1 text-[1.12rem] font-semibold leading-snug lg:text-[1.22rem]">{item.q}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`relative h-4 w-4 flex-none transition-transform duration-200 before:absolute before:left-0 before:top-[7px] before:h-[2px] before:w-4 before:bg-current after:absolute after:left-[7px] after:top-0 after:h-4 after:w-[2px] after:bg-current ${isOpen ? 'rotate-45' : ''}`}
-                    />
+                    <span aria-hidden="true" className="phase" style={{ '--phase': '24px', '--lit': isOpen ? 1 : 0.3, '--i': 0 } as React.CSSProperties}>
+                      <i />
+                    </span>
                   </button>
                 </h3>
 

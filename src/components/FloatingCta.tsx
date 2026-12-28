@@ -39,7 +39,7 @@ export function FloatingCta() {
       type="button"
       onClick={() => openOrder()}
       style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-      className={`btn-spell fixed inset-x-4 z-30 text-[1.05rem] shadow-shad transition-[opacity,transform] duration-300 md:hidden ${
+      className={`btn-spell fixed inset-x-4 z-30 text-[1.05rem] transition-[opacity,transform] duration-300 md:hidden ${
         show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'
       }`}
       aria-hidden={show ? undefined : true}

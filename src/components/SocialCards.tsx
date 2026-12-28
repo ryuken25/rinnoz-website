@@ -20,7 +20,7 @@ export function SocialCards() {
   return (
     <section id="socials" className="band sect">
       <div className="wrap grid gap-x-12 gap-y-14 lg:grid-cols-12">
-        <div data-anim="up" className="lg:col-span-5">
+        <div className="lg:col-span-5">
           <div className="moon w-[min(58vw,250px)]">
             <div className="moon-disc" />
             <div className="moon-art">
@@ -34,7 +34,7 @@ export function SocialCards() {
             <button type="button" onClick={() => openOrder()} className="btn-spell">
               {t('socials.ctaOrder')}
             </button>
-            <a href={instagramUrl} target="_blank" rel="noreferrer" className="btn-quiet">
+            <a href={instagramUrl} target="_blank" rel="noreferrer" className="btn-quiet max-sm:self-center">
               <BrandIcon name="instagram" size={17} />
               {t('socials.ctaDm')}
             </a>
@@ -63,9 +63,6 @@ export function SocialCards() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-[1.1rem] font-semibold leading-tight">{social.label}</span>
                   <span className="mt-0.5 block truncate text-[.95rem] text-muted">{social.handle}</span>
-                </span>
-                <span aria-hidden="true" className="text-[1.1rem] text-faint transition duration-200 group-hover:translate-x-1 group-hover:text-accent">
-                  →
                 </span>
               </a>
             </li>

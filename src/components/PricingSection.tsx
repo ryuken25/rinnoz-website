@@ -158,7 +158,7 @@ export function PricingSection({ onOrder }: Props) {
 
           <div className="relative mt-16 sm:mt-10 lg:col-span-5 lg:mt-0">
             <Cat className="absolute bottom-[calc(100%-44px)] right-6 z-[1] w-[112px] lg:w-[136px]" />
-            <div className="paper overflow-hidden rounded-card bg-card">
+            <div className="paper notched overflow-hidden bg-card">
               {/* keyed so a new tier replays the short fade-in */}
               <div key={`${style}-${tierIndex}`} className="preview-in">
                 <Slideshow
@@ -213,7 +213,7 @@ export function PricingSection({ onOrder }: Props) {
                   <span id={bgLabelId} className="text-[1rem] text-ink">
                     {t('pricing.estimator.background')}
                   </span>
-                  <span role="group" aria-labelledby={bgLabelId} className="inline-flex gap-2">
+                  <span role="group" aria-labelledby={bgLabelId} className="choices">
                     {BACKGROUNDS.map((key) => (
                       <button key={key} type="button" aria-pressed={background === key} onClick={() => setBackground(key)} className="choice">
                         {key === 'Simple' ? t('pricing.estimator.simple') : t('pricing.estimator.complex')}

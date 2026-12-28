@@ -184,6 +184,8 @@ button,a,input,select,textarea,summary,[role="button"],[role="spinbutton"]{touch
 input:where(:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file])),select,textarea{width:100%;border-radius:var(--r-input);background:var(--inputbg);border:1px solid var(--line);padding:.9rem 1rem;color:var(--ink)}
 input::placeholder,textarea::placeholder{color:var(--faint);opacity:1}
 option{background:var(--card)}
+/* native lists keep their keyboard and phone picker, but the arrow is the RinnOZ crescent lying down */
+select{appearance:none;cursor:pointer;padding-right:2.4rem!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%239D7AC1' transform='rotate(-64 16 16)' d='M20.6 2.7A14 14 0 1 0 29.3 20.6 11.6 11.6 0 1 1 20.6 2.7Z'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right .8rem center!important;background-size:14px 14px!important}
 textarea{min-height:118px;resize:vertical}
 label{display:block;font-weight:600;color:var(--muted);font-size:.92rem}
 
@@ -203,15 +205,21 @@ label{display:block;font-weight:600;color:var(--muted);font-size:.92rem}
 
 /* ── surfaces and buttons (.grimoire / .btn-spell / .btn-quiet are also used by /admin) ── */
 .grimoire{position:relative;border-radius:var(--r-card);background:var(--card);border:1px solid var(--divider)}
-.btn-spell{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:52px;padding:.85rem 1.6rem;border-radius:var(--r-pill);font-weight:700;color:var(--on-btn);background:var(--btn);transition:transform .16s var(--ease-out),color .2s ease}
-/* hover: a moon rises across the button */
-.btn-spell::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:130%;aspect-ratio:1;border-radius:50%;background:var(--btn-hover);transform:translate(-50%,-50%) translateY(90%) scale(.6);transition:transform .34s var(--ease-out)}
+/* the admin is a desk, not a wall of cards: each block is a ruled section on the page */
+.admin-desk .grimoire{background:none;border:0;border-top:2px solid var(--line);border-radius:0;padding-inline:0}
+/* cut like an old apothecary label: a quarter circle bitten out of every corner */
+.btn-spell{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:52px;padding:.85rem 1.6rem;font-weight:700;color:var(--on-btn);transition:transform .16s var(--ease-out),color .2s ease}
+/* hover: a moon rises across the label */
+.btn-spell::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--btn) radial-gradient(circle closest-side,var(--btn-hover) 99%,transparent) 50% 70px/900px 900px no-repeat;transition:background-position .34s var(--ease-out);--notch:7px}
+.btn-spell::before,.notched{-webkit-mask:radial-gradient(circle at 0 0,transparent calc(var(--notch) - .5px),#000 var(--notch)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent calc(var(--notch) - .5px),#000 var(--notch)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--notch) - .5px),#000 var(--notch)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--notch) - .5px),#000 var(--notch)) 100% 100%/51% 51% no-repeat;mask:radial-gradient(circle at 0 0,transparent calc(var(--notch) - .5px),#000 var(--notch)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent calc(var(--notch) - .5px),#000 var(--notch)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--notch) - .5px),#000 var(--notch)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent calc(var(--notch) - .5px),#000 var(--notch)) 100% 100%/51% 51% no-repeat}
+.notched{--notch:16px;border-radius:0}
 .btn-spell:active{transform:scale(.975)}
-.btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:52px;padding:.85rem 1.4rem;border-radius:var(--r-pill);font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .18s ease,color .18s ease,transform .16s var(--ease-out)}
+/* the second choice is only an underlined line of text, never a second box */
+.btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:52px;padding:.8rem .3rem;font-weight:600;color:var(--ink);background:linear-gradient(var(--accent),var(--accent)) 50% 100%/100% 2px no-repeat content-box;transition:color .18s ease,background-size .3s var(--ease-out),transform .16s var(--ease-out)}
 .btn-quiet:active{transform:scale(.975)}
 @media(hover:hover){
-  .btn-spell:hover::before{transform:translate(-50%,-50%) scale(1)}
-  .btn-quiet:hover{color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+  .btn-spell:hover::before{background-position:50% -424px}
+  .btn-quiet:hover{color:var(--accent);background-size:55% 2px}
 }
 .btn-spell:disabled{opacity:.55;cursor:not-allowed}
 .link{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.22em;text-decoration-color:var(--accent);transition:color .16s ease}
@@ -227,9 +235,20 @@ label{display:block;font-weight:600;color:var(--muted);font-size:.92rem}
 .stepper:not(:disabled):hover{background:var(--btn);color:var(--on-btn)}
 .stepper:disabled{opacity:.4;cursor:not-allowed}
 /* one-of-many choices, in the price band and the order form */
-.choice{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem 1rem;border-radius:var(--r-pill);font-size:.97rem;font-weight:600;color:var(--ink);background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);transition:background-color .15s ease,color .15s ease,box-shadow .15s ease}
-.choice:hover{box-shadow:inset 0 0 0 2px var(--accent)}
-.choice[aria-pressed="true"]{background:var(--btn);color:var(--on-btn);box-shadow:none}
+.choice{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;padding:.4rem 0;font-size:1.03rem;font-weight:500;color:var(--muted);transition:color .15s ease}
+.choices{display:flex;flex-wrap:wrap;column-gap:1.75rem}
+/* a new moon waits, the picked one is full */
+.choice::before{content:"";flex:none;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line);background:radial-gradient(circle at 100% 38%,transparent 15.5px,var(--line) 16px)}
+.choice:hover{color:var(--ink)}
+.choice:hover::before{box-shadow:0 0 0 2px var(--accent)}
+.choice[aria-pressed="true"]{color:var(--ink);font-weight:700}
+.choice[aria-pressed="true"]::before{background:var(--btn);box-shadow:0 0 0 1.5px var(--btn)}
+/* written answers: a line to write on; the long one is ruled like a letter */
+.field{width:100%;border:0!important;border-bottom:2px solid var(--line)!important;border-radius:0!important;background-color:transparent!important;padding:.55rem .1rem!important;font-size:1.05rem;color:var(--ink);transition:border-color .15s ease}
+.field:hover,.field:focus{border-bottom-color:var(--accent)!important}
+.field:focus-visible{outline:none;border-bottom-color:var(--accent)!important;box-shadow:0 2px 0 var(--accent);background-color:var(--chipbg)!important}
+.field[aria-invalid="true"]{border-bottom-color:var(--error)!important}
+textarea.field{line-height:2.25rem;padding:0 .1rem!important;min-height:9rem;background-image:repeating-linear-gradient(transparent 0 calc(2.25rem - 1px),var(--border) calc(2.25rem - 1px) 2.25rem);background-attachment:local}
 
 /* ── the moon: the art eclipses a flat disc and leaves a crescent ── */
 .moon{--ecl-x:4.5%;--ecl-y:-3.5%;position:relative;aspect-ratio:1}

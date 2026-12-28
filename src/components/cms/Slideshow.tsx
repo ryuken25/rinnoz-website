@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { Crescent } from '../Crescent';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CmsImage } from '@/lib/cms/types';
 
@@ -101,24 +102,24 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
             type="button"
             onClick={() => go(-1)}
             aria-label={prevLabel}
-            className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-[#260F41] text-[#F8F5AE] transition hover:bg-[#542C7F] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
           >
-            <span aria-hidden="true">←</span>
+            <Crescent className="h-[18px] w-[18px] rotate-[26deg]" />
           </button>
           <button
             type="button"
             onClick={() => go(1)}
             aria-label={nextLabel}
-            className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/65 text-white transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-[#260F41] text-[#F8F5AE] transition hover:bg-[#542C7F] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
           >
-            <span aria-hidden="true">→</span>
+            <Crescent className="h-[18px] w-[18px] rotate-[206deg]" />
           </button>
           {reduced ? null : (
             <button
               type="button"
               onClick={() => setPaused((v) => !v)}
               aria-label={paused ? playLabel : pauseLabel}
-              className="absolute bottom-1 right-2 grid h-9 w-9 place-items-center rounded-full bg-black/65 text-white transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="absolute bottom-1 right-2 grid h-9 w-9 place-items-center rounded-full bg-[#260F41] text-[#F8F5AE] transition hover:bg-[#542C7F] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5" fill="currentColor">
                 {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
@@ -137,7 +138,7 @@ export function Slideshow({ images, alt, intervalMs = 5000, sizes = '400px', cla
               >
                 <span
                   aria-hidden="true"
-                  className={`block h-2 w-2 rounded-full shadow-[0_0_0_1.5px_rgba(0,0,0,.45)] ${i === index ? 'bg-white' : 'bg-white/45 group-hover/dot:bg-white/80'}`}
+                  className={`block h-3 w-3 rounded-full border-2 border-[#F8F5AE] shadow-[0_0_0_1.5px_#260F41] ${i === index ? 'bg-[#F8F5AE]' : 'bg-[#260F41] group-hover/dot:bg-[#542C7F]'}`}
                 />
               </button>
             ))}

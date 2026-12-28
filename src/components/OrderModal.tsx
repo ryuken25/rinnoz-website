@@ -107,7 +107,7 @@ function writeDraft(form: FormState | null) {
 }
 
 const inputClass =
-  'w-full rounded-input border border-line bg-inputbg px-3.5 py-3 text-[1rem] text-ink transition-colors placeholder:text-faint focus:border-accent';
+  'field';
 
 export function OrderModal() {
   const { t, ta, locale } = useI18n();
@@ -377,7 +377,7 @@ export function OrderModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full rz-announce-panel min-h-full bg-card p-5 shadow-shad sm:min-h-0 sm:rounded-card sm:p-9 ${done ? 'max-w-[640px]' : 'max-w-[640px] lg:max-w-[1040px]'}`}
+        className={`w-full rz-announce-panel min-h-full bg-card p-5 sm:min-h-0 sm:p-9 ${done ? 'max-w-[640px]' : 'max-w-[640px] lg:max-w-[1040px]'}`}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
@@ -409,7 +409,7 @@ export function OrderModal() {
               </p>
             ) : null}
             {phase === 'stored' ? (
-              <p className="rounded-card bg-notebg px-4 py-3 text-[1rem] leading-relaxed text-muted">
+              <p className="bg-notebg px-4 py-3 text-[1rem] leading-relaxed text-muted">
                 {t('order.modal.savedNotEmailed')}
               </p>
             ) : null}
@@ -424,7 +424,7 @@ export function OrderModal() {
         ) : (
           <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
           <aside className="lg:sticky lg:top-6 lg:order-last" aria-label={tierName}>
-            <div className="flex items-center overflow-hidden rounded-card bg-chipbg lg:block">
+            <div className="flex items-center notched overflow-hidden bg-chipbg lg:block">
               {/* phones get a thumbnail, so the form itself starts on the first screen */}
               <Image src={tier.images[0].sm} alt="" width={96} height={96} className="h-[84px] w-[84px] flex-none object-cover lg:hidden" />
               <Slideshow
@@ -451,13 +451,13 @@ export function OrderModal() {
           </aside>
           <form onSubmit={submit} noValidate className="flex flex-col gap-7">
             {banner && phase === 'idle' ? (
-              <p role="alert" className="rounded-card border border-error px-4 py-3 text-[1rem] text-ink">
+              <p role="alert" className="border-l-4 border-error px-4 py-3 text-[1rem] text-ink">
                 {banner}
               </p>
             ) : null}
 
-            <Field label={t('order.modal.styleLabel')} required requiredText={t('common.required')}>
-              <div className="flex flex-wrap gap-2">
+            <Field label={t('order.modal.styleLabel')}>
+              <div className="choices">
                 {STYLE_KEYS.map((style) => (
                   <button
                     key={style}
@@ -475,8 +475,8 @@ export function OrderModal() {
               </div>
             </Field>
 
-            <Field label={t('order.modal.cropLabel')} required requiredText={t('common.required')}>
-              <div className="flex flex-wrap gap-2">
+            <Field label={t('order.modal.cropLabel')}>
+              <div className="choices">
                 {crops.map((crop) => (
                   <button
                     key={crop}
@@ -511,8 +511,8 @@ export function OrderModal() {
               </div>
             </Field>
 
-            <Field label={t('order.modal.backgroundLabel')} required requiredText={t('common.required')}>
-              <div className="flex flex-wrap gap-2">
+            <Field label={t('order.modal.backgroundLabel')}>
+              <div className="choices">
                 <button
                   type="button"
                   aria-pressed={form.background === 'Simple'}
@@ -535,8 +535,8 @@ export function OrderModal() {
               </div>
             </Field>
 
-            <Field label={t('order.modal.paymentLabel')} required requiredText={t('common.required')}>
-              <div className="flex flex-wrap gap-2">
+            <Field label={t('order.modal.paymentLabel')}>
+              <div className="choices">
                 {PAYMENTS.map((p) => (
                   <button
                     key={p.value}
@@ -565,8 +565,8 @@ export function OrderModal() {
               <p className="-mt-3 text-[.95rem] leading-snug text-muted">{price(t('pricing.estimator.complexHint'))}</p>
             ) : null}
 
-            <Field label={t('order.modal.contactLabel')} required requiredText={t('common.required')}>
-              <div className="flex flex-wrap gap-2">
+            <Field label={t('order.modal.contactLabel')}>
+              <div className="choices">
                 {CONTACT_METHODS.map((c) => (
                   <button
                     key={c.value}
@@ -585,7 +585,7 @@ export function OrderModal() {
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 label={t('order.modal.nameLabel')}
-                requiredText={t('common.required')}
+                required
                 placeholder={t('order.modal.namePlaceholder')}
                 value={form.name}
                 error={fieldErrors.name}
@@ -594,7 +594,7 @@ export function OrderModal() {
               />
               <TextField
                 label={t('order.modal.contactValueLabel')}
-                requiredText={t('common.required')}
+                required
                 placeholder={t(byEmail ? 'order.modal.contactEmailPlaceholder' : 'order.modal.contactValuePlaceholder')}
                 value={form.contactLink}
                 error={fieldErrors.contactLink}
@@ -620,7 +620,7 @@ export function OrderModal() {
 
             <TextField
               label={t('order.modal.descriptionLabel')}
-              requiredText={t('common.required')}
+              required
               placeholder={t('order.modal.descriptionPlaceholder')}
               value={form.characterDescription}
               error={fieldErrors.characterDescription}
@@ -681,7 +681,7 @@ export function OrderModal() {
               </button>
 
               {phase === 'failed' ? (
-                <div role="alert" className="mt-3 flex flex-col gap-2 rounded-card border border-error px-4 py-3">
+                <div role="alert" className="mt-3 flex flex-col gap-2 border-l-4 border-error px-4 py-3">
                   <p className="text-[1rem] font-bold text-ink">{t('order.modal.failed')}</p>
                   <p className="text-[1rem] leading-relaxed text-muted">
                     {banner ?? t('order.modal.failedBody')}
@@ -704,24 +704,15 @@ export function OrderModal() {
 
 function Field({
   label,
-  required,
-  requiredText,
   children,
 }: {
   label: string;
-  required?: boolean;
-  requiredText?: string;
   children: React.ReactNode;
 }) {
   return (
     <fieldset className="border-0 p-0">
-      <legend className="mb-2.5 flex items-baseline gap-2 p-0 text-[1rem] font-semibold text-ink">
+      <legend className="mb-1 flex items-baseline gap-2 p-0 text-[1rem] font-semibold text-ink">
         {label}
-        {required && requiredText ? (
-          <span className="text-[.88rem] font-normal text-faint">
-            {requiredText}
-          </span>
-        ) : null}
       </legend>
       {children}
     </fieldset>
@@ -754,7 +745,7 @@ function StepButton({
 
 function TextField({
   label,
-  requiredText,
+  required,
   optionalText,
   placeholder,
   value,
@@ -765,7 +756,7 @@ function TextField({
   autoComplete,
 }: {
   label: string;
-  requiredText?: string;
+  required?: boolean;
   optionalText?: string;
   placeholder: string;
   value: string;
@@ -783,11 +774,6 @@ function TextField({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="flex items-baseline gap-2 text-[1rem] font-semibold text-ink">
         {label}
-        {requiredText ? (
-          <span className="text-[.88rem] font-normal text-faint">
-            {requiredText}
-          </span>
-        ) : null}
         {optionalText ? (
           <span className="text-[.88rem] font-normal text-faint">
             {optionalText}
@@ -801,7 +787,7 @@ function TextField({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          aria-required={requiredText ? true : undefined}
+          aria-required={required ? true : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={`${inputClass} resize-y`}
@@ -817,7 +803,7 @@ function TextField({
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          aria-required={requiredText ? true : undefined}
+          aria-required={required ? true : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           className={inputClass}

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { Crescent } from './Crescent';
 import { useCallback, useEffect, useRef } from 'react';
 import { useGalleryItems } from './cms/useGalleryItems';
 import { useI18n } from '@/i18n/useI18n';
@@ -163,9 +164,9 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             type="button"
             onClick={() => step(-1)}
             aria-label={t('common.prev')}
-            className="flex h-12 w-12 flex-none items-center justify-center rounded-full border border-white/40 text-[1.15rem] text-white transition hover:bg-white/20"
+            className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[#542C7F] text-[#F8F5AE] transition hover:bg-[#634389]"
           >
-            <span aria-hidden="true">←</span>
+            <Crescent className="h-5 w-5 rotate-[26deg]" />
           </button>
           <div aria-live="polite" className="min-w-0 text-center">
             <p className="font-display text-[1.9rem] font-semibold leading-none text-white">{title}</p>
@@ -183,9 +184,9 @@ export function Lightbox({ index, onIndexChange, onClose, onOrder }: Props) {
             type="button"
             onClick={() => step(1)}
             aria-label={t('common.next')}
-            className="flex h-12 w-12 flex-none items-center justify-center rounded-full border border-white/40 text-[1.15rem] text-white transition hover:bg-white/20"
+            className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[#542C7F] text-[#F8F5AE] transition hover:bg-[#634389]"
           >
-            <span aria-hidden="true">→</span>
+            <Crescent className="h-5 w-5 rotate-[206deg]" />
           </button>
         </div>
 
