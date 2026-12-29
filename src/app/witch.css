@@ -27,7 +27,8 @@
 .w-x,.w-y,.w-turn{display:block;pointer-events:none}
 .w-x{position:absolute;left:50%;top:50%;width:0;height:0;z-index:3;animation:w-x calc(var(--lap)/2) cubic-bezier(.37,0,.63,1) infinite alternate both,w-depth var(--lap) step-end infinite;animation-delay:var(--lag,0s)}
 .w-y{animation:w-y calc(var(--lap)/2) cubic-bezier(.37,0,.63,1) infinite alternate;animation-delay:calc(var(--lag,0s) - var(--lap)/4)}
-.w-turn{animation:w-turn var(--lap) linear infinite}
+/* will-change: without it Firefox drops the layer that starts at zero width, and she is gone for half the lap */
+.w-turn{will-change:transform;animation:w-turn var(--lap) linear infinite}
 .w-witch{position:absolute;max-width:none;width:clamp(112px,31cqw,204px);left:0;top:0;translate:-50% -50%;overflow:visible}
 .w-bob{animation:w-bob 1.9s ease-in-out infinite alternate}
 .w-hair{transform-origin:100% 10%;animation:w-hair .7s ease-in-out infinite alternate}
