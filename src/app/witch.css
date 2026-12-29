@@ -98,7 +98,7 @@
 
 /* opening curtain (components/Intro.tsx). Same colours in both themes. */
 .intro{display:none}
-[data-intro] .intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:1.25rem;background:#18082C padding-box;border-bottom:14px solid #CAA0F5;cursor:pointer;animation:intro-lift .95s 1.5s cubic-bezier(.65,0,.2,1) both}
+[data-intro="on"] .intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:1.25rem;background:#18082C padding-box;border-bottom:14px solid #CAA0F5;cursor:pointer;animation:intro-lift .95s 1.5s cubic-bezier(.65,0,.2,1) both}
 .intro-moon{position:relative;overflow:hidden;width:min(48vw,230px);aspect-ratio:1;border-radius:50%;background:#F8F5AE}
 .intro-moon i{position:absolute;inset:-2px;border-radius:50%;background:#18082C;animation:intro-wax 1.3s .1s cubic-bezier(.45,0,.3,1) both}
 .intro-name{color:#F6F7E6;font-size:clamp(3rem,11vw,5rem);font-weight:600;line-height:1;animation:intro-name .8s .3s cubic-bezier(.2,.7,.2,1) both}
@@ -110,7 +110,8 @@
 @keyframes intro-wax{to{transform:translateX(-104%)}}
 @keyframes intro-name{from{transform:translateY(.35em);opacity:0}to{transform:none;opacity:1}}
 @keyframes intro-fly{from{transform:translate(-120px,70px) rotate(-4deg)}to{transform:translate(calc(100vw + 120px),-90px) rotate(-10deg)}}
-@keyframes intro-lift{from{transform:none;visibility:visible}to{transform:translateY(calc(-100% - 125px));visibility:hidden}}
+/* transform only, so the compositor runs it while the page hydrates; the script hides the curtain afterwards */
+@keyframes intro-lift{to{transform:translateY(calc(-100% - 125px))}}
 /* the hero makes its own entrance once the curtain is up */
 [data-intro] .moon-pass{animation-delay:1.65s}
 [data-intro] .w-circle svg{animation-delay:1.8s}
