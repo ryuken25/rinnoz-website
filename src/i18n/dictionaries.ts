@@ -118,7 +118,6 @@ const id: Dict = {
       'Desain karakter yang kompleks atau banyak item detail (senjata, pet, dll) juga bisa bikin harganya naik.',
       'Kalau satu gambar isinya dua karakter, hitungannya dua kali harga.',
     ],
-    sheetLink: 'Lihat gambar price list',
   },
   process: {
     title: 'Alur Order',
@@ -347,7 +346,6 @@ const en: Dict = {
       'Complex character designs or detailed items (weapons, pets, etc) can also raise the price.',
       'Two characters in one picture means twice the price.',
     ],
-    sheetLink: 'See the price list image',
   },
   process: {
     title: 'How It Works',

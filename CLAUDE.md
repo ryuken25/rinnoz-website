@@ -105,7 +105,7 @@ Because `useI18n()` throws outside the provider and nearly every component calls
 ### Content
 
 - `src/content/gallery.ts` — 9 artworks, local `/rinnozuki/…` paths. Never point these at the deployed origin.
-- `src/content/pricing.ts` — tiers plus `estimate(style, crop, characters, background)`. That helper is pure and dependency-free **so the order API can re-derive the quote server-side** instead of trusting a number from the browser. Do not build a second rate table. Note the unit: `idrK` is thousands of rupiah (`200` means Rp200,000).
+- `src/content/pricing.ts` — tiers with their example images (square crops of the artist's sheets, `opt/tier-*.webp`; each must show exactly that style and crop; there is no price list picture on the site, so prices change in one place) plus `estimate(style, crop, characters, background)`. That helper is pure and dependency-free **so the order API can re-derive the quote server-side** instead of trusting a number from the browser. Do not build a second rate table. Note the unit: `idrK` is thousands of rupiah (`200` means Rp200,000).
 - `src/content/socials.ts` — the default contact links (ten accounts, each with its official logo). The live list is the CMS `socials` section, edited in the admin "Kontak" tab and read by `SocialCards` and `Footer` through `useContent()`. The pre-redesign list carried YouTube/TikTok/Twitch entries pointing at those platforms' own homepages; they were removed rather than fixed.
 
 ### Images

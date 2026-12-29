@@ -1,7 +1,6 @@
 'use client';
 
 import { useId, useMemo, useRef, useState } from 'react';
-import { priceSheetImage } from '@/content/gallery';
 import {
   MAX_CHARACTERS,
   MIN_CHARACTERS,
@@ -152,7 +151,7 @@ export function PricingSection({ onOrder }: Props) {
             </div>
 
             <div className="mt-10 hidden lg:block">
-              <Notes notes={notes} sheetLabel={t('pricing.sheetLink')} />
+              <Notes notes={notes} />
             </div>
           </div>
 
@@ -242,7 +241,7 @@ export function PricingSection({ onOrder }: Props) {
           </div>
 
           <div className="lg:hidden">
-            <Notes notes={notes} sheetLabel={t('pricing.sheetLink')} />
+            <Notes notes={notes} />
           </div>
         </div>
       </div>
@@ -251,7 +250,7 @@ export function PricingSection({ onOrder }: Props) {
   );
 }
 
-function Notes({ notes, sheetLabel }: { notes: string[]; sheetLabel: string }) {
+function Notes({ notes }: { notes: string[] }) {
   return (
     <div className="max-w-[62ch] text-[1rem] leading-[1.6] text-muted">
       {notes.map((note, i) => (
@@ -259,9 +258,6 @@ function Notes({ notes, sheetLabel }: { notes: string[]; sheetLabel: string }) {
           {note}
         </p>
       ))}
-      <a href={priceSheetImage} target="_blank" rel="noreferrer" className="link mt-5 inline-flex min-h-[44px] items-center font-semibold text-ink">
-        {sheetLabel} ↗
-      </a>
     </div>
   );
 }

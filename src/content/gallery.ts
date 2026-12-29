@@ -33,8 +33,8 @@ const opt = (id: string, original: string): GalleryItem => {
 };
 
 /**
- * Indices 0–5 are referenced by `content/pricing.ts` for the tier previews —
- * append new pieces at the end rather than reordering.
+ * Titles and captions are paired by index, so append new pieces at the end
+ * rather than reordering.
  */
 export const gallery: readonly GalleryItem[] = [
   opt('dry-flower', '/rinnozuki/social/x/x-2064794850671968291-1.jpg'),
@@ -57,7 +57,6 @@ export const heroImageSquare = '/rinnozuki/opt/x-1962047085425139989-1-sq.webp';
 export const avatarImage = '/rinnozuki/opt/rinnozuki-avatar-sm.webp';
 /** Avatar from the rinnozuki.carrd.co profile page. */
 export const profileImage = '/rinnozuki/avatar/rinnozuki-profile.webp';
-export const priceSheetImage = '/rinnozuki/pricing/rinnozuki-price-list.jpg';
 
 /** Width / height of the bundled pieces, so the gallery can lay them out uncropped before they load. */
 export const bundledRatio: Readonly<Record<string, number>> = {

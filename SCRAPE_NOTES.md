@@ -10,7 +10,7 @@
 
 ## Assets downloaded
 - `avatar/rinnozuki-avatar.jpg` from https://rinnoz.carrd.co/assets/images/image01.jpg — Profile/avatar art, 28343 bytes
-- `pricing/rinnozuki-price-list.jpg` from https://rinnoz.carrd.co/assets/images/gallery01/21382354.jpg — Original Carrd price sheet, 166149 bytes
+- `originals/rinnozuki-price-list.jpg` (not shown on the site) from https://rinnoz.carrd.co/assets/images/gallery01/21382354.jpg — Original Carrd price sheet, 166149 bytes
 - `portfolio/artwork-01.jpg` from https://rinnoz.carrd.co/assets/images/image03.jpg — Anime artwork collage, 669273 bytes
 - `portfolio/artwork-02.jpg` from https://rinnoz.carrd.co/assets/images/image04.jpg — Anime/chibi commission collage, 671743 bytes
 - `portfolio/artwork-03.jpg` from https://rinnoz.carrd.co/assets/images/image05.jpg — Character artwork collage, 859825 bytes

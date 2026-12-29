@@ -16,9 +16,9 @@ const titles = ['Dry Flower', 'Night Song', 'IRIS OUT', 'Winter Present', 'Hallo
 
 export function defaultContent(): SiteContent {
   const img = (i: number): CmsImage => ({ sm: staticGallery[i].thumb, lg: staticGallery[i].src, original: staticGallery[i].original });
-  const tier = (style: StyleKey, i: number, gi: number[]): CmsTier => {
+  const tier = (style: StyleKey, i: number): CmsTier => {
     const t = staticPricing[style][i];
-    return { type: t.type, usd: t.usd, idrK: t.idrK, images: gi.map(img) };
+    return { type: t.type, usd: t.usd, idrK: t.idrK, images: t.images.map((src) => ({ sm: src, lg: src.replace(/-sm\.webp$/, '-lg.webp') })) };
   };
   return {
     hero: { image: { sm: heroImageSmall, lg: heroImage } },
@@ -31,8 +31,8 @@ export function defaultContent(): SiteContent {
       featured: i === 0,
     })),
     pricing: {
-      Chibi: [tier('Chibi', 0, [3, 8]), tier('Chibi', 1, [3, 7]), tier('Chibi', 2, [2])],
-      Anime: [tier('Anime', 0, [5, 10]), tier('Anime', 1, [0, 4]), tier('Anime', 2, [1])],
+      Chibi: [tier('Chibi', 0), tier('Chibi', 1), tier('Chibi', 2)],
+      Anime: [tier('Anime', 0), tier('Anime', 1), tier('Anime', 2)],
       complexBackground: { ...COMPLEX_BACKGROUND },
     },
     blocks: [],

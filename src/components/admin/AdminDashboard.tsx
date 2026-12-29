@@ -773,7 +773,7 @@ const COPY_LABEL: Record<string, string> = {
   'pricing.estimator.perChar': 'Satuan "karakter"', 'pricing.estimator.chars': 'Label jumlah karakter', 'pricing.estimator.background': 'Label background',
   'pricing.estimator.simple': 'Pilihan background sederhana', 'pricing.estimator.complex': 'Pilihan background kompleks',
   'pricing.estimator.complexNote': 'Tulisan kecil di bawah pilihan background', 'pricing.estimator.complexHint': 'Catatan saat pilih background Kompleks',
-  'pricing.estimator.base': 'Label perkiraan harga', 'pricing.estimator.orderThis': 'Tombol pesan tier', 'pricing.sheetLink': 'Link gambar price list',
+  'pricing.estimator.base': 'Label perkiraan harga', 'pricing.estimator.orderThis': 'Tombol pesan tier',
   'process.steps': 'Langkah-langkah',
   'faq.items': 'Pertanyaan dan jawaban',
   'order.cardTitle': 'Judul kartu "yang perlu disiapin"', 'order.fields': 'Daftar yang perlu disiapin', 'order.cardBody': 'Teks di kartu', 'order.openForm': 'Tombol buka form',
