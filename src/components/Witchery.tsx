@@ -21,8 +21,8 @@ export function SpellCircle() {
   return (
     <div className="w-circle" data-spell aria-hidden="true">
       <svg viewBox="0 0 400 400" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <circle className="w-draw" pathLength="1" cx="200" cy="200" r="198" />
-        <circle className="w-draw" pathLength="1" cx="200" cy="200" r="174" />
+        <circle cx="200" cy="200" r="198" />
+        <circle cx="200" cy="200" r="174" />
         {Array.from({ length: 24 }, (_, i) => {
           const angle = `rotate(${i * 15} 200 200)`;
           if (i % 3 === 0) {
@@ -36,7 +36,7 @@ export function SpellCircle() {
 }
 
 /** Rinn as she draws herself (long pale hair, lilac eyes, dark dress), side-saddle on a broom. */
-function Witch() {
+export function Witch() {
   return (
     <svg viewBox="0 0 220 180" className="w-witch">
       <g className="w-bob">
@@ -100,7 +100,7 @@ export function Roses({ className = '' }: { className?: string }) {
   );
 }
 
-/** The witch and her sparks, circling the hero moon: in front along the bottom, behind along the top. */
+/** The witch and her sparks, circling the hero moon, always in front of it. */
 export function BroomOrbit() {
   return (
     <div className="w-orbit" data-spell aria-hidden="true">
@@ -183,17 +183,26 @@ const DRIPS = [
   { x: 1010, w: 36, h: 50 }, { x: 1120, w: 26, h: 39 }, { x: 1196, w: 40, h: 68 }, { x: 1262, w: 22, h: 37 }, { x: 1370, w: 32, h: 52 },
 ];
 
+/** Loose drops for a 1440 wide viewBox, coloured by the svg's `fill`. */
+export function Drips() {
+  return (
+    <>
+      {DRIPS.map(({ x, w, h }, i) => (
+        <g key={x} className="w-drip" style={{ '--i': i % 5 } as React.CSSProperties}>
+          <path d={`M${x - 14} -60V6q14 0 14 14v${h - 20 - w / 2}a${w / 2} ${w / 2} 0 0 0 ${w} 0v-${h - 20 - w / 2}q0-14 14-14v-66Z`} />
+        </g>
+      ))}
+    </>
+  );
+}
+
 /** The band above melts into the next one. Put it last inside a `relative` band. */
 export function PotionDrips() {
   return (
     <div className="w-drips" data-spell aria-hidden="true">
       <svg viewBox="0 0 1440 110" preserveAspectRatio="xMidYMin slice" fill="var(--bg-solid)">
         <path d="M0 0h1440v9c-60 10-110-2-180 2s-120 12-200 4-150-6-230 0-140 8-220 2-150-8-240 0-150 8-220 2S60 8 0 12Z" />
-        {DRIPS.map(({ x, w, h }, i) => (
-          <g key={x} className="w-drip" style={{ '--i': i % 5 } as React.CSSProperties}>
-            <path d={`M${x - 14} -60V6q14 0 14 14v${h - 20 - w / 2}a${w / 2} ${w / 2} 0 0 0 ${w} 0v-${h - 20 - w / 2}q0-14 14-14v-66Z`} />
-          </g>
-        ))}
+        <Drips />
         {[250, 640, 1196].map((x, i) => (
           <path key={x} className="w-drop" style={{ '--i': i } as React.CSSProperties} d={`M${x + 19} 60c6 9 8 12 8 16a8 8 0 0 1-16 0c0-4 2-7 8-16Z`} />
         ))}

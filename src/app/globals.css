@@ -255,7 +255,7 @@ textarea.field{line-height:2.25rem;padding:0 .1rem!important;min-height:9rem;bac
 .moon-disc{position:absolute;inset:0;border-radius:50%;background:var(--moon)}
 .moon-art{position:absolute;inset:0;border-radius:50%;overflow:hidden;transform:translate(4.5%,-3.5%) scale(.93)}
 .moon-art img{width:100%;height:100%;object-fit:cover}
-.moon-pass{position:absolute;inset:0;animation:rz-eclipse 1.25s var(--ease-out) both}
+.moon-pass{position:absolute;inset:0;animation:rz-eclipse 1.6s cubic-bezier(.35,.05,.15,1) both}
 .moon-hero{--ecl-x:62%;--ecl-y:-34%}
 .moon-blink{position:absolute;inset:0}
 html[data-theme-switching] .moon-blink{--ecl-x:9%;--ecl-y:-7%;animation:rz-blink .62s ease-in-out}

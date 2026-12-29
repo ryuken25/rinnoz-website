@@ -14,19 +14,18 @@
 /* hero: spell circle */
 .moon-hero{isolation:isolate;container-type:inline-size}
 .w-circle{position:absolute;inset:-8.5%;z-index:-2;color:var(--line);pointer-events:none;animation:w-spin 110s linear infinite}
-.w-circle svg{display:block;width:100%;height:100%;overflow:visible}
-.w-draw{stroke-dasharray:1;animation:w-draw 2.4s .5s var(--ease-out) both}
-.w-circle path,.w-circle circle:not(.w-draw){animation:w-fade .9s 1.9s both}
+.w-circle svg{display:block;width:100%;height:100%;overflow:visible;animation:w-conjure 1.7s .15s cubic-bezier(.2,.7,.2,1) both}
 @keyframes w-spin{to{transform:rotate(360deg)}}
-@keyframes w-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes w-conjure{from{transform:scale(.84) rotate(-50deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes w-fade{from{opacity:0}to{opacity:1}}
 
 /* hero: the orbit. x and y are two sine sweeps a quarter turn apart, so the
-   path is an ellipse; .w-x also swaps in front of and behind the moon. */
-.w-orbit{--lap:15s;position:absolute;inset:0;pointer-events:none}
+   path is an ellipse. She always stays in front of the moon and the artwork.
+   Everything starts one lap in, so her sparks already trail behind her. */
+.w-orbit{--lap:15s;position:absolute;inset:0;z-index:3;pointer-events:none;animation:w-fade .5s ease-out both}
 .w-x,.w-y,.w-turn{display:block;pointer-events:none}
-.w-x{position:absolute;left:50%;top:50%;width:0;height:0;z-index:3;animation:w-x calc(var(--lap)/2) cubic-bezier(.37,0,.63,1) infinite alternate both,w-depth var(--lap) step-end infinite;animation-delay:var(--lag,0s)}
-.w-y{animation:w-y calc(var(--lap)/2) cubic-bezier(.37,0,.63,1) infinite alternate;animation-delay:calc(var(--lag,0s) - var(--lap)/4)}
+.w-x{position:absolute;left:50%;top:50%;width:0;height:0;animation:w-x calc(var(--lap)/2) cubic-bezier(.37,0,.63,1) infinite alternate both;animation-delay:calc(var(--lag,0s) - var(--lap))}
+.w-y{animation:w-y calc(var(--lap)/2) cubic-bezier(.37,0,.63,1) infinite alternate;animation-delay:calc(var(--lag,0s) - var(--lap)*1.25)}
 /* will-change: without it Firefox drops the layer that starts at zero width, and she is gone for half the lap */
 .w-turn{will-change:transform;animation:w-turn var(--lap) linear infinite}
 .w-witch{position:absolute;max-width:none;width:clamp(112px,31cqw,204px);left:0;top:0;translate:-50% -50%;overflow:visible}
@@ -35,7 +34,6 @@
 .w-spark{position:absolute;max-width:none;width:calc(clamp(12px,3.6cqw,24px)*var(--size));translate:-50% -50%;animation:w-twinkle .9s calc(var(--lag)*-1) ease-in-out infinite alternate}
 @keyframes w-x{from{transform:translateX(-55cqw)}to{transform:translateX(55cqw)}}
 @keyframes w-y{from{transform:translateY(-47cqw) scale(.62)}to{transform:translateY(39cqw) scale(1)}}
-@keyframes w-depth{0%{z-index:3}50%{z-index:-1}}
 @keyframes w-turn{0%{transform:scaleX(0)}2.5%,47.5%{transform:none}50%{transform:scaleX(0)}52.5%,97.5%{transform:scaleX(-1)}100%{transform:scaleX(0)}}
 @keyframes w-bob{from{transform:translateY(-4px) rotate(-5deg)}to{transform:translateY(5px) rotate(3deg)}}
 .w-eye{transform-origin:50% 50%;animation:w-wink 4.1s linear infinite}
@@ -97,6 +95,25 @@
 .w-fx svg{display:block;width:100%;height:auto}
 .w-bat svg{animation:w-flap .2s ease-in-out infinite alternate}
 @keyframes w-flap{from{transform:scaleY(1)}to{transform:scale(.8,.6)}}
+
+/* opening curtain (components/Intro.tsx). Same colours in both themes. */
+.intro{display:none}
+[data-intro] .intro{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:1.25rem;background:#18082C padding-box;border-bottom:14px solid #CAA0F5;cursor:pointer;animation:intro-lift .95s 1.5s cubic-bezier(.65,0,.2,1) both}
+.intro-moon{position:relative;overflow:hidden;width:min(48vw,230px);aspect-ratio:1;border-radius:50%;background:#F8F5AE}
+.intro-moon i{position:absolute;inset:-2px;border-radius:50%;background:#18082C;animation:intro-wax 1.3s .1s cubic-bezier(.45,0,.3,1) both}
+.intro-name{color:#F6F7E6;font-size:clamp(3rem,11vw,5rem);font-weight:600;line-height:1;animation:intro-name .8s .3s cubic-bezier(.2,.7,.2,1) both}
+.intro-flight{position:absolute;left:0;top:calc(50% - 5.5rem);animation:intro-fly 1.7s cubic-bezier(.3,.25,.7,.75) both}
+.intro-flight .w-witch{width:clamp(120px,30vw,190px)}
+.intro-flight [class^="w-"],.intro-drips [class^="w-"]{transform-box:fill-box}
+.intro-drips{position:absolute;left:0;top:calc(100% + 13px);display:block;width:100%;height:clamp(72px,8vw,110px);fill:#CAA0F5}
+.intro-drips *{animation:none!important}
+@keyframes intro-wax{to{transform:translateX(-104%)}}
+@keyframes intro-name{from{transform:translateY(.35em);opacity:0}to{transform:none;opacity:1}}
+@keyframes intro-fly{from{transform:translate(-120px,70px) rotate(-4deg)}to{transform:translate(calc(100vw + 120px),-90px) rotate(-10deg)}}
+@keyframes intro-lift{from{transform:none;visibility:visible}to{transform:translateY(calc(-100% - 125px));visibility:hidden}}
+/* the hero makes its own entrance once the curtain is up */
+[data-intro] .moon-pass{animation-delay:1.65s}
+[data-intro] .w-circle svg{animation-delay:1.8s}
 
 /* no motion: Rinn parks on the lower tip of the crescent */
 @media (prefers-reduced-motion:reduce){

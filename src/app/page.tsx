@@ -4,6 +4,7 @@ import { FloatingCta } from '@/components/FloatingCta';
 import { Footer } from '@/components/Footer';
 import { GalleryWithLightbox, PricingWithOrder } from '@/components/GalleryWithLightbox';
 import { Hero } from '@/components/Hero';
+import { Intro } from '@/components/Intro';
 import { Navbar } from '@/components/Navbar';
 import { OrderModal } from '@/components/OrderModal';
 import { OrderSection } from '@/components/OrderSection';
@@ -52,6 +53,7 @@ export default async function Page() {
   const { content } = await getContent();
   return (
     <ContentProvider content={content}>
+      <Intro />
       <SiteShell>
         <Navbar />
         <main id="main" tabIndex={-1} className="outline-none">
